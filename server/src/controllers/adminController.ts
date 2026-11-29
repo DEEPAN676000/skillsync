@@ -9,6 +9,7 @@ import Payment from '../models/Payment.js';
 import Report from '../models/Report.js';
 import Subscription from '../models/Subscription.js';
 import Category from '../models/Category.js';
+import DemoBooking from '../models/DemoBooking.js';
 import { AuthRequest } from '../middleware/auth.js';
 import { createNotification } from '../utils/notificationHelper.js';
 import localStore from '../utils/localStore.js';
@@ -202,7 +203,7 @@ export const getVerifications = async (req: AuthRequest, res: Response): Promise
   try {
     if (mongoose.connection.readyState === 1) {
       const requests = await TeacherProfile.find({
-        verificationStatus: { $in: ['pending', 'verified', 'rejected'] },
+        verificationStatus: { $in: ['pending', 'pending_review', 'under_verification', 'approved', 'verified', 'rejected', 'info_required'] },
       })
         .populate('user', 'name email avatar phone bio createdAt')
         .sort({ updatedAt: -1 });
@@ -221,10 +222,24 @@ export const getVerifications = async (req: AuthRequest, res: Response): Promise
 export const handleVerification = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { status, note } = req.body;
-    if (!['verified', 'rejected'].includes(status)) {
-      res.status(400).json({ success: false, message: 'Status must be verified or rejected' });
+    const validStatuses = ['approved', 'verified', 'rejected', 'info_required', 'under_verification'];
+    if (!validStatuses.includes(status)) {
+      res.status(400).json({ success: false, message: `Status must be one of: ${validStatuses.join(', ')}` });
       return;
     }
+
+    const isApproval = status === 'approved' || status === 'verified';
+    const notifTitle = isApproval
+      ? 'Instructor Application Approved! 🛡️'
+      : status === 'info_required'
+      ? 'Additional Information Required for Verification 📋'
+      : 'Instructor Application Status Update';
+
+    const notifMessage = isApproval
+      ? 'Congratulations! Your SkillSync instructor application has been approved. You can now publish paid courses and host demo classes.'
+      : status === 'info_required'
+      ? `Action needed: Please update your application with the requested details: ${note || 'Additional documentation requested.'}`
+      : `Your application could not be approved at this time. Reason: ${note || 'Document requirements not met.'}`;
 
     if (mongoose.connection.readyState === 1) {
       const profile = await TeacherProfile.findById(req.params.profileId).populate('user', 'name email');
@@ -233,17 +248,15 @@ export const handleVerification = async (req: AuthRequest, res: Response): Promi
         return;
       }
 
-      profile.verificationStatus = status;
+      profile.verificationStatus = status as any;
       profile.verificationNote = note || '';
+      profile.adminDecisionNote = note || '';
       await profile.save();
 
       await createNotification({
         recipientId: profile.user._id,
-        title: status === 'verified' ? 'Instructor Profile Verified! 🛡️' : 'Verification Status Update',
-        message:
-          status === 'verified'
-            ? 'Congratulations! Your SkillSync instructor credentials have been verified. A verified badge now appears on your public profile.'
-            : `Your verification request was reviewed. Feedback: ${note || 'Document requirements not met.'}`,
+        title: notifTitle,
+        message: notifMessage,
         type: 'system',
         link: '/dashboard/teacher',
         sendEmailAlert: true,
@@ -263,16 +276,14 @@ export const handleVerification = async (req: AuthRequest, res: Response): Promi
 
       profile.verificationStatus = status;
       profile.verificationNote = note || '';
+      profile.adminDecisionNote = note || '';
 
       const teacherUserId = profile.user?._id || profile.user?.id;
       if (teacherUserId) {
         await createNotification({
           recipientId: teacherUserId,
-          title: status === 'verified' ? 'Instructor Profile Verified! 🛡️' : 'Verification Status Update',
-          message:
-            status === 'verified'
-              ? 'Congratulations! Your SkillSync instructor credentials have been verified.'
-              : `Verification feedback: ${note || 'Document requirements not met.'}`,
+          title: notifTitle,
+          message: notifMessage,
           type: 'system',
           link: '/dashboard/teacher',
           sendEmailAlert: true,
@@ -369,3 +380,24 @@ export const handleReport = async (req: AuthRequest, res: Response): Promise<voi
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+// @desc    Admin: get all demo bookings for monitoring
+// @route   GET /api/admin/demos
+export const getAdminDemos = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    if (mongoose.connection.readyState === 1) {
+      const demos = await DemoBooking.find()
+        .populate('learner', 'name email avatar phone')
+        .populate('teacher', 'name email avatar phone')
+        .populate('course', 'title price slug thumbnail')
+        .sort({ createdAt: -1 });
+
+      res.status(200).json({ success: true, data: demos });
+    } else {
+      res.status(200).json({ success: true, data: localStore.demoBookings });
+    }
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+

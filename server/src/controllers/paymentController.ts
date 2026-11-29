@@ -9,6 +9,7 @@ import Enrollment from '../models/Enrollment.js';
 import Progress from '../models/Progress.js';
 import TeacherProfile from '../models/TeacherProfile.js';
 import Subscription from '../models/Subscription.js';
+import DemoBooking from '../models/DemoBooking.js';
 import { AuthRequest } from '../middleware/auth.js';
 import razorpayInstance, {
   isRazorpayConfigured,
@@ -47,6 +48,21 @@ export const createOrder = async (req: AuthRequest, res: Response): Promise<void
         if (existing) {
           res.status(400).json({ success: false, message: 'You are already enrolled in this course.' });
           return;
+        }
+
+        if (course.price > 0) {
+          const completedDemo = await DemoBooking.findOne({
+            learner: learnerId,
+            course: course._id,
+            status: 'completed',
+          });
+          if (!completedDemo) {
+            res.status(400).json({
+              success: false,
+              message: 'Free demo class must be completed before enrolling in this course. Please book and attend your free demo first!',
+            });
+            return;
+          }
         }
 
         amount = course.price;
@@ -229,6 +245,21 @@ export const createOrder = async (req: AuthRequest, res: Response): Promise<void
         if (isAlreadyEnrolled) {
           res.status(400).json({ success: false, message: 'You are already enrolled in this course.' });
           return;
+        }
+
+        if (course.price > 0) {
+          const completedDemo = localStore.demoBookings.find((d) => {
+            const lId = (d.learner?._id || d.learner?.id || d.learner).toString();
+            const cId = (d.course?._id || d.course?.id || d.course).toString();
+            return lId === learnerId && (cId === course._id || cId === course.id) && d.status === 'completed';
+          });
+          if (!completedDemo) {
+            res.status(400).json({
+              success: false,
+              message: 'Free demo class must be completed before enrolling in this course. Please book and attend your free demo first!',
+            });
+            return;
+          }
         }
 
         amount = course.price;

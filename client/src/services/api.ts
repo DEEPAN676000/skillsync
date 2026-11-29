@@ -266,7 +266,43 @@ async function handleLocalFallback(config: AxiosRequestConfig): Promise<any> {
     return { success: true, bookmarked: true };
   }
 
-  // 12. Admin
+  // 12. Demos & Free Trial Workflow
+  if (url === '/demos/request' && method === 'post') {
+    return localDataService.requestDemo(body, currentUser);
+  }
+  if (url === '/demos/my' && method === 'get') {
+    const isTeacher = currentUser?.role === 'teacher';
+    return localDataService.getMyDemos(currentUserId, isTeacher, config.params?.status);
+  }
+  if (url.startsWith('/demos/check/') && method === 'get') {
+    const courseId = url.replace('/demos/check/', '');
+    return localDataService.checkCourseDemoStatus(courseId, currentUserId);
+  }
+  if (url.match(/^\/demos\/[^/]+\/status$/) && method === 'put') {
+    const demoId = url.split('/')[2];
+    return localDataService.updateDemoStatus(demoId, body.action, body);
+  }
+  if (url.match(/^\/demos\/[^/]+\/feedback$/) && method === 'post') {
+    const demoId = url.split('/')[2];
+    return localDataService.submitDemoFeedback(demoId, body.feedback);
+  }
+  if (url.match(/^\/demos\/[^/]+$/) && method === 'get') {
+    const demoId = url.split('/')[2];
+    return localDataService.getDemoById(demoId);
+  }
+  if (url === '/demos/all' && method === 'get') {
+    return localDataService.getAdminDemos();
+  }
+
+  // 13. Teacher Application & Verification
+  if (url === '/teachers/apply' && method === 'post') {
+    return localDataService.applyTeacher(currentUserId, body);
+  }
+  if (url === '/teachers/my-application' && method === 'get') {
+    return localDataService.getMyApplication(currentUserId);
+  }
+
+  // 14. Admin
   if (url === '/admin/stats' && method === 'get') {
     return localDataService.getAdminStats();
   }
@@ -275,6 +311,9 @@ async function handleLocalFallback(config: AxiosRequestConfig): Promise<any> {
   }
   if (url === '/admin/verifications' && method === 'get') {
     return { success: true, data: localDataService.getDatabase().teacherProfiles };
+  }
+  if (url === '/admin/demos' && method === 'get') {
+    return localDataService.getAdminDemos();
   }
   if (url === '/admin/reports' && method === 'get') {
     return { success: true, data: localDataService.getDatabase().reports };

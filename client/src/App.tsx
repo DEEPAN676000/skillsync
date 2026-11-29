@@ -22,6 +22,9 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage.js';
 import { LearnerDashboard } from './pages/LearnerDashboard.js';
 import { TeacherDashboard } from './pages/TeacherDashboard.js';
 import { AdminDashboard } from './pages/AdminDashboard.js';
+import { RoleSelectPage } from './pages/RoleSelectPage.js';
+import { InstructorRegisterPage } from './pages/InstructorRegisterPage.js';
+import { LearnerRegisterPage } from './pages/LearnerRegisterPage.js';
 
 const AppContent: React.FC = () => {
   const location = useLocation();
@@ -47,8 +50,12 @@ const AppContent: React.FC = () => {
           <Route path="/teachers/:id" element={<TeacherProfilePage />} />
           <Route path="/showcase" element={<ShowcaseFeedPage />} />
           <Route path="/live" element={<LiveClassesPage />} />
+          <Route path="/join" element={<RoleSelectPage />} />
+          <Route path="/role-select" element={<RoleSelectPage />} />
+          <Route path="/register/teacher" element={<InstructorRegisterPage />} />
+          <Route path="/register/learner" element={<LearnerRegisterPage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/register" element={<RoleSelectPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
 

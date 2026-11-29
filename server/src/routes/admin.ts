@@ -8,6 +8,7 @@ import {
   handleVerification,
   getReports,
   handleReport,
+  getAdminDemos,
 } from '../controllers/adminController.js';
 import { protect, authorize } from '../middleware/auth.js';
 
@@ -21,6 +22,7 @@ router.put('/users/:id', updateUserRole);
 router.delete('/users/:id', deleteUser);
 router.get('/verifications', getVerifications);
 router.put('/verifications/:profileId', handleVerification);
+router.get('/demos', getAdminDemos);
 router.get('/reports', getReports);
 router.put('/reports/:id', handleReport);
 

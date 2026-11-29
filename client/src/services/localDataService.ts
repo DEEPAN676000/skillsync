@@ -23,6 +23,7 @@ export interface LocalDatabase {
   subscriptions: any[];
   notifications: any[];
   reports: any[];
+  demoBookings: any[];
 }
 
 const getDefaultDatabase = (): LocalDatabase => {
@@ -640,6 +641,55 @@ const getDefaultDatabase = (): LocalDatabase => {
     },
   ];
 
+  const demoBookings = [
+    {
+      _id: 'demo_1',
+      id: 'demo_1',
+      learner: users[6],
+      teacher: users[1],
+      course: courses[0],
+      scheduledDate: '2026-03-01',
+      timeSlot: '10:00 AM - 10:45 AM',
+      status: 'completed',
+      meetingRoomId: 'SkillSync_Demo_crs_violin_priya',
+      meetingLink: 'https://meet.jit.si/SkillSync_Demo_crs_violin_priya',
+      learnerFeedback: 'enrolled',
+      notes: 'Looking forward to learning violin posture and bowing basics.',
+      completedAt: '2026-03-01T10:45:00.000Z',
+      createdAt: '2026-02-28T09:00:00.000Z',
+    },
+    {
+      _id: 'demo_2',
+      id: 'demo_2',
+      learner: users[5],
+      teacher: users[2],
+      course: courses[1],
+      scheduledDate: '2026-03-05',
+      timeSlot: '04:00 PM - 04:45 PM',
+      status: 'accepted',
+      meetingRoomId: 'SkillSync_Demo_crs_react_david',
+      meetingLink: 'https://meet.jit.si/SkillSync_Demo_crs_react_david',
+      learnerFeedback: 'pending',
+      notes: 'Excited to review enterprise TypeScript micro-architectures.',
+      createdAt: '2026-03-02T14:30:00.000Z',
+    },
+    {
+      _id: 'demo_3',
+      id: 'demo_3',
+      learner: users[7],
+      teacher: users[3],
+      course: courses[2],
+      scheduledDate: '2026-03-08',
+      timeSlot: '02:00 PM - 02:45 PM',
+      status: 'requested',
+      meetingRoomId: '',
+      meetingLink: '',
+      learnerFeedback: 'pending',
+      notes: 'First time trying contemporary floor transitions.',
+      createdAt: '2026-03-03T11:15:00.000Z',
+    },
+  ];
+
   return {
     users,
     teacherProfiles,
@@ -659,6 +709,7 @@ const getDefaultDatabase = (): LocalDatabase => {
     subscriptions: [],
     notifications,
     reports: [],
+    demoBookings,
   };
 };
 
@@ -674,7 +725,9 @@ class LocalDataService {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        return JSON.parse(raw);
+        const parsed = JSON.parse(raw);
+        if (!parsed.demoBookings) parsed.demoBookings = getDefaultDatabase().demoBookings;
+        return parsed;
       }
     } catch (e) {
       console.warn('[LocalDataService] Failed to load localStorage DB, initializing defaults:', e);
@@ -1491,6 +1544,147 @@ class LocalDataService {
         recentPayments: paidPayments.slice(0, 5),
       },
     };
+  }
+
+  // --- Demo Booking Handlers ---
+  public requestDemo(body: any, user: any) {
+    const { courseId, scheduledDate, timeSlot, notes } = body;
+    const learnerId = user?._id || user?.id || 'usr_david';
+    const course = this.db.courses.find((c) => c._id === courseId || c.id === courseId);
+    if (!course) throw new Error('Course not found');
+
+    const existing = this.db.demoBookings.find((d) => {
+      const lId = (d.learner?._id || d.learner?.id || d.learner).toString();
+      const cId = (d.course?._id || d.course?.id || d.course).toString();
+      return lId === learnerId && cId === courseId && d.status !== 'cancelled';
+    });
+    if (existing) {
+      throw new Error('You have already requested or booked a free demo class for this course.');
+    }
+
+    const demoId = `demo_${Date.now()}`;
+    const newDemo = {
+      _id: demoId,
+      id: demoId,
+      learner: user,
+      teacher: course.teacher,
+      course,
+      scheduledDate,
+      timeSlot,
+      notes: notes || '',
+      status: 'requested',
+      meetingRoomId: '',
+      meetingLink: '',
+      learnerFeedback: 'pending',
+      createdAt: new Date().toISOString(),
+    };
+
+    this.db.demoBookings.push(newDemo);
+    this.save();
+    return { success: true, message: 'Free demo class requested successfully! Waiting for instructor confirmation.', data: newDemo };
+  }
+
+  public getMyDemos(userId: string, isTeacher: boolean, status?: string) {
+    let list = this.db.demoBookings.filter((d) => {
+      const lId = (d.learner?._id || d.learner?.id || d.learner).toString();
+      const tId = (d.teacher?._id || d.teacher?.id || d.teacher).toString();
+      return isTeacher ? tId === userId : lId === userId;
+    });
+    if (status && status !== 'all') {
+      list = list.filter((d) => d.status === status);
+    }
+    return { success: true, data: list };
+  }
+
+  public getDemoById(demoId: string) {
+    const demo = this.db.demoBookings.find((d) => d._id === demoId || d.id === demoId);
+    if (!demo) throw new Error('Demo not found');
+    return { success: true, data: demo };
+  }
+
+  public updateDemoStatus(demoId: string, action: string, payload: any) {
+    const demo = this.db.demoBookings.find((d) => d._id === demoId || d.id === demoId);
+    if (!demo) throw new Error('Demo not found');
+
+    if (action === 'accept') {
+      const roomId = `SkillSync_Demo_${demo.course?._id || 'crs'}_${demo._id.slice(-6)}`;
+      demo.status = 'accepted';
+      demo.meetingRoomId = roomId;
+      demo.meetingLink = `https://meet.jit.si/${roomId}`;
+      if (payload.notes) demo.instructorNotes = payload.notes;
+    } else if (action === 'reject') {
+      demo.status = 'rejected';
+      demo.rejectionReason = payload.rejectionReason || 'Instructor is unavailable at the requested time.';
+    } else if (action === 'suggest_time') {
+      demo.status = 'rescheduled';
+      demo.suggestedTime = payload.suggestedTime;
+    } else if (action === 'complete') {
+      demo.status = 'completed';
+      demo.completedAt = new Date().toISOString();
+    } else if (action === 'cancel') {
+      demo.status = 'cancelled';
+    }
+
+    this.save();
+    return { success: true, message: `Demo status updated to ${demo.status}`, data: demo };
+  }
+
+  public submitDemoFeedback(demoId: string, feedback: string) {
+    const demo = this.db.demoBookings.find((d) => d._id === demoId || d.id === demoId);
+    if (!demo) throw new Error('Demo not found');
+    demo.learnerFeedback = feedback;
+    this.save();
+    return {
+      success: true,
+      message: feedback === 'enrolled' ? 'Great! You can now proceed to course enrollment.' : 'Thank you for your feedback! No charges applied.',
+      data: demo,
+    };
+  }
+
+  public checkCourseDemoStatus(courseId: string, userId: string) {
+    const demo = this.db.demoBookings.find((d) => {
+      const lId = (d.learner?._id || d.learner?.id || d.learner).toString();
+      const cId = (d.course?._id || d.course?.id || d.course).toString();
+      return lId === userId && cId === courseId && d.status !== 'cancelled';
+    });
+    return { success: true, hasDemo: !!demo, demo: demo || null };
+  }
+
+  public getAdminDemos() {
+    return { success: true, data: this.db.demoBookings };
+  }
+
+  public applyTeacher(userId: string, body: any) {
+    const user = this.db.users.find((u) => u._id === userId || u.id === userId);
+    if (user && user.role === 'learner') user.role = 'teacher';
+
+    let profile = this.db.teacherProfiles.find((tp) => tp.user?._id === userId || tp.user?.id === userId || tp.user === userId);
+    const profileData = {
+      ...body,
+      verificationStatus: 'pending_review',
+      adminDecisionNote: '',
+      updatedAt: new Date().toISOString(),
+    };
+
+    if (!profile) {
+      profile = {
+        _id: `tp_${userId}`,
+        user: user || { _id: userId, name: body.personalInfo?.fullName || 'Instructor' },
+        ...profileData,
+      };
+      this.db.teacherProfiles.push(profile);
+    } else {
+      Object.assign(profile, profileData);
+    }
+
+    this.save();
+    return { success: true, message: 'Instructor application submitted successfully! Your dossier is now pending review.', data: profile };
+  }
+
+  public getMyApplication(userId: string) {
+    const profile = this.db.teacherProfiles.find((tp) => tp.user?._id === userId || tp.user?.id === userId || tp.user === userId);
+    if (!profile) return { success: true, hasApplication: false, profile: null };
+    return { success: true, hasApplication: true, profile, verificationStatus: profile.verificationStatus, adminDecisionNote: profile.adminDecisionNote };
   }
 }
 

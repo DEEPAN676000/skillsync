@@ -342,6 +342,18 @@ export const createCourse = async (req: AuthRequest, res: Response): Promise<voi
         return;
       }
 
+      if (Number(req.body.price) > 0) {
+        const teacherProfile = await TeacherProfile.findOne({ user: teacherId });
+        const isApproved = teacherProfile && (teacherProfile.verificationStatus === 'approved' || teacherProfile.verificationStatus === 'verified');
+        if (!isApproved && req.user!.role !== 'admin') {
+          res.status(403).json({
+            success: false,
+            message: 'Only verified and approved instructors can publish paid courses. Please complete your instructor verification application.',
+          });
+          return;
+        }
+      }
+
       const {
         title,
         description,
@@ -397,6 +409,20 @@ export const createCourse = async (req: AuthRequest, res: Response): Promise<voi
         whatYouWillLearn,
         tags,
       } = req.body;
+
+      if (Number(price) > 0) {
+        const teacherProfile = localStore.teacherProfiles.find(
+          (tp) => tp.user?._id === teacherId || tp.user?.id === teacherId || tp.user === teacherId
+        );
+        const isApproved = teacherProfile && (teacherProfile.verificationStatus === 'approved' || teacherProfile.verificationStatus === 'verified');
+        if (!isApproved && req.user!.role !== 'admin') {
+          res.status(403).json({
+            success: false,
+            message: 'Only verified and approved instructors can publish paid courses. Please complete your instructor verification application.',
+          });
+          return;
+        }
+      }
 
       const catObj = localStore.categories.find((c) => c._id === category || c.slug === category) || {
         _id: category,

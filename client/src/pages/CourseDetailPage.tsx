@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import API from '../services/api.js';
-import { Course, Lesson, TeacherProfile, Review } from '../types/index.js';
+import { Course, Lesson, TeacherProfile, Review, DemoBooking } from '../types/index.js';
 import { useAuth } from '../context/AuthContext.js';
 import { StarRating } from '../components/common/StarRating.js';
 import { CheckoutModal } from '../components/payment/CheckoutModal.js';
+import { DemoBookingModal } from '../components/course/DemoBookingModal.js';
 import {
   BookOpen,
   Clock,
@@ -20,6 +21,9 @@ import {
   Palette,
   ArrowLeft,
   X,
+  Zap,
+  Video,
+  Check,
 } from 'lucide-react';
 
 export const CourseDetailPage: React.FC = () => {
@@ -36,6 +40,9 @@ export const CourseDetailPage: React.FC = () => {
   const [error, setError] = useState('');
 
   const [showCheckout, setShowCheckout] = useState(false);
+  const [showDemoModal, setShowDemoModal] = useState(false);
+  const [demoBooking, setDemoBooking] = useState<DemoBooking | null>(null);
+  const [feedbackLoading, setFeedbackLoading] = useState(false);
   const [previewVideoUrl, setPreviewVideoUrl] = useState<string | null>(null);
 
   const fetchCourseData = async () => {
@@ -55,9 +62,50 @@ export const CourseDetailPage: React.FC = () => {
     }
   };
 
+  const fetchDemoStatus = async () => {
+    if (!user) return;
+    try {
+      const res = await API.get(`/demos/check/${id}`);
+      if (res.data?.success && res.data?.hasDemo) {
+        setDemoBooking(res.data.demo);
+      } else {
+        setDemoBooking(null);
+      }
+    } catch (err) {
+      console.warn('Could not check demo status', err);
+    }
+  };
+
   useEffect(() => {
     fetchCourseData();
+    fetchDemoStatus();
   }, [id, user]);
+
+  const handleBookDemoClick = () => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    setShowDemoModal(true);
+  };
+
+  const handleFeedbackSubmit = async (feedback: 'enrolled' | 'not_interested') => {
+    if (!demoBooking) return;
+    setFeedbackLoading(true);
+    try {
+      const res = await API.post(`/demos/${demoBooking._id || demoBooking.id}/feedback`, { feedback });
+      if (res.data?.success) {
+        setDemoBooking(res.data.data);
+        if (feedback === 'enrolled') {
+          setShowCheckout(true);
+        }
+      }
+    } catch (err: any) {
+      alert(err.response?.data?.message || 'Failed to record feedback.');
+    } finally {
+      setFeedbackLoading(false);
+    }
+  };
 
   const handleEnrollClick = () => {
     if (!user) {
@@ -393,15 +441,115 @@ export const CourseDetailPage: React.FC = () => {
                   </Link>
                 </div>
               ) : (
-                <div className="space-y-3">
-                  <button
-                    onClick={handleEnrollClick}
-                    className="w-full py-3.5 rounded-xl font-mono font-bold text-xs text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition flex items-center justify-center gap-2"
-                  >
-                    {course.price === 0 ? 'CLAIM FREE PASS' : `CLAIM STUDIO PASS • ₹${course.price}`}
-                  </button>
+                <div className="space-y-4">
+                  {!demoBooking ? (
+                    <div className="space-y-3">
+                      <button
+                        onClick={handleBookDemoClick}
+                        className="w-full py-3.5 rounded-xl font-mono font-black text-xs text-charcoal bg-acid border-2 border-charcoal shadow-brutal hover:shadow-brutal-lg hover:-translate-y-0.5 active:translate-y-0 transition flex items-center justify-center gap-2"
+                      >
+                        <Zap className="w-4 h-4 text-forest fill-forest" />
+                        BOOK FREE DEMO
+                      </button>
+
+                      {course.price > 0 ? (
+                        <div className="p-3 bg-gallery-mat/50 border border-charcoal/30 rounded-xl space-y-1">
+                          <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-charcoal uppercase">
+                            <Lock className="w-3.5 h-3.5 text-forest" />
+                            <span>Free Demo Required Before Enrolment</span>
+                          </div>
+                          <p className="font-mono text-[10px] text-charcoal/70">
+                            Experience the instructor's teaching live before paying. 100% free, zero commitment.
+                          </p>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={handleEnrollClick}
+                          className="w-full py-3.5 rounded-xl font-mono font-bold text-xs text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition flex items-center justify-center gap-2"
+                        >
+                          CLAIM FREE PASS
+                        </button>
+                      )}
+                    </div>
+                  ) : demoBooking.status === 'requested' ? (
+                    <div className="p-4 bg-acid/30 border-2 border-charcoal rounded-xl space-y-2">
+                      <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-forest">
+                        <Clock className="w-4 h-4 text-forest" />
+                        <span>Free Demo Requested</span>
+                      </div>
+                      <p className="font-mono text-xs text-charcoal leading-relaxed">
+                        Requested for <strong>{demoBooking.scheduledDate}</strong> at <strong>{demoBooking.timeSlot}</strong>. Waiting for instructor acceptance.
+                      </p>
+                    </div>
+                  ) : demoBooking.status === 'accepted' ? (
+                    <div className="p-4 bg-lavender border-2 border-charcoal rounded-xl space-y-3 shadow-brutal-sm">
+                      <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-charcoal">
+                        <CheckCircle2 className="w-4 h-4 text-forest" />
+                        <span>Demo Class Confirmed! 🎉</span>
+                      </div>
+                      <p className="font-mono text-xs text-charcoal/90">
+                        Scheduled: <strong>{demoBooking.scheduledDate} • {demoBooking.timeSlot}</strong>
+                      </p>
+                      {demoBooking.meetingLink && (
+                        <a
+                          href={demoBooking.meetingLink}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="w-full py-2.5 px-3 bg-forest text-acid border-2 border-charcoal font-mono text-xs font-bold uppercase flex items-center justify-center gap-2 shadow-brutal-sm hover:bg-tangerine hover:text-white transition"
+                        >
+                          <Video className="w-4 h-4" />
+                          Join Demo Class (Jitsi Meet)
+                        </a>
+                      )}
+                    </div>
+                  ) : demoBooking.status === 'completed' ? (
+                    <div className="p-4 bg-[#FAF7F2] border-2 border-charcoal rounded-xl space-y-3 shadow-brutal-sm">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-charcoal/60 block">
+                        Post-Demo Review
+                      </span>
+                      <h4 className="font-display font-black text-sm text-forest">
+                        How was your demo experience?
+                      </h4>
+                      {demoBooking.learnerFeedback === 'not_interested' ? (
+                        <div className="p-2.5 bg-rose/20 border border-charcoal rounded font-mono text-xs text-charcoal">
+                          Status: <strong>Not Interested</strong>. Closed with zero charges.
+                        </div>
+                      ) : demoBooking.learnerFeedback === 'enrolled' ? (
+                        <div className="space-y-3">
+                          <div className="p-2.5 bg-acid border border-charcoal rounded font-mono text-xs text-charcoal font-bold flex items-center gap-1.5">
+                            <Check className="w-4 h-4 text-forest" />
+                            <span>Demo Completed! Ready to enrol.</span>
+                          </div>
+                          <button
+                            onClick={handleEnrollClick}
+                            className="w-full py-3.5 rounded-xl font-mono font-bold text-xs text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 transition flex items-center justify-center gap-2"
+                          >
+                            ENROL IN COURSE • ₹{course.price}
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-2 gap-2 pt-1">
+                          <button
+                            disabled={feedbackLoading}
+                            onClick={() => handleFeedbackSubmit('enrolled')}
+                            className="py-2.5 px-2 bg-acid text-charcoal border-2 border-charcoal shadow-brutal-sm font-mono text-[11px] font-bold uppercase hover:bg-forest hover:text-acid transition"
+                          >
+                            ENROL IN COURSE
+                          </button>
+                          <button
+                            disabled={feedbackLoading}
+                            onClick={() => handleFeedbackSubmit('not_interested')}
+                            className="py-2.5 px-2 bg-gallery-canvas text-charcoal border-2 border-charcoal shadow-brutal-sm font-mono text-[11px] font-bold uppercase hover:bg-rose transition"
+                          >
+                            NOT INTERESTED
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ) : null}
+
                   <p className="font-mono text-[10px] text-center text-charcoal/60">
-                    Lifetime studio access • Curated Certificate • Money-Back Guarantee
+                    100% Free Demo • Verified Instructors • Zero Hidden Charges
                   </p>
                 </div>
               )}
@@ -436,6 +584,18 @@ export const CourseDetailPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Free Demo Booking Modal */}
+      {showDemoModal && (
+        <DemoBookingModal
+          course={course}
+          isOpen={showDemoModal}
+          onClose={() => setShowDemoModal(false)}
+          onSuccess={(booking) => {
+            setDemoBooking(booking);
+          }}
+        />
+      )}
 
       {/* Checkout Modal */}
       {showCheckout && (

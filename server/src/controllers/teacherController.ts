@@ -147,7 +147,7 @@ export const requestVerification = async (req: AuthRequest, res: Response): Prom
     if (mongoose.connection.readyState === 1) {
       const profile = await TeacherProfile.findOne({ user: userId });
       if (profile) {
-        profile.verificationStatus = 'pending';
+        profile.verificationStatus = 'pending_review';
         profile.verificationNote = req.body.note || '';
         await profile.save();
       }
@@ -155,7 +155,7 @@ export const requestVerification = async (req: AuthRequest, res: Response): Prom
     } else {
       const profile = localStore.teacherProfiles.find((tp) => tp.user?._id === userId || tp.user?.id === userId);
       if (profile) {
-        profile.verificationStatus = 'pending';
+        profile.verificationStatus = 'pending_review';
         profile.verificationNote = req.body.note || '';
       }
       res.status(200).json({ success: true, message: 'Verification request submitted for admin review' });
@@ -164,3 +164,126 @@ export const requestVerification = async (req: AuthRequest, res: Response): Prom
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+// @desc    Submit full instructor multi-step registration application
+// @route   POST /api/teachers/apply
+export const applyTeacher = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = (req.user!._id || req.user!.id).toString();
+    const { personalInfo, education, experience, teachingInfo, documents } = req.body;
+
+    const primarySkills = teachingInfo?.primarySkills || [];
+    const secondarySkills = teachingInfo?.secondarySkills || [];
+    const combinedSkills = Array.from(new Set([...primarySkills, ...secondarySkills]));
+
+    const profileData: any = {
+      user: userId,
+      title: personalInfo?.intro || (teachingInfo?.sampleCourseTitle ? `Instructor - ${teachingInfo.sampleCourseTitle}` : 'Expert Instructor'),
+      bio: personalInfo?.intro || experience?.experienceSummary || '',
+      skills: combinedSkills.length > 0 ? combinedSkills : ['Teaching'],
+      experienceYears: Number(experience?.totalYears) || 1,
+      qualifications: education?.map((e: any) => `${e.degree} in ${e.fieldOfStudy} - ${e.institution}`) || [],
+      languages: teachingInfo?.preferredLanguages || ['English'],
+      hourlyRate: Number(teachingInfo?.expectedHourlyRate) || 1000,
+      personalInfo: personalInfo || {},
+      education: education || [],
+      experience: experience || {},
+      teachingInfo: teachingInfo || {},
+      documents: documents || [],
+      verificationStatus: 'pending_review',
+      adminDecisionNote: '',
+      updatedAt: new Date(),
+    };
+
+    if (mongoose.connection.readyState === 1) {
+      // Upgrade role to teacher if learner
+      if (req.user!.role === 'learner') {
+        await User.findByIdAndUpdate(userId, { role: 'teacher' });
+      }
+
+      let profile = await TeacherProfile.findOne({ user: userId });
+      if (!profile) {
+        profile = await TeacherProfile.create(profileData);
+      } else {
+        Object.assign(profile, profileData);
+        await profile.save();
+      }
+
+      res.status(200).json({
+        success: true,
+        message: 'Instructor application submitted successfully! Your dossier is now pending review.',
+        data: profile,
+      });
+    } else {
+      // LocalStore fallback
+      const user = localStore.users.find((u) => u._id === userId || u.id === userId);
+      if (user && user.role === 'learner') {
+        user.role = 'teacher';
+      }
+
+      let profile = localStore.teacherProfiles.find((tp) => tp.user?._id === userId || tp.user?.id === userId || tp.user === userId);
+      if (!profile) {
+        profile = {
+          _id: `tp_${userId}`,
+          ...profileData,
+          user: user || req.user,
+          rating: 5.0,
+          numReviews: 0,
+          totalEarnings: 0,
+          totalStudentsCount: 0,
+          createdAt: new Date(),
+        };
+        localStore.teacherProfiles.push(profile);
+      } else {
+        Object.assign(profile, profileData);
+      }
+
+      res.status(200).json({
+        success: true,
+        message: 'Instructor application submitted successfully! Your dossier is now pending review.',
+        data: profile,
+      });
+    }
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Get current user's teacher application & verification status
+// @route   GET /api/teachers/my-application
+export const getMyApplication = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = (req.user!._id || req.user!.id).toString();
+
+    if (mongoose.connection.readyState === 1) {
+      const profile = await TeacherProfile.findOne({ user: userId }).populate('user', 'name email avatar phone bio');
+      if (!profile) {
+        res.status(200).json({ success: true, hasApplication: false, profile: null });
+        return;
+      }
+      res.status(200).json({
+        success: true,
+        hasApplication: true,
+        profile,
+        verificationStatus: profile.verificationStatus,
+        adminDecisionNote: profile.adminDecisionNote,
+      });
+    } else {
+      const profile = localStore.teacherProfiles.find((tp) => tp.user?._id === userId || tp.user?.id === userId || tp.user === userId);
+      if (!profile) {
+        res.status(200).json({ success: true, hasApplication: false, profile: null });
+        return;
+      }
+      res.status(200).json({
+        success: true,
+        hasApplication: true,
+        profile,
+        verificationStatus: profile.verificationStatus || 'approved',
+        adminDecisionNote: profile.adminDecisionNote || '',
+      });
+    }
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+

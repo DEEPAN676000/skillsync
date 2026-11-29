@@ -209,16 +209,16 @@ export const Navbar: React.FC = () => {
                   Enter Atelier
                 </Link>
                 <Link
-                  to="/register?role=teacher"
+                  to="/register/teacher"
                   className="hidden lg:inline-flex px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-charcoal bg-lavender border-2 border-charcoal shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-brutal transition"
                 >
-                  Exhibit / Teach
+                  Start Teaching
                 </Link>
                 <Link
-                  to="/register"
+                  to="/join"
                   className="px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-charcoal bg-acid border-2 border-charcoal shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-brutal-lg transition"
                 >
-                  Get Artist Pass
+                  Join Atelier
                 </Link>
               </div>
             )}

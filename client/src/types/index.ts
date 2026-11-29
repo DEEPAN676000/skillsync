@@ -29,6 +29,41 @@ export interface AvailabilitySlot {
   isAvailable: boolean;
 }
 
+export interface EducationItem {
+  degree: string;
+  fieldOfStudy: string;
+  institution: string;
+  graduationYear: number;
+  grade?: string;
+}
+
+export interface ExperienceInfo {
+  totalYears: number;
+  currentRole: string;
+  company: string;
+  experienceSummary: string;
+}
+
+export interface TeachingInfo {
+  primarySkills: string[];
+  secondarySkills: string[];
+  sampleCourseTitle: string;
+  sampleCourseDescription: string;
+  targetAudience: string;
+  teachingMode: 'online' | 'hybrid' | 'offline';
+  preferredLanguages: string[];
+  weeklyAvailabilityHours: number;
+  expectedHourlyRate: number;
+}
+
+export interface ApplicationDocument {
+  documentType: 'resume' | 'education_cert' | 'experience_cert' | 'portfolio' | 'other';
+  title: string;
+  fileUrl: string;
+  fileName: string;
+  uploadedAt: string;
+}
+
 export interface TeacherProfile {
   _id: string;
   user: User;
@@ -41,20 +76,32 @@ export interface TeacherProfile {
   introVideoUrl?: string;
   languages: string[];
   hourlyRate: number;
-  availabilitySchedule: AvailabilitySlot[];
+  availabilitySchedule?: AvailabilitySlot[];
   rating: number;
   numReviews: number;
-  verificationStatus: 'unverified' | 'pending' | 'verified' | 'rejected';
+  verificationStatus: 'unverified' | 'pending' | 'pending_review' | 'under_verification' | 'approved' | 'verified' | 'rejected' | 'info_required';
   verificationDocuments?: Array<{
     title: string;
     fileUrl: string;
     uploadedAt: string;
   }>;
   verificationNote?: string;
+  adminDecisionNote?: string;
   subscriptionTier: 'basic' | 'premium' | 'pro';
   featured: boolean;
   totalEarnings: number;
   totalStudentsCount: number;
+  personalInfo?: {
+    fullName?: string;
+    dob?: string;
+    gender?: string;
+    location?: string;
+    intro?: string;
+  };
+  education?: EducationItem[];
+  experience?: ExperienceInfo;
+  teachingInfo?: TeachingInfo;
+  documents?: ApplicationDocument[];
 }
 
 export interface LessonMaterial {
@@ -238,3 +285,43 @@ export interface SubscriptionPlan {
     analyticsEnabled: boolean;
   };
 }
+
+export interface LearnerProfile {
+  _id?: string;
+  user?: User;
+  savedCourses?: any[];
+  savedTeachers?: any[];
+  savedVideos?: any[];
+  phone?: string;
+  location?: string;
+  educationalBackground?: string;
+  currentProfession?: string;
+  skillsInterestedIn?: string[];
+  currentSkillLevel?: 'beginner' | 'intermediate' | 'advanced';
+  learningGoals?: string;
+  preferredLearningMode?: 'online' | 'hybrid' | 'offline';
+  preferredLanguages?: string[];
+  availableDays?: string[];
+  availableTimings?: string;
+}
+
+export interface DemoBooking {
+  _id: string;
+  id?: string;
+  learner: User;
+  teacher: User;
+  course: Course;
+  scheduledDate: string;
+  timeSlot: string;
+  status: 'requested' | 'accepted' | 'rejected' | 'rescheduled' | 'completed' | 'cancelled';
+  suggestedTime?: string;
+  rejectionReason?: string;
+  meetingRoomId?: string;
+  meetingLink?: string;
+  learnerFeedback?: 'pending' | 'enrolled' | 'not_interested';
+  notes?: string;
+  instructorNotes?: string;
+  completedAt?: string;
+  createdAt: string;
+}
+

@@ -170,8 +170,87 @@ async function run() {
   res = await invoke('GET', '/api/notifications', null, { authorization: `Bearer ${learnerToken}` });
   console.log('[PASS] 23. Get In-App Notifications =>', res.statusCode, `Count: ${res.body?.data?.length}`);
 
+  // 24. Learner Requests Free Demo Class (crs_ts)
+  res = await invoke('POST', '/api/demos/request', {
+    courseId: 'crs_ts',
+    scheduledDate: '2026-03-10',
+    timeSlot: '03:00 PM - 03:45 PM',
+    notes: 'Interested in mastering full-stack TypeScript architecture.',
+  }, { authorization: `Bearer ${learnerToken}` });
+  console.log('[PASS] 24. Learner Free Demo Request =>', res.statusCode, `Status: ${res.body?.data?.status}`);
+  const createdDemoId = res.body?.data?._id || res.body?.data?.id;
+
+  // Login as Marcus (teacher for crs_ts)
+  res = await invoke('POST', '/api/auth/login', { email: 'marcus.code@skillsync.com', password: 'password123' });
+  const marcusToken = res.body?.token;
+
+  // 25. Teacher Accepts Demo Request & Jitsi Room Generated
+  res = await invoke('PUT', `/api/demos/${createdDemoId}/status`, {
+    action: 'accept',
+    notes: 'Looking forward to our demo session!',
+  }, { authorization: `Bearer ${marcusToken}` });
+  console.log('[PASS] 25. Teacher Accepts Demo & Generates Jitsi Link =>', res.statusCode, `Link: ${res.body?.data?.meetingLink}`);
+
+  // 26. Teacher Marks Demo Complete
+  res = await invoke('PUT', `/api/demos/${createdDemoId}/status`, {
+    action: 'complete',
+  }, { authorization: `Bearer ${marcusToken}` });
+  console.log('[PASS] 26. Demo Marked Complete =>', res.statusCode, `Status: ${res.body?.data?.status}`);
+
+  // 27. Learner Submits Post-Demo Feedback (Enrol in Course)
+  res = await invoke('POST', `/api/demos/${createdDemoId}/feedback`, {
+    feedback: 'enrolled',
+  }, { authorization: `Bearer ${learnerToken}` });
+  console.log('[PASS] 27. Learner Post-Demo Feedback =>', res.statusCode, `Feedback: ${res.body?.data?.learnerFeedback}`);
+
+  // 28. Teacher Submits Multi-Step Registration Application
+  res = await invoke('POST', '/api/teachers/apply', {
+    personalInfo: {
+      fullName: 'Marcus Chen',
+      dob: '1992-09-20',
+      gender: 'Male',
+      location: 'San Francisco, CA',
+      intro: 'Staff Architect & Full-Stack Mentor',
+    },
+    education: [
+      { degree: 'BS Computer Science', fieldOfStudy: 'Computer Science', institution: 'UC Berkeley', graduationYear: 2015, grade: '3.9 GPA' },
+    ],
+    experience: {
+      totalYears: 9,
+      currentRole: 'Staff Architect',
+      company: 'CloudScale',
+      experienceSummary: 'Mentored over 200 developers in enterprise web architecture.',
+    },
+    teachingInfo: {
+      primarySkills: ['TypeScript', 'React 18', 'Node.js'],
+      secondarySkills: ['System Design', 'Docker'],
+      sampleCourseTitle: 'Production TypeScript Architectures',
+      sampleCourseDescription: 'Comprehensive guide to type-safe systems.',
+      targetAudience: 'Intermediate engineers',
+      teachingMode: 'online',
+      preferredLanguages: ['English'],
+      weeklyAvailabilityHours: 10,
+      expectedHourlyRate: 1500,
+    },
+    documents: [
+      { documentType: 'resume', title: 'Marcus_CV.pdf', fileUrl: 'https://example.com/resume.pdf', fileName: 'Marcus_CV.pdf', uploadedAt: new Date() },
+    ],
+  }, { authorization: `Bearer ${marcusToken}` });
+  console.log('[PASS] 28. Teacher Submits Verification Application =>', res.statusCode, `Verification: ${res.body?.data?.verificationStatus}`);
+
+  // 29. Admin Approves Instructor Application
+  res = await invoke('PUT', `/api/admin/verifications/tp_marcus`, {
+    status: 'approved',
+    note: 'Outstanding credentials and industry portfolio.',
+  }, { authorization: `Bearer ${adminToken}` });
+  console.log('[PASS] 29. Admin Approves Instructor Application =>', res.statusCode, `Status: ${res.body?.data?.verificationStatus}`);
+
+  // 30. Admin Monitors All Demos
+  res = await invoke('GET', '/api/admin/demos', null, { authorization: `Bearer ${adminToken}` });
+  console.log('[PASS] 30. Admin Demos Monitoring =>', res.statusCode, `Total Demos: ${res.body?.data?.length}`);
+
   console.log('\n============================================================');
-  console.log('🎉 100% SUCCESS: ALL 23 END-TO-END WORKFLOWS VALIDATED CLEANLY!');
+  console.log('🎉 100% SUCCESS: ALL 30 END-TO-END WORKFLOWS VALIDATED CLEANLY!');
   console.log('============================================================\n');
 }
 

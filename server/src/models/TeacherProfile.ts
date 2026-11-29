@@ -7,6 +7,13 @@ export interface IAvailabilitySlot {
   isAvailable: boolean;
 }
 
+export interface ITeacherDocument {
+  type: 'resume' | 'education_cert' | 'experience_cert' | 'certification' | 'portfolio' | 'other';
+  title: string;
+  fileUrl: string;
+  uploadedAt: Date;
+}
+
 export interface ITeacherProfile extends Document {
   user: mongoose.Types.ObjectId;
   title: string;
@@ -21,13 +28,67 @@ export interface ITeacherProfile extends Document {
   availabilitySchedule: IAvailabilitySlot[];
   rating: number;
   numReviews: number;
-  verificationStatus: 'unverified' | 'pending' | 'verified' | 'rejected';
+  verificationStatus:
+    | 'unverified'
+    | 'pending'
+    | 'pending_review'
+    | 'under_verification'
+    | 'approved'
+    | 'verified'
+    | 'rejected'
+    | 'info_required';
   verificationDocuments: Array<{
     title: string;
     fileUrl: string;
     uploadedAt: Date;
   }>;
   verificationNote?: string;
+  adminDecisionNote?: string;
+
+  // Detailed Instructor Registration Sections (Module 2)
+  personalInfo?: {
+    dob?: string;
+    gender?: string;
+    location?: string;
+    intro?: string;
+  };
+  education?: Array<{
+    qualification: string;
+    degree: string;
+    college: string;
+    year: string;
+    additionalQuals?: string;
+    certificates?: string[];
+  }>;
+  experience?: {
+    currentProfession?: string;
+    currentOrganization?: string;
+    jobDesignation?: string;
+    totalYearsOfExperience?: number;
+    previousOrganizations?: string;
+    previousJobRoles?: string;
+    previousWorkExperience?: string;
+    professionalAchievements?: string;
+    awardsAndRecognition?: string;
+    professionalCertifications?: string[];
+  };
+  teachingInfo?: {
+    primaryExpertise?: string;
+    secondarySkills?: string[];
+    teachingExperienceYears?: number;
+    sampleCourseTitle?: string;
+    sampleCourseDescription?: string;
+    sampleCourseCategory?: string;
+    sampleCourseDifficulty?: string;
+    expectedCourseDuration?: string;
+    preferredMode?: 'online' | 'offline' | 'both';
+    languagesKnown?: string[];
+    availableDays?: string[];
+    availableTimings?: string;
+    expectedFee?: number;
+  };
+  documents?: ITeacherDocument[];
+
   subscriptionTier: 'basic' | 'premium' | 'pro';
   subscriptionExpiresAt?: Date;
   featured: boolean;
@@ -62,7 +123,7 @@ const TeacherProfileSchema = new Schema<ITeacherProfile>(
     bio: {
       type: String,
       default: '',
-      maxlength: 2000,
+      maxlength: 3000,
     },
     skills: {
       type: [String],
@@ -121,7 +182,16 @@ const TeacherProfileSchema = new Schema<ITeacherProfile>(
     },
     verificationStatus: {
       type: String,
-      enum: ['unverified', 'pending', 'verified', 'rejected'],
+      enum: [
+        'unverified',
+        'pending',
+        'pending_review',
+        'under_verification',
+        'approved',
+        'verified',
+        'rejected',
+        'info_required',
+      ],
       default: 'unverified',
       index: true,
     },
@@ -136,6 +206,72 @@ const TeacherProfileSchema = new Schema<ITeacherProfile>(
       type: String,
       default: '',
     },
+    adminDecisionNote: {
+      type: String,
+      default: '',
+    },
+
+    // Detailed Instructor Information (Module 2)
+    personalInfo: {
+      dob: String,
+      gender: String,
+      location: String,
+      intro: String,
+    },
+    education: [
+      {
+        qualification: String,
+        degree: String,
+        college: String,
+        year: String,
+        additionalQuals: String,
+        certificates: [String],
+      },
+    ],
+    experience: {
+      currentProfession: String,
+      currentOrganization: String,
+      jobDesignation: String,
+      totalYearsOfExperience: Number,
+      previousOrganizations: String,
+      previousJobRoles: String,
+      previousWorkExperience: String,
+      professionalAchievements: String,
+      awardsAndRecognition: String,
+      professionalCertifications: [String],
+    },
+    teachingInfo: {
+      primaryExpertise: String,
+      secondarySkills: [String],
+      teachingExperienceYears: Number,
+      sampleCourseTitle: String,
+      sampleCourseDescription: String,
+      sampleCourseCategory: String,
+      sampleCourseDifficulty: String,
+      expectedCourseDuration: String,
+      preferredMode: {
+        type: String,
+        enum: ['online', 'offline', 'both'],
+        default: 'online',
+      },
+      languagesKnown: [String],
+      availableDays: [String],
+      availableTimings: String,
+      expectedFee: Number,
+    },
+    documents: [
+      {
+        type: {
+          type: String,
+          enum: ['resume', 'education_cert', 'experience_cert', 'certification', 'portfolio', 'other'],
+          default: 'resume',
+        },
+        title: String,
+        fileUrl: String,
+        uploadedAt: { type: Date, default: Date.now },
+      },
+    ],
+
     subscriptionTier: {
       type: String,
       enum: ['basic', 'premium', 'pro'],
@@ -162,4 +298,3 @@ export const TeacherProfile: Model<ITeacherProfile> =
   mongoose.models.TeacherProfile ||
   mongoose.model<ITeacherProfile>('TeacherProfile', TeacherProfileSchema);
 export default TeacherProfile;
-

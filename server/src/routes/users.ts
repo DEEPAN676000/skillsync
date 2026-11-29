@@ -10,6 +10,7 @@ import Payment from '../models/Payment.js';
 import LearnerProfile from '../models/LearnerProfile.js';
 import TeacherProfile from '../models/TeacherProfile.js';
 import Notification from '../models/Notification.js';
+import DemoBooking from '../models/DemoBooking.js';
 import localStore from '../utils/localStore.js';
 
 const router = Router();
@@ -87,6 +88,11 @@ router.get('/learner-dashboard', protect, async (req: AuthRequest, res: Response
         .sort({ createdAt: -1 })
         .limit(5);
 
+      const demoBookings = await DemoBooking.find({ learner: req.user!._id })
+        .populate('teacher', 'name email avatar phone')
+        .populate('course', 'title slug thumbnail price difficulty')
+        .sort({ createdAt: -1 });
+
       const recommendedCourses = await Course.find({
         status: 'published',
         isApproved: true,
@@ -102,15 +108,18 @@ router.get('/learner-dashboard', protect, async (req: AuthRequest, res: Response
           enrolledCourses: enrolledCoursesWithProgress,
           upcomingLiveClasses,
           bookings,
+          demoBookings,
           payments,
           savedCourses: profile?.savedCourses || [],
           savedTeachers: profile?.savedTeachers || [],
           notifications,
           recommendedCourses,
+          profile,
           stats: {
             totalEnrolled: enrollments.length,
             completedCourses: enrollments.filter((e) => e.status === 'completed').length,
             upcomingClassesCount: upcomingLiveClasses.length,
+            demoClassesCount: demoBookings.length,
           },
         },
       });
@@ -173,21 +182,34 @@ router.get('/learner-dashboard', protect, async (req: AuthRequest, res: Response
         .filter((c) => !enrolledCourseIds.has(c._id))
         .slice(0, 6);
 
+      const demoBookings = localStore.demoBookings.filter((d) => {
+        const lId = (d.learner?._id || d.learner?.id || d.learner).toString();
+        return lId === learnerId;
+      });
+
+      const profile = localStore.learnerProfiles.find((lp) => {
+        const uId = (lp.user?._id || lp.user?.id || lp.user).toString();
+        return uId === learnerId;
+      });
+
       res.status(200).json({
         success: true,
         data: {
           enrolledCourses: enrolledCoursesWithProgress,
           upcomingLiveClasses,
           bookings: bookings.slice(0, 10),
+          demoBookings,
           payments: payments.slice(0, 10),
           savedCourses: localStore.courses.slice(0, 2),
           savedTeachers: localStore.teacherProfiles.slice(0, 2),
           notifications: notifications.slice(0, 5),
           recommendedCourses,
+          profile: profile || null,
           stats: {
             totalEnrolled: enrollments.length,
             completedCourses: enrollments.filter((e) => e.status === 'completed').length,
             upcomingClassesCount: upcomingLiveClasses.length,
+            demoClassesCount: demoBookings.length,
           },
         },
       });
@@ -238,6 +260,11 @@ router.get('/teacher-dashboard', protect, async (req: AuthRequest, res: Response
         course: { $in: courses.map((c) => c._id) },
       });
 
+      const demoBookings = await DemoBooking.find({ teacher: req.user!._id })
+        .populate('learner', 'name email avatar phone')
+        .populate('course', 'title slug thumbnail price difficulty')
+        .sort({ createdAt: -1 });
+
       const notifications = await Notification.find({ recipient: req.user!._id })
         .sort({ createdAt: -1 })
         .limit(6);
@@ -249,6 +276,7 @@ router.get('/teacher-dashboard', protect, async (req: AuthRequest, res: Response
           courses,
           liveClasses,
           bookings: bookings.slice(0, 15),
+          demoBookings,
           notifications,
           stats: {
             totalEarnings: teacherEarnings,
@@ -258,6 +286,7 @@ router.get('/teacher-dashboard', protect, async (req: AuthRequest, res: Response
             avgRating: profile?.rating || 5.0,
             totalReviews: profile?.numReviews || 0,
             totalBookingsCount: bookings.length,
+            demoRequestsCount: demoBookings.filter((d) => d.status === 'requested').length,
           },
         },
       });
@@ -285,6 +314,11 @@ router.get('/teacher-dashboard', protect, async (req: AuthRequest, res: Response
         (n) => n.recipient === teacherId || n.recipient?._id === teacherId
       );
 
+      const demoBookings = localStore.demoBookings.filter((d) => {
+        const tId = (d.teacher?._id || d.teacher?.id || d.teacher).toString();
+        return tId === teacherId;
+      });
+
       res.status(200).json({
         success: true,
         data: {
@@ -296,12 +330,13 @@ router.get('/teacher-dashboard', protect, async (req: AuthRequest, res: Response
             hourlyRate: 800,
             rating: 4.9,
             numReviews: 24,
-            verificationStatus: 'verified',
+            verificationStatus: 'approved',
             subscriptionTier: 'pro',
           },
           courses,
           liveClasses,
           bookings: bookings.slice(0, 15),
+          demoBookings,
           notifications: notifications.slice(0, 6),
           stats: {
             totalEarnings,
@@ -311,6 +346,7 @@ router.get('/teacher-dashboard', protect, async (req: AuthRequest, res: Response
             avgRating: profile?.rating || 4.9,
             totalReviews: profile?.numReviews || 24,
             totalBookingsCount: bookings.length || 18,
+            demoRequestsCount: demoBookings.filter((d) => d.status === 'requested').length,
           },
         },
       });
@@ -375,6 +411,107 @@ router.post('/bookmark-course/:id', protect, async (req: AuthRequest, res: Respo
       }
 
       res.status(200).json({ success: true, bookmarked });
+    }
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// @desc    Get or update Learner Profile (preferences & registration details)
+// @route   GET /api/users/learner-profile
+router.get('/learner-profile', protect, async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = (req.user!._id || req.user!.id).toString();
+
+    if (mongoose.connection.readyState === 1) {
+      let profile = await LearnerProfile.findOne({ user: userId });
+      if (!profile) {
+        profile = await LearnerProfile.create({ user: userId });
+      }
+      res.status(200).json({ success: true, profile });
+    } else {
+      let profile = localStore.learnerProfiles.find((lp) => {
+        const uId = (lp.user?._id || lp.user?.id || lp.user).toString();
+        return uId === userId;
+      });
+      if (!profile) {
+        profile = {
+          _id: `lp_${userId}`,
+          user: req.user,
+          savedCourses: [],
+          savedTeachers: [],
+          savedVideos: [],
+        };
+        localStore.learnerProfiles.push(profile);
+      }
+      res.status(200).json({ success: true, profile });
+    }
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// @desc    Save/update Learner Registration & Learning Preferences
+// @route   PUT /api/users/learner-profile
+router.put('/learner-profile', protect, async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = (req.user!._id || req.user!.id).toString();
+    const {
+      phone,
+      location,
+      educationalBackground,
+      currentProfession,
+      skillsInterestedIn,
+      currentSkillLevel,
+      learningGoals,
+      preferredLearningMode,
+      preferredLanguages,
+      availableDays,
+      availableTimings,
+    } = req.body;
+
+    const updateFields = {
+      phone,
+      location,
+      educationalBackground,
+      currentProfession,
+      skillsInterestedIn,
+      currentSkillLevel,
+      learningGoals,
+      preferredLearningMode,
+      preferredLanguages,
+      availableDays,
+      availableTimings,
+    };
+
+    if (mongoose.connection.readyState === 1) {
+      let profile = await LearnerProfile.findOne({ user: userId });
+      if (!profile) {
+        profile = await LearnerProfile.create({ user: userId, ...updateFields });
+      } else {
+        Object.assign(profile, updateFields);
+        await profile.save();
+      }
+      res.status(200).json({ success: true, message: 'Learner preferences updated successfully', profile });
+    } else {
+      let profile = localStore.learnerProfiles.find((lp) => {
+        const uId = (lp.user?._id || lp.user?.id || lp.user).toString();
+        return uId === userId;
+      });
+      if (!profile) {
+        profile = {
+          _id: `lp_${userId}`,
+          user: req.user,
+          savedCourses: [],
+          savedTeachers: [],
+          savedVideos: [],
+          ...updateFields,
+        };
+        localStore.learnerProfiles.push(profile);
+      } else {
+        Object.assign(profile, updateFields);
+      }
+      res.status(200).json({ success: true, message: 'Learner preferences updated successfully', profile });
     }
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });

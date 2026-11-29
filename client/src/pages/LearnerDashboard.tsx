@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import API from '../services/api.js';
 import { useAuth } from '../context/AuthContext.js';
-import { LiveClass, Booking, PaymentTransaction, Course } from '../types/index.js';
+import { LiveClass, Booking, PaymentTransaction, Course, DemoBooking } from '../types/index.js';
 import { JitsiMeetingModal } from '../components/live/JitsiMeetingModal.js';
 import {
   BookOpen,
@@ -20,13 +20,19 @@ import {
   Paintbrush,
   Palette,
   Layers,
+  Zap,
+  Check,
+  X,
+  AlertCircle,
 } from 'lucide-react';
 
 export const LearnerDashboard: React.FC = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'courses' | 'classes' | 'bookings' | 'saved' | 'payments'>('courses');
+  const [activeTab, setActiveTab] = useState<'courses' | 'demos' | 'classes' | 'bookings' | 'saved' | 'payments'>('courses');
+  const [feedbackSubmittingId, setFeedbackSubmittingId] = useState<string | null>(null);
 
   // Live class conference modal
   const [activeMeetingClass, setActiveMeetingClass] = useState<LiveClass | null>(null);
@@ -61,14 +67,33 @@ export const LearnerDashboard: React.FC = () => {
 
   const {
     enrolledCourses = [],
+    demoBookings = [],
     upcomingLiveClasses = [],
     bookings = [],
     payments = [],
     savedCourses = [],
     savedTeachers = [],
     recommendedCourses = [],
-    stats = { totalEnrolled: 0, completedCourses: 0, upcomingClassesCount: 0 },
+    stats = { totalEnrolled: 0, completedCourses: 0, upcomingClassesCount: 0, demoClassesCount: 0 },
   } = data || {};
+
+  const handleFeedback = async (demoId: string, feedback: 'enrolled' | 'not_interested', courseId?: string) => {
+    setFeedbackSubmittingId(demoId);
+    try {
+      const res = await API.post(`/demos/${demoId}/feedback`, { feedback });
+      if (res.data?.success) {
+        if (feedback === 'enrolled' && courseId) {
+          navigate(`/courses/${courseId}`);
+        } else {
+          fetchDashboardData();
+        }
+      }
+    } catch (err: any) {
+      alert(err.response?.data?.message || 'Failed to submit feedback');
+    } finally {
+      setFeedbackSubmittingId(null);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gallery py-10">
@@ -105,40 +130,54 @@ export const LearnerDashboard: React.FC = () => {
         </div>
 
         {/* Analytics Stat Placards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <div className="p-6 bg-gallery-canvas border-2 border-charcoal shadow-brutal flex items-center gap-4">
-            <div className="w-12 h-12 bg-acid border-2 border-charcoal shadow-brutal-sm flex items-center justify-center font-bold text-charcoal">
-              <BookOpen className="w-6 h-6 text-forest" />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+          <div className="p-5 sm:p-6 bg-gallery-canvas border-2 border-charcoal shadow-brutal flex items-center gap-3 sm:gap-4">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-acid border-2 border-charcoal shadow-brutal-sm flex items-center justify-center font-bold text-charcoal">
+              <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-forest" />
             </div>
             <div>
-              <span className="font-mono text-[10px] text-charcoal/70 font-bold block uppercase tracking-widest">
+              <span className="font-mono text-[9px] sm:text-[10px] text-charcoal/70 font-bold block uppercase tracking-widest">
                 Enrolled Pieces
               </span>
-              <span className="font-display font-black text-3xl text-forest">{stats.totalEnrolled}</span>
+              <span className="font-display font-black text-2xl sm:text-3xl text-forest">{stats.totalEnrolled}</span>
             </div>
           </div>
 
-          <div className="p-6 bg-gallery-canvas border-2 border-charcoal shadow-brutal flex items-center gap-4">
-            <div className="w-12 h-12 bg-tangerine border-2 border-charcoal shadow-brutal-sm flex items-center justify-center font-bold text-white">
-              <Award className="w-6 h-6 text-white" />
+          <div className="p-5 sm:p-6 bg-gallery-canvas border-2 border-charcoal shadow-brutal flex items-center gap-3 sm:gap-4">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-rose border-2 border-charcoal shadow-brutal-sm flex items-center justify-center font-bold text-charcoal">
+              <Zap className="w-5 h-5 sm:w-6 sm:h-6 text-forest fill-forest" />
             </div>
             <div>
-              <span className="font-mono text-[10px] text-charcoal/70 font-bold block uppercase tracking-widest">
+              <span className="font-mono text-[9px] sm:text-[10px] text-charcoal/70 font-bold block uppercase tracking-widest">
+                Demo Classes
+              </span>
+              <span className="font-display font-black text-2xl sm:text-3xl text-forest">
+                {stats.demoClassesCount || demoBookings.length}
+              </span>
+            </div>
+          </div>
+
+          <div className="p-5 sm:p-6 bg-gallery-canvas border-2 border-charcoal shadow-brutal flex items-center gap-3 sm:gap-4">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-tangerine border-2 border-charcoal shadow-brutal-sm flex items-center justify-center font-bold text-white">
+              <Award className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+            </div>
+            <div>
+              <span className="font-mono text-[9px] sm:text-[10px] text-charcoal/70 font-bold block uppercase tracking-widest">
                 Mastered Exhibits
               </span>
-              <span className="font-display font-black text-3xl text-forest">{stats.completedCourses}</span>
+              <span className="font-display font-black text-2xl sm:text-3xl text-forest">{stats.completedCourses}</span>
             </div>
           </div>
 
-          <div className="p-6 bg-gallery-canvas border-2 border-charcoal shadow-brutal flex items-center gap-4">
-            <div className="w-12 h-12 bg-lavender border-2 border-charcoal shadow-brutal-sm flex items-center justify-center font-bold text-charcoal">
-              <Video className="w-6 h-6 text-forest" />
+          <div className="p-5 sm:p-6 bg-gallery-canvas border-2 border-charcoal shadow-brutal flex items-center gap-3 sm:gap-4">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-lavender border-2 border-charcoal shadow-brutal-sm flex items-center justify-center font-bold text-charcoal">
+              <Video className="w-5 h-5 sm:w-6 sm:h-6 text-forest" />
             </div>
             <div>
-              <span className="font-mono text-[10px] text-charcoal/70 font-bold block uppercase tracking-widest">
+              <span className="font-mono text-[9px] sm:text-[10px] text-charcoal/70 font-bold block uppercase tracking-widest">
                 Live Studio Critiques
               </span>
-              <span className="font-display font-black text-3xl text-forest">{stats.upcomingClassesCount}</span>
+              <span className="font-display font-black text-2xl sm:text-3xl text-forest">{stats.upcomingClassesCount}</span>
             </div>
           </div>
         </div>
@@ -147,6 +186,7 @@ export const LearnerDashboard: React.FC = () => {
         <div className="flex items-center gap-2 border-b-2 border-charcoal/20 pb-2 overflow-x-auto">
           {[
             { id: 'courses', label: 'My Enrolled Courses', count: enrolledCourses.length },
+            { id: 'demos', label: 'My Demo Classes', count: demoBookings.length },
             { id: 'classes', label: 'Live Masterclasses', count: upcomingLiveClasses.length },
             { id: 'bookings', label: 'Studio Pass History', count: bookings.length },
             { id: 'saved', label: 'Saved Pieces & Artists', count: savedCourses.length + savedTeachers.length },
@@ -252,6 +292,226 @@ export const LearnerDashboard: React.FC = () => {
                     </div>
                   </div>
                 ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Tab: My Demo Classes */}
+        {activeTab === 'demos' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-acid/30 border-2 border-charcoal rounded-xl">
+              <div>
+                <h3 className="font-display font-black text-lg text-forest">
+                  Free Demo Class Hub
+                </h3>
+                <p className="font-mono text-xs text-charcoal/80 mt-0.5">
+                  Attend interactive 1-on-1 demo sessions with instructors before any financial commitment. 100% free with zero charges.
+                </p>
+              </div>
+              <Link
+                to="/explore"
+                className="px-4 py-2 bg-acid text-charcoal font-mono text-xs font-bold uppercase border-2 border-charcoal shadow-brutal-sm hover:shadow-brutal transition shrink-0"
+              >
+                + Book Another Demo
+              </Link>
+            </div>
+
+            {demoBookings.length === 0 ? (
+              <div className="p-12 text-center bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-3">
+                <Zap className="w-12 h-12 text-tangerine mx-auto" />
+                <h3 className="font-display font-black text-lg text-forest">NO DEMO SESSIONS BOOKED YET</h3>
+                <p className="font-mono text-xs text-charcoal/70 uppercase">
+                  Explore instructor courses and click "BOOK FREE DEMO" to schedule your first trial class.
+                </p>
+                <Link
+                  to="/explore"
+                  className="inline-block mt-2 px-6 py-2.5 bg-acid text-charcoal font-mono text-xs font-bold uppercase border-2 border-charcoal shadow-brutal hover:translate-x-[-1px] hover:translate-y-[-1px]"
+                >
+                  Explore Courses & Free Demos →
+                </Link>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {demoBookings.map((demo: DemoBooking) => {
+                  const courseTitle = demo.course?.title || 'Creative Course';
+                  const teacherName = demo.teacher?.name || 'Instructor';
+                  const teacherAvatar = demo.teacher?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300';
+                  const courseId = demo.course?._id || (demo.course as any)?.id;
+
+                  return (
+                    <div
+                      key={demo._id || demo.id}
+                      className="bg-gallery-canvas border-2 border-charcoal shadow-brutal rounded-xl p-6 flex flex-col justify-between space-y-5"
+                    >
+                      <div className="space-y-4">
+                        {/* Header Badge */}
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-[10px] font-bold uppercase text-charcoal/60">
+                            DEMO PASS // #{demo._id?.slice(-6) || 'SS'}
+                          </span>
+                          <span
+                            className={`px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase border border-charcoal shadow-brutal-sm ${
+                              demo.status === 'accepted'
+                                ? 'bg-lavender text-charcoal'
+                                : demo.status === 'completed'
+                                ? 'bg-forest text-acid'
+                                : demo.status === 'rejected'
+                                ? 'bg-rose text-charcoal'
+                                : demo.status === 'rescheduled'
+                                ? 'bg-tangerine text-white'
+                                : 'bg-acid text-charcoal'
+                            }`}
+                          >
+                            {demo.status === 'accepted'
+                              ? 'CONFIRMED • READY'
+                              : demo.status === 'completed'
+                              ? 'COMPLETED ✓'
+                              : demo.status === 'rejected'
+                              ? 'DECLINED'
+                              : demo.status === 'rescheduled'
+                              ? 'TIME PROPOSED'
+                              : 'REQUESTED • PENDING'}
+                          </span>
+                        </div>
+
+                        {/* Course & Instructor details */}
+                        <div className="flex items-start gap-4">
+                          {demo.course?.thumbnail && (
+                            <img
+                              src={demo.course.thumbnail}
+                              alt={courseTitle}
+                              className="w-16 h-16 object-cover rounded-lg border-2 border-charcoal shadow-brutal-sm shrink-0"
+                            />
+                          )}
+                          <div className="space-y-1">
+                            <h4 className="font-display font-black text-base text-forest line-clamp-1">
+                              {courseTitle}
+                            </h4>
+                            <div className="flex items-center gap-2 font-mono text-xs text-charcoal/80">
+                              <img
+                                src={teacherAvatar}
+                                alt={teacherName}
+                                className="w-5 h-5 rounded-full border border-charcoal object-cover"
+                              />
+                              <span>Instructor: {teacherName}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Scheduled Slot Info */}
+                        <div className="p-3 bg-gallery-mat/40 border border-charcoal/20 rounded-lg space-y-1 font-mono text-xs text-charcoal">
+                          <div className="flex items-center gap-2">
+                            <Calendar className="w-3.5 h-3.5 text-forest" />
+                            <span>Date: <strong>{demo.scheduledDate}</strong></span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Clock className="w-3.5 h-3.5 text-forest" />
+                            <span>Slot: <strong>{demo.timeSlot}</strong></span>
+                          </div>
+                          {demo.notes && (
+                            <p className="text-[11px] text-charcoal/70 pt-1 border-t border-charcoal/10">
+                              Note: "{demo.notes}"
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Rescheduled / Rejected message */}
+                        {demo.status === 'rescheduled' && (
+                          <div className="p-3 bg-tangerine/10 border border-tangerine/30 rounded font-mono text-xs text-charcoal">
+                            <strong>Instructor Suggested Alternate Time:</strong> {demo.suggestedTime}
+                          </div>
+                        )}
+                        {demo.status === 'rejected' && (
+                          <div className="p-3 bg-rose/20 border border-charcoal/20 rounded font-mono text-xs text-charcoal">
+                            <strong>Reason:</strong> {demo.rejectionReason || 'Instructor is unavailable at requested time.'}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Action Area based on Demo Status */}
+                      <div className="pt-3 border-t-2 border-charcoal/10">
+                        {demo.status === 'accepted' && (
+                          <div className="space-y-2">
+                            {demo.meetingLink ? (
+                              <a
+                                href={demo.meetingLink}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="w-full py-2.5 px-3 bg-forest text-acid border-2 border-charcoal font-mono text-xs font-bold uppercase flex items-center justify-center gap-2 shadow-brutal-sm hover:bg-tangerine hover:text-white transition"
+                              >
+                                <Video className="w-4 h-4" />
+                                Join Demo Class (Jitsi Meet)
+                              </a>
+                            ) : (
+                              <div className="font-mono text-xs text-center text-charcoal/70">
+                                Video room link will be activated before session.
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {demo.status === 'requested' && (
+                          <div className="p-2.5 bg-[#FAF7F2] border border-charcoal/20 text-center font-mono text-xs text-charcoal/70">
+                            Instructor has been notified. You will receive an alert once accepted.
+                          </div>
+                        )}
+
+                        {demo.status === 'completed' && (
+                          <div className="space-y-3 p-3 bg-[#FAF7F2] border-2 border-charcoal rounded-xl">
+                            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-charcoal/60 block">
+                              Post-Demo Experience
+                            </span>
+
+                            {demo.learnerFeedback === 'not_interested' ? (
+                              <div className="p-2 bg-gallery-canvas border border-charcoal rounded font-mono text-xs text-charcoal flex items-center gap-1.5">
+                                <CheckCircle className="w-4 h-4 text-forest" />
+                                <span>Closed with zero charges. No payment was made.</span>
+                              </div>
+                            ) : demo.learnerFeedback === 'enrolled' ? (
+                              <div className="space-y-2">
+                                <div className="p-2 bg-acid border border-charcoal rounded font-mono text-xs text-charcoal font-bold flex items-center gap-1.5">
+                                  <Check className="w-4 h-4 text-forest" />
+                                  <span>Demo Completed & Enrolled!</span>
+                                </div>
+                                {courseId && (
+                                  <Link
+                                    to={`/courses/${courseId}`}
+                                    className="w-full py-2 bg-forest text-acid border-2 border-charcoal font-mono text-xs font-bold uppercase flex items-center justify-center gap-1 shadow-brutal-sm"
+                                  >
+                                    View Course Details
+                                  </Link>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="space-y-2">
+                                <p className="font-display font-black text-xs text-forest">
+                                  How was your demo experience?
+                                </p>
+                                <div className="grid grid-cols-2 gap-2">
+                                  <button
+                                    disabled={feedbackSubmittingId === (demo._id || demo.id)}
+                                    onClick={() => handleFeedback(demo._id || demo.id || '', 'enrolled', courseId)}
+                                    className="py-2 px-2 bg-acid text-charcoal border-2 border-charcoal shadow-brutal-sm font-mono text-[10px] font-bold uppercase hover:bg-forest hover:text-acid transition"
+                                  >
+                                    ENROL IN COURSE
+                                  </button>
+                                  <button
+                                    disabled={feedbackSubmittingId === (demo._id || demo.id)}
+                                    onClick={() => handleFeedback(demo._id || demo.id || '', 'not_interested')}
+                                    className="py-2 px-2 bg-gallery-canvas text-charcoal border-2 border-charcoal shadow-brutal-sm font-mono text-[10px] font-bold uppercase hover:bg-rose transition"
+                                  >
+                                    NOT INTERESTED
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
