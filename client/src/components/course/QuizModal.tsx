@@ -20,7 +20,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose, quiz, onS
   if (!isOpen || !quiz) return null;
 
   const handleSelectOption = (qIndex: number, optionIndex: number) => {
-    if (result) return; // locked after submission
+    if (result) return;
     setSelectedAnswers((prev) => ({
       ...prev,
       [qIndex]: optionIndex,
@@ -29,7 +29,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose, quiz, onS
 
   const handleSubmit = async () => {
     if (Object.keys(selectedAnswers).length < quiz.questions.length) {
-      setError('Please answer all questions before submitting.');
+      setError('Please answer all critique prompts before submitting.');
       return;
     }
 
@@ -60,14 +60,16 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose, quiz, onS
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={`Quiz: ${quiz.title}`} maxWidth="2xl">
+    <Modal isOpen={isOpen} onClose={onClose} title={`Curator Critique Quiz: ${quiz.title}`} maxWidth="2xl">
       <div className="space-y-6">
         {quiz.description && (
-          <p className="text-xs text-slate-500 leading-relaxed">{quiz.description}</p>
+          <p className="font-mono text-xs text-charcoal/70 leading-relaxed bg-white/50 p-3 rounded-xl border border-charcoal/10">
+            {quiz.description}
+          </p>
         )}
 
         {error && (
-          <div className="p-3 rounded-xl bg-red-50 text-red-600 text-xs font-semibold">
+          <div className="p-3 rounded-xl bg-rose/30 border-2 border-charcoal text-charcoal font-mono text-xs font-bold shadow-brutal-sm">
             {error}
           </div>
         )}
@@ -75,25 +77,25 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose, quiz, onS
         {result ? (
           <div className="py-6 text-center space-y-4">
             <div
-              className={`w-16 h-16 rounded-full mx-auto flex items-center justify-center ${
-                result.passed ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'
+              className={`w-16 h-16 rounded-xl border-2 border-charcoal shadow-brutal mx-auto flex items-center justify-center ${
+                result.passed ? 'bg-acid text-charcoal' : 'bg-rose/40 text-charcoal'
               }`}
             >
               {result.passed ? (
-                <CheckCircle2 className="w-10 h-10" />
+                <CheckCircle2 className="w-10 h-10 text-forest" />
               ) : (
-                <XCircle className="w-10 h-10" />
+                <XCircle className="w-10 h-10 text-tangerine" />
               )}
             </div>
 
             <div>
-              <span className="text-4xl font-black text-slate-900">{result.score}%</span>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mt-1">
-                Passing Score: {result.passingScore}%
+              <span className="text-4xl font-display font-extrabold text-charcoal">{result.score}%</span>
+              <p className="font-mono text-xs font-bold uppercase tracking-wider text-charcoal/60 mt-1">
+                Curatorial Passing Threshold: {result.passingScore}%
               </p>
             </div>
 
-            <p className="text-sm font-semibold text-slate-700 max-w-md mx-auto">
+            <p className="font-sans text-sm font-semibold text-charcoal max-w-md mx-auto">
               {result.feedback}
             </p>
 
@@ -101,24 +103,24 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose, quiz, onS
               {!result.passed && (
                 <button
                   onClick={handleReset}
-                  className="px-5 py-2.5 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+                  className="px-5 py-2.5 rounded-xl font-mono font-bold text-xs bg-gallery-mat hover:bg-white text-charcoal border-2 border-charcoal shadow-brutal-sm transition"
                 >
-                  Try Again
+                  Re-attempt Critique
                 </button>
               )}
               <button
                 onClick={onClose}
-                className="px-6 py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-brand shadow-md transition"
+                className="px-6 py-2.5 rounded-xl font-mono font-bold text-xs text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition"
               >
-                Close & Continue
+                Close & Proceed
               </button>
             </div>
           </div>
         ) : (
           <div className="space-y-6">
             {quiz.questions.map((q, qIndex) => (
-              <div key={qIndex} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
-                <p className="text-sm font-bold text-slate-800">
+              <div key={qIndex} className="p-5 rounded-xl bg-white border-2 border-charcoal shadow-brutal space-y-3">
+                <p className="font-display font-bold text-sm text-charcoal">
                   {qIndex + 1}. {q.question}
                 </p>
 
@@ -130,19 +132,19 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose, quiz, onS
                         key={optIndex}
                         type="button"
                         onClick={() => handleSelectOption(qIndex, optIndex)}
-                        className={`w-full text-left p-3 rounded-xl text-xs font-medium transition flex items-center justify-between border ${
+                        className={`w-full text-left p-3 rounded-xl font-mono text-xs font-bold transition flex items-center justify-between border-2 border-charcoal ${
                           isSelected
-                            ? 'bg-purple-50 border-purple-500 text-purple-900 font-semibold shadow-sm'
-                            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                            ? 'bg-acid text-charcoal shadow-brutal-sm translate-y-[-1px]'
+                            : 'bg-gallery-canvas text-charcoal/80 hover:bg-gallery-mat'
                         }`}
                       >
                         <span>{opt}</span>
                         <div
-                          className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                            isSelected ? 'border-purple-600 bg-purple-600' : 'border-slate-300'
+                          className={`w-4 h-4 rounded-full border-2 border-charcoal flex items-center justify-center ${
+                            isSelected ? 'bg-charcoal' : 'bg-white'
                           }`}
                         >
-                          {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                          {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-acid" />}
                         </div>
                       </button>
                     );
@@ -151,11 +153,11 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose, quiz, onS
               </div>
             ))}
 
-            <div className="pt-2 flex items-center justify-end gap-3">
+            <div className="pt-2 flex items-center justify-end gap-3 border-t-2 border-charcoal/10">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition"
+                className="px-4 py-2 font-mono text-xs font-bold text-charcoal hover:bg-gallery-mat rounded-xl border border-charcoal transition"
               >
                 Cancel
               </button>
@@ -163,9 +165,9 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose, quiz, onS
                 type="button"
                 onClick={handleSubmit}
                 disabled={submitting}
-                className="px-6 py-2.5 text-xs font-bold text-white bg-gradient-brand hover:opacity-95 shadow-md shadow-purple-500/20 rounded-xl transition disabled:opacity-50"
+                className="px-6 py-2.5 font-mono text-xs font-bold text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 rounded-xl transition disabled:opacity-50"
               >
-                {submitting ? 'Evaluating...' : 'Submit Answers'}
+                {submitting ? 'APPRAISING...' : 'SUBMIT CRITIQUE ANSWERS'}
               </button>
             </div>
           </div>
@@ -174,4 +176,3 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose, quiz, onS
     </Modal>
   );
 };
-

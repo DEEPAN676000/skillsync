@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
-import { Sparkles, User as UserIcon, Mail, Phone, Lock, Image, ArrowRight, AlertCircle, Check } from 'lucide-react';
+import { Sparkles, User as UserIcon, Mail, Phone, Lock, Image, ArrowRight, AlertCircle, Check, Palette } from 'lucide-react';
 
 export const RegisterPage: React.FC = () => {
   const { register } = useAuth();
@@ -51,113 +51,127 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-50">
-      <div className="max-w-md w-full space-y-6 bg-white p-8 sm:p-10 rounded-3xl border border-slate-200/80 shadow-xl shadow-purple-500/5">
+    <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gallery relative overflow-hidden">
+      {/* Decorative graffiti accent stamps */}
+      <div className="absolute top-10 right-10 pointer-events-none opacity-10 select-none hidden lg:block">
+        <span className="font-graffiti text-9xl text-charcoal transform rotate-12 block">
+          ATELIER
+        </span>
+      </div>
+
+      <div className="max-w-md w-full space-y-6 bg-gallery-canvas p-8 sm:p-10 rounded-2xl border-2 border-charcoal shadow-brutal-lg relative z-10">
+        {/* Tape strip top decoration */}
+        <div className="absolute -top-3 left-10 bg-acid px-3 py-0.5 border border-charcoal font-mono text-[10px] font-bold tracking-widest text-charcoal uppercase shadow-brutal-sm rotate-[-1deg]">
+          STUDIO REGISTRATION • PASS ISSUANCE
+        </div>
+
         <div className="text-center space-y-2">
-          <Link to="/" className="inline-flex items-center gap-2 mb-1">
-            <div className="w-10 h-10 rounded-xl bg-gradient-brand flex items-center justify-center text-white shadow-md">
-              <Sparkles className="w-5 h-5" />
+          <Link to="/" className="inline-flex items-center gap-2 mb-1 group">
+            <div className="w-10 h-10 rounded-xl bg-forest border-2 border-charcoal flex items-center justify-center text-acid shadow-brutal-sm group-hover:rotate-6 transition">
+              <Palette className="w-5 h-5" />
             </div>
-            <span className="text-2xl font-black text-slate-900">
-              Skill<span className="text-purple-600">Sync</span>
+            <span className="font-display font-extrabold text-2xl tracking-tight text-charcoal">
+              SKILL<span className="text-forest underline decoration-acid decoration-4">SYNC</span>
             </span>
           </Link>
-          <h2 className="text-2xl font-black text-slate-900 tracking-tight">Create Your Account</h2>
-          <p className="text-xs text-slate-500">Join SkillSync as a learner or an instructor</p>
+          <h2 className="text-2xl font-display font-extrabold text-charcoal tracking-tight">Create Artist Dossier</h2>
+          <p className="font-mono text-xs text-charcoal/70">
+            Join SkillSync as an apprentice learner or resident studio master.
+          </p>
         </div>
 
         {/* Role Selector Tabs */}
-        <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
+        <div className="grid grid-cols-2 gap-2 p-1.5 rounded-xl bg-gallery-mat border-2 border-charcoal">
           <button
             type="button"
             onClick={() => setRole('learner')}
-            className={`py-2.5 rounded-xl font-bold text-xs transition flex items-center justify-center gap-1.5 ${
+            className={`py-2 rounded-lg font-mono font-bold text-xs transition flex items-center justify-center gap-1.5 ${
               role === 'learner'
-                ? 'bg-white text-purple-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-charcoal text-acid shadow-brutal-sm'
+                : 'text-charcoal hover:bg-white/60'
             }`}
           >
-            {role === 'learner' && <Check className="w-3.5 h-3.5 text-purple-600" />}
-            I want to Learn
+            {role === 'learner' && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+            Apprentice (Learn)
           </button>
           <button
             type="button"
             onClick={() => setRole('teacher')}
-            className={`py-2.5 rounded-xl font-bold text-xs transition flex items-center justify-center gap-1.5 ${
+            className={`py-2 rounded-lg font-mono font-bold text-xs transition flex items-center justify-center gap-1.5 ${
               role === 'teacher'
-                ? 'bg-white text-purple-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-charcoal text-acid shadow-brutal-sm'
+                : 'text-charcoal hover:bg-white/60'
             }`}
           >
-            {role === 'teacher' && <Check className="w-3.5 h-3.5 text-purple-600" />}
-            I want to Teach
+            {role === 'teacher' && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+            Master (Teach)
           </button>
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-xl bg-red-50 text-red-600 text-xs font-semibold flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+          <div className="p-3.5 rounded-xl bg-rose/30 border-2 border-charcoal text-charcoal font-mono text-xs font-bold flex items-center gap-2 shadow-brutal-sm">
+            <AlertCircle className="w-4 h-4 text-tangerine shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider mb-1.5">
               Full Name *
             </label>
             <div className="relative">
-              <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
+              <UserIcon className="w-4 h-4 text-forest absolute left-3.5 top-3.5" />
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Jane Doe"
-                className="w-full text-xs sm:text-sm pl-10 pr-3 py-3 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
+                placeholder="Maya Lin"
+                className="w-full font-mono text-xs sm:text-sm pl-10 pr-3 py-2.5 rounded-xl border-2 border-charcoal bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider mb-1.5">
               Email Address *
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
+              <Mail className="w-4 h-4 text-forest absolute left-3.5 top-3.5" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="jane@example.com"
-                className="w-full text-xs sm:text-sm pl-10 pr-3 py-3 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
+                placeholder="maya@atelier.com"
+                className="w-full font-mono text-xs sm:text-sm pl-10 pr-3 py-2.5 rounded-xl border-2 border-charcoal bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider mb-1.5">
               Phone Number
             </label>
             <div className="relative">
-              <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
+              <Phone className="w-4 h-4 text-forest absolute left-3.5 top-3.5" />
               <input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98765 43210"
-                className="w-full text-xs sm:text-sm pl-10 pr-3 py-3 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
+                className="w-full font-mono text-xs sm:text-sm pl-10 pr-3 py-2.5 rounded-xl border-2 border-charcoal bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              Password *
+            <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider mb-1.5">
+              Passcode *
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
+              <Lock className="w-4 h-4 text-forest absolute left-3.5 top-3.5" />
               <input
                 type="password"
                 required
@@ -165,23 +179,23 @@ export const RegisterPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 6 characters"
-                className="w-full text-xs sm:text-sm pl-10 pr-3 py-3 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
+                className="w-full font-mono text-xs sm:text-sm pl-10 pr-3 py-2.5 rounded-xl border-2 border-charcoal bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              Profile Picture URL (optional)
+            <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider mb-1.5">
+              Atelier Avatar URL (optional)
             </label>
             <div className="relative">
-              <Image className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
+              <Image className="w-4 h-4 text-forest absolute left-3.5 top-3.5" />
               <input
                 type="url"
                 value={avatar}
                 onChange={(e) => setAvatar(e.target.value)}
                 placeholder="https://images.unsplash.com/..."
-                className="w-full text-xs sm:text-sm pl-10 pr-3 py-3 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
+                className="w-full font-mono text-xs sm:text-sm pl-10 pr-3 py-2.5 rounded-xl border-2 border-charcoal bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
               />
             </div>
           </div>
@@ -189,16 +203,16 @@ export const RegisterPage: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 rounded-xl font-bold text-sm text-white bg-gradient-brand hover:opacity-95 shadow-lg shadow-purple-500/25 transition flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full py-3.5 rounded-xl font-mono font-bold text-xs text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition flex items-center justify-center gap-2 disabled:opacity-50"
           >
-            {loading ? 'Creating Account...' : `Join as ${role === 'teacher' ? 'Teacher' : 'Learner'}`}
-            <ArrowRight className="w-4 h-4" />
+            {loading ? 'CREATING DOSSIER...' : `JOIN AS ${role === 'teacher' ? 'RESIDENT MASTER' : 'APPRENTICE'}`}
+            <ArrowRight className="w-4 h-4 stroke-[3]" />
           </button>
         </form>
 
-        <p className="text-center text-xs text-slate-500 pt-2">
-          Already registered?{' '}
-          <Link to="/login" className="font-bold text-purple-600 hover:text-purple-700">
+        <p className="text-center font-mono text-xs text-charcoal/70 pt-2">
+          Already hold a studio pass?{' '}
+          <Link to="/login" className="font-bold text-forest underline hover:text-charcoal">
             Sign In here
           </Link>
         </p>
@@ -206,4 +220,3 @@ export const RegisterPage: React.FC = () => {
     </div>
   );
 };
-

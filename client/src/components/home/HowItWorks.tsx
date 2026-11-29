@@ -1,109 +1,127 @@
 import React, { useState } from 'react';
-import { Compass, Calendar, Award, Video, DollarSign, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Compass, Calendar, Award, Video, DollarSign, Sparkles, CheckCircle2, Paintbrush, Flame, Zap } from 'lucide-react';
 
 export const HowItWorks: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'learner' | 'teacher'>('learner');
 
   return (
-    <section className="py-20 bg-gradient-to-b from-slate-50 to-purple-50/30 border-t border-slate-100">
+    <section className="py-20 bg-gallery border-b-2 border-charcoal">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-bold uppercase tracking-wider text-purple-600">
-            How SkillSync Works
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1 tracking-tight">
-            Designed for Learners & Creators
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-lavender text-charcoal font-mono text-xs font-bold uppercase tracking-wider mb-2 border border-charcoal shadow-brutal-sm">
+            <Zap className="w-3.5 h-3.5 text-forest" /> ATELIER PLAYBOOK // HOW IT OPERATES
+          </div>
+          <h2 className="text-3xl sm:text-5xl font-black font-display text-forest mt-1 tracking-tight">
+            BUILT FOR APPRENTICES & MASTER CREATORS
           </h2>
-          <p className="text-slate-600 mt-2 text-sm sm:text-base">
-            Whether you want to acquire an inspiring new craft or turn your specialized skills into income.
+          <p className="font-mono text-xs uppercase text-charcoal/70 tracking-wider mt-2">
+            Whether you are mastering an expressive craft or exhibiting your expertise to earn income.
           </p>
 
-          {/* Toggle Tab */}
-          <div className="mt-8 inline-flex p-1.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+          {/* Neo-brutalist Toggle Tab */}
+          <div className="mt-8 inline-flex p-1 bg-gallery-canvas border-2 border-charcoal shadow-brutal">
             <button
               onClick={() => setActiveTab('learner')}
-              className={`px-6 py-2.5 rounded-xl font-bold text-sm transition ${
+              className={`px-6 py-2 font-mono text-xs uppercase font-bold tracking-wider transition ${
                 activeTab === 'learner'
-                  ? 'bg-gradient-brand text-white shadow-md'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-acid text-charcoal border-2 border-charcoal shadow-brutal-sm'
+                  : 'text-charcoal hover:text-forest'
               }`}
             >
-              For Learners
+              🎨 For Apprentices (Learners)
             </button>
             <button
               onClick={() => setActiveTab('teacher')}
-              className={`px-6 py-2.5 rounded-xl font-bold text-sm transition ${
+              className={`px-6 py-2 font-mono text-xs uppercase font-bold tracking-wider transition ${
                 activeTab === 'teacher'
-                  ? 'bg-gradient-brand text-white shadow-md'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-tangerine text-white border-2 border-charcoal shadow-brutal-sm'
+                  : 'text-charcoal hover:text-forest'
               }`}
             >
-              For Teachers & Instructors
+              🧑‍🎨 For Resident Artists (Teachers)
             </button>
           </div>
         </div>
 
         {activeTab === 'learner' ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white p-8 rounded-2xl border border-slate-200/80 shadow-sm relative hover:border-purple-300 transition">
-              <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-black text-lg mb-6 shadow-sm">
-                1
+            <div className="bg-gallery-canvas p-8 border-2 border-charcoal shadow-brutal hover:shadow-brutal-xl hover:translate-x-[-2px] hover:translate-y-[-2px] transition relative">
+              <div className="w-12 h-12 bg-acid border-2 border-charcoal flex items-center justify-center font-graffiti text-2xl text-charcoal shadow-brutal-sm mb-6">
+                01
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-2">Discover Verified Skills</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Filter by instrument, coding language, dance style, or cuisine. Watch short video showcases to preview teaching style before committing.
+              <span className="font-mono text-[10px] uppercase font-bold text-tangerine tracking-widest block mb-1">
+                DISCOVERY
+              </span>
+              <h3 className="text-xl font-black font-display text-forest mb-3">Explore Curated Exhibits</h3>
+              <p className="text-sm font-sans text-charcoal/80 leading-relaxed">
+                Filter by artistic medium, instrument, physical craft, or code. Watch authentic process video reels on the Graffiti Wall to observe teaching nuance before booking.
               </p>
             </div>
 
-            <div className="bg-white p-8 rounded-2xl border border-slate-200/80 shadow-sm relative hover:border-purple-300 transition">
-              <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-black text-lg mb-6 shadow-sm">
-                2
+            <div className="bg-gallery-canvas p-8 border-2 border-charcoal shadow-brutal hover:shadow-brutal-xl hover:translate-x-[-2px] hover:translate-y-[-2px] transition relative">
+              <div className="w-12 h-12 bg-tangerine border-2 border-charcoal flex items-center justify-center font-graffiti text-2xl text-white shadow-brutal-sm mb-6">
+                02
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-2">Flexible Booking & Video Rooms</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Book on-demand video courses or join interactive live masterclasses powered by seamless Jitsi video conferencing right in your browser.
+              <span className="font-mono text-[10px] uppercase font-bold text-forest tracking-widest block mb-1">
+                IMMERSION
+              </span>
+              <h3 className="text-xl font-black font-display text-forest mb-3">Live Atelier & Studio Pass</h3>
+              <p className="text-sm font-sans text-charcoal/80 leading-relaxed">
+                Acquire instant passes to full curriculum masterclasses, or enter real-time live critique rooms powered by HD integrated studio video conferencing right in your browser.
               </p>
             </div>
 
-            <div className="bg-white p-8 rounded-2xl border border-slate-200/80 shadow-sm relative hover:border-purple-300 transition">
-              <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-black text-lg mb-6 shadow-sm">
-                3
+            <div className="bg-gallery-canvas p-8 border-2 border-charcoal shadow-brutal hover:shadow-brutal-xl hover:translate-x-[-2px] hover:translate-y-[-2px] transition relative">
+              <div className="w-12 h-12 bg-lavender border-2 border-charcoal flex items-center justify-center font-graffiti text-2xl text-charcoal shadow-brutal-sm mb-6">
+                03
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-2">Track Real Mastery</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Complete assignments, pass knowledge-check quizzes, track completion percentages on your dashboard, and leave verified reviews.
+              <span className="font-mono text-[10px] uppercase font-bold text-tangerine tracking-widest block mb-1">
+                MASTERY
+              </span>
+              <h3 className="text-xl font-black font-display text-forest mb-3">Submit Work & Exhibit</h3>
+              <p className="text-sm font-sans text-charcoal/80 leading-relaxed">
+                Submit assignments and receive direct mentor critique. Build an authentic public creative portfolio and earn verified exhibition credentials.
               </p>
             </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white p-8 rounded-2xl border border-slate-200/80 shadow-sm relative hover:border-purple-300 transition">
-              <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-black text-lg mb-6 shadow-sm">
-                1
+            <div className="bg-gallery-canvas p-8 border-2 border-charcoal shadow-brutal hover:shadow-brutal-xl hover:translate-x-[-2px] hover:translate-y-[-2px] transition relative">
+              <div className="w-12 h-12 bg-acid border-2 border-charcoal flex items-center justify-center font-graffiti text-2xl text-charcoal shadow-brutal-sm mb-6">
+                01
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-2">Showcase Your Talent</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Upload short skill showcase reels, intro videos, and credentials. Get verified with our teacher verification badge to build instant trust.
+              <span className="font-mono text-[10px] uppercase font-bold text-forest tracking-widest block mb-1">
+                EXHIBITION
+              </span>
+              <h3 className="text-xl font-black font-display text-forest mb-3">Mount Your Atelier</h3>
+              <p className="text-sm font-sans text-charcoal/80 leading-relaxed">
+                Create structured multi-lesson video courses, attach project briefs, and upload video teasers to showcase your authentic creative process to students worldwide.
               </p>
             </div>
 
-            <div className="bg-white p-8 rounded-2xl border border-slate-200/80 shadow-sm relative hover:border-purple-300 transition">
-              <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-black text-lg mb-6 shadow-sm">
-                2
+            <div className="bg-gallery-canvas p-8 border-2 border-charcoal shadow-brutal hover:shadow-brutal-xl hover:translate-x-[-2px] hover:translate-y-[-2px] transition relative">
+              <div className="w-12 h-12 bg-tangerine border-2 border-charcoal flex items-center justify-center font-graffiti text-2xl text-white shadow-brutal-sm mb-6">
+                02
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-2">Set Your Schedule & Pricing</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Upload structured courses, arrange lesson videos and materials, or schedule recurring live workshops with automated attendee limits.
+              <span className="font-mono text-[10px] uppercase font-bold text-acid tracking-widest block mb-1">
+                AUTONOMY
+              </span>
+              <h3 className="text-xl font-black font-display text-forest mb-3">Host Live Masterclasses</h3>
+              <p className="text-sm font-sans text-charcoal/80 leading-relaxed">
+                Host live group workshops with zero external software needed. Integrated Jitsi rooms allow live screen-sharing, camera critique, and interactive group Q&A.
               </p>
             </div>
 
-            <div className="bg-white p-8 rounded-2xl border border-slate-200/80 shadow-sm relative hover:border-purple-300 transition">
-              <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-black text-lg mb-6 shadow-sm">
-                3
+            <div className="bg-gallery-canvas p-8 border-2 border-charcoal shadow-brutal hover:shadow-brutal-xl hover:translate-x-[-2px] hover:translate-y-[-2px] transition relative">
+              <div className="w-12 h-12 bg-rose border-2 border-charcoal flex items-center justify-center font-graffiti text-2xl text-charcoal shadow-brutal-sm mb-6">
+                03
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-2">Keep Up to 95% of Earnings</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Receive direct payouts through automated Razorpay settlements with comprehensive analytics on student enrollments and monthly revenues.
+              <span className="font-mono text-[10px] uppercase font-bold text-forest tracking-widest block mb-1">
+                MONETIZATION
+              </span>
+              <h3 className="text-xl font-black font-display text-forest mb-3">Set Rates & Direct Earnings</h3>
+              <p className="text-sm font-sans text-charcoal/80 leading-relaxed">
+                Determine your course prices and 1-on-1 hourly rates. Transparent payment processing with instant dashboard analytics tracking student acquisitions.
               </p>
             </div>
           </div>
@@ -112,4 +130,3 @@ export const HowItWorks: React.FC = () => {
     </section>
   );
 };
-

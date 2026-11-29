@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Video, Users, Mic, Clock, ShieldCheck } from 'lucide-react';
+import { X, Video, Users, Mic, Clock, ShieldCheck, Palette } from 'lucide-react';
 import { LiveClass } from '../../types/index.js';
 import { useAuth } from '../../context/AuthContext.js';
 
@@ -33,7 +33,6 @@ export const JitsiMeetingModal: React.FC<JitsiMeetingModalProps> = ({
     const initJitsi = () => {
       try {
         if (window.JitsiMeetExternalAPI && jitsiContainerRef.current) {
-          // Clear previous instance
           if (jitsiApiRef.current) {
             jitsiApiRef.current.dispose();
           }
@@ -45,7 +44,7 @@ export const JitsiMeetingModal: React.FC<JitsiMeetingModalProps> = ({
             width: '100%',
             height: '100%',
             userInfo: {
-              displayName: user?.name || 'SkillSync Participant',
+              displayName: user?.name || 'SkillSync Apprentice',
               email: user?.email,
             },
             configOverwrite: {
@@ -80,7 +79,6 @@ export const JitsiMeetingModal: React.FC<JitsiMeetingModalProps> = ({
           jitsiApiRef.current = new window.JitsiMeetExternalAPI(domain, options);
           setLoadingJitsi(false);
         } else {
-          // Fallback if script is loading
           setTimeout(initJitsi, 300);
         }
       } catch (err) {
@@ -106,24 +104,24 @@ export const JitsiMeetingModal: React.FC<JitsiMeetingModalProps> = ({
   if (!isOpen || !liveClass) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-slate-950 text-white">
+    <div className="fixed inset-0 z-50 flex flex-col bg-charcoal text-gallery-canvas">
       {/* Conference Room Top Bar */}
-      <header className="h-16 px-6 bg-slate-900 border-b border-slate-800 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-purple-600/30 text-purple-400 border border-purple-500/40 flex items-center justify-center">
+      <header className="h-16 px-6 bg-gallery-canvas border-b-2 border-charcoal flex items-center justify-between shrink-0 text-charcoal shadow-sm">
+        <div className="flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-forest text-acid border-2 border-charcoal flex items-center justify-center font-bold shadow-brutal-sm">
             <Video className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-bold text-sm text-white truncate max-w-md">
+              <h3 className="font-display font-extrabold text-sm sm:text-base text-charcoal truncate max-w-md">
                 {liveClass.title}
               </h3>
-              <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-800">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> LIVE
+              <span className="flex items-center gap-1.5 font-mono text-[10px] font-black text-charcoal bg-acid px-2.5 py-0.5 rounded-full border border-charcoal shadow-brutal-sm">
+                <span className="w-2 h-2 rounded-full bg-tangerine animate-pulse"></span> LIVE ATELIER
               </span>
             </div>
-            <p className="text-xs text-slate-400">
-              Instructor: {liveClass.teacher?.name} • Room: {liveClass.meetingRoomId}
+            <p className="font-mono text-xs text-charcoal/70">
+              Master: {liveClass.teacher?.name} • Room ID: {liveClass.meetingRoomId}
             </p>
           </div>
         </div>
@@ -131,20 +129,20 @@ export const JitsiMeetingModal: React.FC<JitsiMeetingModalProps> = ({
         <div className="flex items-center gap-3">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-md transition"
+            className="px-4 py-2 rounded-xl bg-charcoal hover:bg-forest text-acid font-mono font-bold text-xs border-2 border-charcoal shadow-brutal-sm transition"
           >
-            Leave Class
+            Leave Atelier Room
           </button>
         </div>
       </header>
 
       {/* Conference Frame Container */}
-      <div className="flex-1 relative bg-black flex items-center justify-center">
+      <div className="flex-1 relative bg-charcoal flex items-center justify-center">
         {loadingJitsi && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950 z-10 gap-3">
-            <div className="w-10 h-10 border-4 border-purple-600 border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-sm font-semibold text-slate-300">
-              Connecting to secure Jitsi audio/video room...
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-gallery z-10 gap-3 text-charcoal">
+            <div className="w-12 h-12 border-4 border-charcoal border-t-acid rounded-full animate-spin"></div>
+            <p className="font-mono text-xs uppercase tracking-widest text-charcoal/70">
+              Mounting Live Atelier Conference Feed...
             </p>
           </div>
         )}
@@ -153,4 +151,3 @@ export const JitsiMeetingModal: React.FC<JitsiMeetingModalProps> = ({
     </div>
   );
 };
-

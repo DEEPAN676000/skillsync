@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Upload, X, Film, Sparkles } from 'lucide-react';
+import { Upload, X, Film, Sparkles, Palette } from 'lucide-react';
 import { Modal } from '../common/Modal.js';
 import API from '../../services/api.js';
 import { Category, Course } from '../../types/index.js';
@@ -94,36 +94,36 @@ export const VideoUploadModal: React.FC<VideoUploadModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Upload Skill Showcase Reel" maxWidth="lg">
+    <Modal isOpen={isOpen} onClose={onClose} title="Drop Street Art & Process Reel" maxWidth="lg">
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="p-3 rounded-xl bg-red-50 text-red-600 text-xs font-semibold">
+          <div className="p-3 rounded-xl bg-rose/30 border-2 border-charcoal text-charcoal font-mono text-xs font-bold shadow-brutal-sm">
             {error}
           </div>
         )}
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Video Title *
+          <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider mb-1.5">
+            Drop Title *
           </label>
           <input
             type="text"
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Master the Violin Bow Hold in 60 Seconds"
-            className="w-full text-sm rounded-xl border border-slate-200 p-2.5 outline-none focus:ring-2 focus:ring-purple-500/20"
+            placeholder="e.g. 60-Second Charcoal Blending & Atmospheric Depth"
+            className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Category *
+          <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider mb-1.5">
+            Gallery Wing Category *
           </label>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full text-sm rounded-xl border border-slate-200 p-2.5 outline-none focus:ring-2 focus:ring-purple-500/20"
+            className="w-full font-mono text-xs font-bold rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
           >
             {categories.map((c) => (
               <option key={c._id} value={c._id}>
@@ -135,14 +135,14 @@ export const VideoUploadModal: React.FC<VideoUploadModalProps> = ({
 
         {/* Video Upload or Direct URL */}
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Video Source *
+          <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider mb-1.5">
+            Video Source File or Stream *
           </label>
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
-              <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-50 text-purple-700 text-xs font-bold hover:bg-purple-100 transition">
+              <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-acid text-charcoal font-mono text-xs font-bold border-2 border-charcoal shadow-brutal-sm hover:translate-y-[-1px] transition">
                 <Upload className="w-3.5 h-3.5" />
-                {uploading ? 'Uploading...' : 'Upload Video File'}
+                {uploading ? 'UPLOADING...' : 'UPLOAD RAW VIDEO'}
                 <input
                   type="file"
                   accept="video/*"
@@ -151,7 +151,7 @@ export const VideoUploadModal: React.FC<VideoUploadModalProps> = ({
                   disabled={uploading}
                 />
               </label>
-              <span className="text-xs text-slate-400">or paste direct video URL below:</span>
+              <span className="font-mono text-xs text-charcoal/60">or direct recording URL:</span>
             </div>
 
             <input
@@ -160,34 +160,34 @@ export const VideoUploadModal: React.FC<VideoUploadModalProps> = ({
               value={videoUrl}
               onChange={(e) => setVideoUrl(e.target.value)}
               placeholder="https://... (.mp4, .webm, Cloudinary URL)"
-              className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none focus:ring-2 focus:ring-purple-500/20"
+              className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Thumbnail Image URL (optional)
+          <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider mb-1.5">
+            Thumbnail Image Canvas URL (optional)
           </label>
           <input
             type="url"
             value={thumbnailUrl}
             onChange={(e) => setThumbnailUrl(e.target.value)}
             placeholder="https://images.unsplash.com/..."
-            className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none focus:ring-2 focus:ring-purple-500/20"
+            className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Link to Course (optional)
+          <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider mb-1.5">
+            Link to Mounted Exhibition (optional)
           </label>
           <select
             value={relatedCourse}
             onChange={(e) => setRelatedCourse(e.target.value)}
-            className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none focus:ring-2 focus:ring-purple-500/20"
+            className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
           >
-            <option value="">None (Standalone Showcase)</option>
+            <option value="">None (Independent Street Drop)</option>
             {courses.map((c) => (
               <option key={c._id} value={c._id}>
                 {c.title}
@@ -197,36 +197,35 @@ export const VideoUploadModal: React.FC<VideoUploadModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Description
+          <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider mb-1.5">
+            Artist Process Notes & Description
           </label>
           <textarea
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="What does this reel demonstrate? Share tips and context..."
-            className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none focus:ring-2 focus:ring-purple-500/20"
+            placeholder="Demonstrated techniques, pigment grades, studio advice..."
+            className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
           />
         </div>
 
-        <div className="pt-2 flex items-center justify-end gap-2.5">
+        <div className="pt-2 flex items-center justify-end gap-3 border-t-2 border-charcoal/10">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition"
+            className="px-4 py-2 font-mono text-xs font-bold text-charcoal hover:bg-gallery-mat rounded-xl border border-charcoal transition"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting || uploading}
-            className="px-5 py-2.5 text-xs font-bold text-white bg-gradient-brand hover:opacity-95 shadow-md shadow-purple-500/20 rounded-xl transition disabled:opacity-50"
+            className="px-5 py-2.5 font-mono text-xs font-bold text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 rounded-xl transition disabled:opacity-50"
           >
-            {submitting ? 'Publishing...' : 'Publish Reel'}
+            {submitting ? 'MOUNTING DROP...' : 'PUBLISH STREET REEL'}
           </button>
         </div>
       </form>
     </Modal>
   );
 };
-

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Search, Sparkles, ArrowRight, Play, ShieldCheck, Users, Star, Award } from 'lucide-react';
+import { Search, Sparkles, ArrowRight, Play, ShieldCheck, Users, Star, Award, Paintbrush, Palette, Stamp, Flame } from 'lucide-react';
 
 export const Hero: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -16,118 +16,198 @@ export const Hero: React.FC = () => {
   };
 
   return (
-    <section className="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28 bg-gradient-to-b from-purple-50/60 via-white to-slate-50">
-      {/* Background Decorative Blobs */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-gradient-to-tr from-purple-300/20 via-blue-200/20 to-pink-200/20 blur-3xl -z-10 rounded-full pointer-events-none" />
+    <section className="relative overflow-hidden pt-8 pb-16 lg:pt-16 lg:pb-24 bg-gallery border-b-2 border-charcoal">
+      {/* Abstract Graffiti & Studio Splatters in background */}
+      <div className="absolute top-12 left-10 w-64 h-64 bg-acid/20 rounded-full blur-2xl pointer-events-none -z-0" />
+      <div className="absolute top-32 right-12 w-80 h-80 bg-tangerine/15 rounded-full blur-3xl pointer-events-none -z-0" />
+      <div className="absolute bottom-10 left-1/3 w-72 h-72 bg-lavender/30 rounded-full blur-2xl pointer-events-none -z-0" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-4xl mx-auto space-y-6">
-          {/* Top Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-purple-200/80 shadow-sm text-xs font-semibold text-purple-700 animate-in fade-in">
-            <Sparkles className="w-4 h-4 text-purple-600" />
-            <span>The Two-Way Skill-Sharing Marketplace</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
-            <span className="text-slate-500 font-normal">Learn or Teach on Your Terms</span>
+      {/* Floating graffiti stickers & hand-drawn marks */}
+      <div className="hidden lg:block absolute top-20 left-8 rotate-[-12deg] z-10">
+        <span className="px-3 py-1 font-graffiti text-sm text-charcoal bg-acid border-2 border-charcoal shadow-brutal inline-flex items-center gap-1.5">
+          <Flame className="w-4 h-4 text-tangerine" /> LIVE ATELIER
+        </span>
+      </div>
+      <div className="hidden lg:block absolute top-28 right-16 rotate-[8deg] z-10">
+        <span className="px-3 py-1 font-mono text-xs font-bold text-white bg-forest border-2 border-charcoal shadow-brutal inline-flex items-center gap-1">
+          ★ ZERO MAINSTREAM BULLSH*T
+        </span>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          {/* Left Column: Manifesto & Search */}
+          <div className="lg:col-span-7 space-y-6 text-left">
+            {/* Museum Exhibition Tag */}
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-gallery-canvas border-2 border-charcoal shadow-brutal-sm text-xs font-mono font-bold uppercase tracking-widest text-charcoal">
+              <span className="w-2.5 h-2.5 bg-tangerine rounded-full animate-pulse"></span>
+              <span>CURATED ATELIER NO. 2026</span>
+              <span className="text-charcoal/40">/</span>
+              <span className="text-forest">OPEN EXHIBIT</span>
+            </div>
+
+            {/* Main Manifesto Heading with Graffiti Clash */}
+            <h1 className="text-4xl sm:text-6xl md:text-7xl font-black font-display text-forest tracking-tighter leading-[0.98]">
+              WHERE REAL <br />
+              <span className="inline-block relative">
+                <span className="text-charcoal relative z-10">TALENT</span>
+                <span className="absolute -bottom-1 -left-2 -right-2 h-5 bg-acid -rotate-1 -z-0"></span>
+              </span>{' '}
+              MEETS <br />
+              <span className="font-graffiti text-tangerine tracking-normal inline-block transform hover:scale-105 transition -rotate-2">
+                EXPRESSION.
+              </span>
+            </h1>
+
+            {/* Subtitle with Gallery Curator Voice */}
+            <p className="text-base sm:text-lg text-charcoal/80 max-w-xl font-medium leading-relaxed">
+              Step past generic courses into an open creative studio. Connect with master craftsmen, street artists, classical violinists, and indie makers for 1-on-1 studio sessions, live critiques, and masterclasses.
+            </p>
+
+            {/* Neo-Brutalist Gallery Search */}
+            <form
+              onSubmit={handleSearch}
+              className="relative flex flex-col sm:flex-row items-stretch bg-gallery-canvas border-2 border-charcoal shadow-brutal p-1.5 transition-all max-w-xl"
+            >
+              <div className="flex items-center pl-3 pr-2 text-charcoal">
+                <Search className="w-5 h-5 text-forest" />
+              </div>
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search skills (e.g. Street Murals, Expressive Violin, Sourdough, React)..."
+                className="w-full py-2.5 text-sm sm:text-base text-charcoal placeholder-charcoal/50 bg-transparent outline-none pr-3 font-sans font-medium"
+              />
+              <button
+                type="submit"
+                className="mt-2 sm:mt-0 px-6 py-3 bg-acid hover:bg-acid-hover text-charcoal font-mono font-bold text-xs uppercase tracking-wider border-2 border-charcoal shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] flex items-center justify-center gap-2 shrink-0 transition"
+              >
+                Find Atelier <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+
+            {/* Gallery CTAs */}
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Link
+                to="/explore"
+                className="px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider text-charcoal bg-acid border-2 border-charcoal shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-brutal-lg transition"
+              >
+                🖼️ Explore The Gallery
+              </Link>
+              <Link
+                to="/register?role=teacher"
+                className="px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider text-charcoal bg-rose border-2 border-charcoal shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-brutal-lg transition"
+              >
+                🧑‍🎨 Open Your Studio
+              </Link>
+              <Link
+                to="/showcase"
+                className="inline-flex items-center gap-2 px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-charcoal bg-gallery-canvas border-2 border-charcoal shadow-brutal-sm hover:bg-lavender transition"
+              >
+                <Play className="w-3.5 h-3.5 fill-charcoal" />
+                Graffiti Wall Reels
+              </Link>
+            </div>
+
+            {/* Gallery Trust Placards */}
+            <div className="pt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-xl">
+              <div className="p-2.5 bg-gallery-canvas border border-charcoal shadow-brutal-sm">
+                <p className="text-[10px] font-mono uppercase text-charcoal/60">Curated</p>
+                <p className="text-xs font-bold text-forest">100% Verified Mentors</p>
+              </div>
+              <div className="p-2.5 bg-gallery-canvas border border-charcoal shadow-brutal-sm">
+                <p className="text-[10px] font-mono uppercase text-charcoal/60">Sessions</p>
+                <p className="text-xs font-bold text-forest">1-on-1 Studio Critiques</p>
+              </div>
+              <div className="p-2.5 bg-gallery-canvas border border-charcoal shadow-brutal-sm">
+                <p className="text-[10px] font-mono uppercase text-charcoal/60">Pricing</p>
+                <p className="text-xs font-bold text-forest">Pay per Exhibit</p>
+              </div>
+              <div className="p-2.5 bg-gallery-canvas border border-charcoal shadow-brutal-sm">
+                <p className="text-[10px] font-mono uppercase text-charcoal/60">Quality</p>
+                <p className="text-xs font-bold text-forest">Zero Fluff Workshops</p>
+              </div>
+            </div>
           </div>
 
-          {/* Heading */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-slate-900 tracking-tight leading-[1.15]">
-            Discover Skills. <br className="hidden sm:inline" />
-            <span className="text-gradient-brand">Share Talent.</span>{' '}
-            <br className="hidden sm:inline" />
-            Grow Together.
-          </h1>
-
-          {/* Subtitle */}
-          <p className="text-base sm:text-lg md:text-xl text-slate-600 max-w-2xl mx-auto font-normal leading-relaxed">
-            Connect with passionate, verified instructors for 1-on-1 sessions, live group masterclasses, and on-demand video courses. Learn what you love, at your pace and budget.
-          </p>
-
-          {/* Search Box */}
-          <form
-            onSubmit={handleSearch}
-            className="max-w-2xl mx-auto relative flex items-center shadow-xl shadow-purple-500/10 rounded-2xl bg-white border border-slate-200/80 p-2 sm:p-2.5 transition focus-within:ring-4 focus-within:ring-purple-500/10 focus-within:border-purple-500"
-          >
-            <div className="pl-3 pr-2 text-slate-400">
-              <Search className="w-5 h-5 text-purple-600" />
-            </div>
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search skills (e.g. Classical Violin, React, Kathak, Sourdough Bread)..."
-              className="w-full text-sm sm:text-base text-slate-800 placeholder-slate-400 bg-transparent outline-none pr-3"
-            />
-            <button
-              type="submit"
-              className="px-5 py-3 rounded-xl bg-gradient-brand text-white font-semibold text-sm hover:opacity-95 shadow-md shadow-purple-500/25 flex items-center gap-1.5 shrink-0 transition"
-            >
-              Explore <ArrowRight className="w-4 h-4" />
-            </button>
-          </form>
-
-          {/* Hero CTAs */}
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-            <Link
-              to="/explore"
-              className="px-6 py-3.5 rounded-xl font-bold text-sm sm:text-base text-white bg-gradient-brand shadow-lg shadow-purple-600/25 hover:shadow-purple-600/40 hover:-translate-y-0.5 transition"
-            >
-              Explore Skills
-            </Link>
-            <Link
-              to="/register?role=teacher"
-              className="px-6 py-3.5 rounded-xl font-bold text-sm sm:text-base text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200/60 hover:-translate-y-0.5 transition"
-            >
-              Become a Teacher
-            </Link>
-            <Link
-              to="/showcase"
-              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-sm sm:text-base text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition shadow-sm"
-            >
-              <Play className="w-4 h-4 text-purple-600 fill-purple-600" />
-              Watch Showcase Reels
-            </Link>
-          </div>
-
-          {/* Trust Highlights */}
-          <div className="pt-8 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto text-left">
-            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white/70 border border-slate-100 shadow-sm">
-              <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-5 h-5" />
+          {/* Right Column: Collage of Overlapping Artwork Exhibits */}
+          <div className="lg:col-span-5 relative">
+            <div className="relative w-full max-w-md mx-auto aspect-square sm:aspect-[4/5] flex items-center justify-center">
+              {/* Back Card: Studio Exhibit #02 */}
+              <div className="absolute top-4 right-2 w-64 sm:w-72 p-3 bg-gallery-canvas border-2 border-charcoal shadow-brutal-lg rotate-6 hover:rotate-2 transition-transform duration-300">
+                <div className="relative h-44 overflow-hidden border border-charcoal mb-2">
+                  <img
+                    src="https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&q=80&w=600"
+                    alt="Expressive Studio Oil & Mixed Media"
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="absolute top-2 left-2 px-2 py-0.5 font-mono text-[9px] font-bold uppercase bg-acid border border-charcoal text-charcoal">
+                    STUDIO DROP
+                  </span>
+                </div>
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="font-mono text-[10px] uppercase text-charcoal/70">MEDIUM // OIL & INK</p>
+                    <h4 className="font-display font-black text-xs text-forest">Dynamic Brushwork</h4>
+                  </div>
+                  <span className="font-mono text-xs font-bold text-tangerine">₹1,499</span>
+                </div>
               </div>
-              <div>
-                <p className="text-xs font-bold text-slate-900">Verified Teachers</p>
-                <p className="text-[11px] text-slate-500">Screened credentials</p>
-              </div>
-            </div>
 
-            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white/70 border border-slate-100 shadow-sm">
-              <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                <Star className="w-5 h-5 fill-amber-500 text-amber-500" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-slate-900">4.9 / 5 Rating</p>
-                <p className="text-[11px] text-slate-500">From verified learners</p>
-              </div>
-            </div>
+              {/* Front Card: Feature Exhibit #01 (Tape Sticker Effect) */}
+              <div className="relative z-20 w-72 sm:w-80 p-3 bg-gallery-canvas border-2 border-charcoal shadow-brutal-xl -rotate-3 hover:rotate-0 transition-transform duration-300">
+                {/* Yellow Masking Tape on top */}
+                <div className="absolute -top-3.5 left-1/3 w-28 h-7 bg-acid/90 border-l-2 border-r-2 border-dashed border-charcoal/40 rotate-1 shadow-sm flex items-center justify-center">
+                  <span className="font-mono text-[9px] font-bold tracking-widest text-charcoal uppercase">
+                    FEATURED ATELIER
+                  </span>
+                </div>
 
-            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white/70 border border-slate-100 shadow-sm">
-              <div className="w-9 h-9 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                <Play className="w-5 h-5 fill-purple-600 text-purple-600" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-slate-900">Live & Recorded</p>
-                <p className="text-[11px] text-slate-500">Learn at your pace</p>
-              </div>
-            </div>
+                <div className="relative h-56 overflow-hidden border-2 border-charcoal mb-3">
+                  <img
+                    src="https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&q=80&w=800"
+                    alt="Mastering the Violin"
+                    className="w-full h-full object-cover group-hover:scale-105 transition"
+                  />
+                  <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between">
+                    <span className="px-2 py-0.5 font-mono text-[10px] font-bold uppercase bg-charcoal text-white">
+                      MASTERCLASS
+                    </span>
+                    <span className="px-2 py-0.5 font-mono text-[10px] font-bold uppercase bg-tangerine text-white border border-charcoal">
+                      ★ 4.9 RATING
+                    </span>
+                  </div>
+                </div>
 
-            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white/70 border border-slate-100 shadow-sm">
-              <div className="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                <Award className="w-5 h-5" />
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] uppercase text-charcoal/70">
+                      EXHIBIT #402 // ELENA ROSTOVA
+                    </span>
+                    <span className="font-mono font-bold text-sm text-forest">₹1,499</span>
+                  </div>
+                  <h3 className="font-display font-black text-base text-forest leading-snug">
+                    Mastering the Violin: From First Note to Expressive Vibrato
+                  </h3>
+                  <div className="pt-2 flex items-center justify-between border-t border-charcoal/20">
+                    <span className="font-mono text-[10px] uppercase text-charcoal/80">
+                      24 Lessons • 2 Live Clinics
+                    </span>
+                    <Link
+                      to="/courses/crs_violin"
+                      className="px-2.5 py-1 font-mono text-[10px] font-bold uppercase bg-acid text-charcoal border border-charcoal shadow-brutal-sm hover:bg-acid-hover"
+                    >
+                      View Piece →
+                    </Link>
+                  </div>
+                </div>
               </div>
-              <div>
-                <p className="text-xs font-bold text-slate-900">Secure Payments</p>
-                <p className="text-[11px] text-slate-500">Razorpay verified</p>
+
+              {/* Floating Graffiti Stamp Badge */}
+              <div className="absolute -bottom-6 -left-4 z-30 rotate-[-10deg] p-3 bg-tangerine border-2 border-charcoal shadow-brutal text-white">
+                <p className="font-graffiti text-sm uppercase leading-none">ARTIST</p>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest">CERTIFIED 2026</p>
               </div>
             </div>
           </div>
@@ -136,4 +216,3 @@ export const Hero: React.FC = () => {
     </section>
   );
 };
-

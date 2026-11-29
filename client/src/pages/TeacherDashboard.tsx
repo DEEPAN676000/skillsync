@@ -21,6 +21,12 @@ import {
   ExternalLink,
   Sparkles,
   Zap,
+  Palette,
+  Layers,
+  Award,
+  ArrowRight,
+  X,
+  FileText,
 } from 'lucide-react';
 
 export const TeacherDashboard: React.FC = () => {
@@ -208,7 +214,7 @@ export const TeacherDashboard: React.FC = () => {
         hourlyRate: Number(profileRate) || 500,
       });
       if (res.data.success) {
-        alert('Teacher profile updated successfully!');
+        alert('Artist studio profile updated successfully!');
         fetchDashboard();
       }
     } catch (err: any) {
@@ -229,7 +235,7 @@ export const TeacherDashboard: React.FC = () => {
           : [],
       });
       if (res.data.success) {
-        alert('Verification request submitted for admin review!');
+        alert('Curatorial verification dossier submitted for review!');
         fetchDashboard();
       }
     } catch (err: any) {
@@ -241,8 +247,11 @@ export const TeacherDashboard: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-purple-600 border-t-transparent rounded-full animate-spin"></div>
+      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-gallery">
+        <div className="w-12 h-12 border-4 border-charcoal border-t-acid rounded-full animate-spin"></div>
+        <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal/70">
+          Mounting Resident Atelier Console...
+        </p>
       </div>
     );
   }
@@ -264,41 +273,64 @@ export const TeacherDashboard: React.FC = () => {
   } = data || {};
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Top Header Card */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
+    <div className="min-h-screen bg-gallery text-charcoal py-8 sm:py-12 relative overflow-hidden">
+      {/* Decorative graffiti accent stamps */}
+      <div className="absolute top-12 right-6 pointer-events-none opacity-10 select-none hidden lg:block">
+        <span className="font-graffiti text-9xl text-charcoal transform rotate-12 block">
+          ATELIER
+        </span>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 relative z-10">
+        
+        {/* Top Header Card - Curator & Resident Artist Atelier Console */}
+        <div className="bg-gallery-canvas rounded-2xl border-2 border-charcoal p-6 sm:p-8 shadow-brutal-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative">
+          {/* Tape strip top decoration */}
+          <div className="absolute -top-3 left-10 bg-acid px-3 py-0.5 border border-charcoal font-mono text-[10px] font-bold tracking-widest uppercase shadow-brutal-sm rotate-[-1deg]">
+            RESIDENT ARTIST ATELIER • STUDIO CONSOLE
+          </div>
+
+          <div className="flex items-center gap-5">
             <div className="relative">
-              <img
-                src={user?.avatar}
-                alt={user?.name}
-                className="w-16 h-16 rounded-2xl object-cover ring-4 ring-purple-100 shadow-md"
-              />
+              <div className="p-1 bg-white border-2 border-charcoal shadow-brutal-sm rounded-xl rotate-[-2deg]">
+                <img
+                  src={user?.avatar}
+                  alt={user?.name}
+                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg object-cover"
+                />
+              </div>
               {profile?.verificationStatus === 'verified' && (
-                <div className="absolute -bottom-1 -right-1 bg-emerald-500 text-white p-1 rounded-full ring-2 ring-white">
-                  <ShieldCheck className="w-3.5 h-3.5" />
+                <div
+                  className="absolute -bottom-2 -right-2 bg-acid text-charcoal p-1.5 rounded-full border-2 border-charcoal shadow-brutal-sm"
+                  title="Verified Atelier Master"
+                >
+                  <ShieldCheck className="w-4 h-4" />
                 </div>
               )}
             </div>
 
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-black text-slate-900">{user?.name}</h1>
-                <span className="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 text-xs font-bold uppercase">
-                  {profile?.subscriptionTier || 'Basic'} Plan
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl sm:text-3xl font-display font-extrabold tracking-tight text-charcoal">
+                  {user?.name}
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full bg-forest text-acid border border-charcoal font-mono text-[11px] font-bold uppercase tracking-wider shadow-brutal-sm">
+                  {profile?.subscriptionTier || 'Basic'} Pass
                 </span>
                 {profile?.verificationStatus === 'verified' ? (
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200">
-                    Verified
+                  <span className="px-2.5 py-0.5 rounded-full bg-acid text-charcoal text-[11px] font-mono font-bold border border-charcoal">
+                    ✓ VERIFIED MASTER
                   </span>
                 ) : (
-                  <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[11px] font-bold border border-amber-200">
-                    {profile?.verificationStatus === 'pending' ? 'Verification Pending' : 'Unverified'}
+                  <span className="px-2.5 py-0.5 rounded-full bg-tangerine/20 text-tangerine text-[11px] font-mono font-bold border border-tangerine/40">
+                    {profile?.verificationStatus === 'pending' ? 'DOSSIER IN REVIEW' : 'UNVERIFIED'}
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">{profile?.title || 'Instructor'}</p>
+              <p className="font-mono text-xs text-charcoal/70 mt-1 flex items-center gap-2">
+                <Palette className="w-3.5 h-3.5 text-forest" />
+                {profile?.title || 'Master Craftsman & Resident Instructor'}
+              </p>
             </div>
           </div>
 
@@ -306,91 +338,99 @@ export const TeacherDashboard: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={() => setShowSubscriptionModal(true)}
-              className="px-4 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs transition flex items-center gap-1.5"
+              className="px-4 py-2.5 rounded-xl bg-lavender/30 hover:bg-lavender/50 text-charcoal border-2 border-charcoal font-mono font-bold text-xs shadow-brutal-sm transition-transform active:translate-y-0.5 flex items-center gap-1.5"
             >
-              <Zap className="w-4 h-4 text-purple-600" /> Subscription Plan
+              <Zap className="w-4 h-4 text-forest" /> Atelier Tier
             </button>
             <button
               onClick={() => setShowUploadVideoModal(true)}
-              className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center gap-1.5"
+              className="px-4 py-2.5 rounded-xl bg-white hover:bg-gallery-mat text-charcoal border-2 border-charcoal font-mono font-bold text-xs shadow-brutal-sm transition-transform active:translate-y-0.5 flex items-center gap-1.5"
             >
-              <Video className="w-4 h-4 text-purple-600" /> Upload Reel
+              <Video className="w-4 h-4 text-tangerine" /> Drop Reel
             </button>
             <button
               onClick={() => setShowCreateCourseModal(true)}
-              className="px-4 py-2.5 rounded-xl bg-gradient-brand text-white font-bold text-xs shadow-md shadow-purple-500/20 hover:opacity-95 transition flex items-center gap-1.5"
+              className="px-4 py-2.5 rounded-xl bg-forest hover:bg-forest/90 text-acid border-2 border-charcoal font-mono font-bold text-xs shadow-brutal transition-transform hover:-translate-y-0.5 active:translate-y-0.5 flex items-center gap-1.5"
             >
-              <Plus className="w-4 h-4" /> Create Course
+              <Plus className="w-4 h-4 stroke-[3]" /> Curate Exhibition
             </button>
           </div>
         </div>
 
-        {/* Database-Calculated KPI Statistics */}
+        {/* Database-Calculated KPI Statistics (Gallery Ledger Cards) */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-1">
-            <div className="flex items-center justify-between text-slate-400">
-              <span className="text-xs font-bold uppercase tracking-wider">Total Earnings</span>
-              <DollarSign className="w-5 h-5 text-emerald-600" />
+          <div className="p-5 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-1 relative group">
+            <div className="flex items-center justify-between text-charcoal/70">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">Gross Acquisitions</span>
+              <div className="p-1.5 bg-acid rounded-lg border border-charcoal">
+                <DollarSign className="w-4 h-4 text-charcoal" />
+              </div>
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900">
+            <div className="text-2xl sm:text-3xl font-display font-extrabold text-charcoal">
               ₹{stats.totalEarnings.toLocaleString()}
             </div>
-            <p className="text-[11px] text-emerald-600 font-semibold">
-              ₹{stats.monthlyEarnings.toLocaleString()} this month
+            <p className="font-mono text-[11px] text-forest font-bold">
+              +₹{stats.monthlyEarnings.toLocaleString()} this cycle
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-1">
-            <div className="flex items-center justify-between text-slate-400">
-              <span className="text-xs font-bold uppercase tracking-wider">Total Students</span>
-              <Users className="w-5 h-5 text-blue-600" />
+          <div className="p-5 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-1">
+            <div className="flex items-center justify-between text-charcoal/70">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">Apprentices</span>
+              <div className="p-1.5 bg-lavender rounded-lg border border-charcoal">
+                <Users className="w-4 h-4 text-charcoal" />
+              </div>
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900">
+            <div className="text-2xl sm:text-3xl font-display font-extrabold text-charcoal">
               {stats.totalStudents}
             </div>
-            <p className="text-[11px] text-slate-500">Across all courses & sessions</p>
+            <p className="font-mono text-[11px] text-charcoal/60">Across all masterclasses & ateliers</p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-1">
-            <div className="flex items-center justify-between text-slate-400">
-              <span className="text-xs font-bold uppercase tracking-wider">Active Courses</span>
-              <BookOpen className="w-5 h-5 text-purple-600" />
+          <div className="p-5 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-1">
+            <div className="flex items-center justify-between text-charcoal/70">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">Active Exhibitions</span>
+              <div className="p-1.5 bg-rose rounded-lg border border-charcoal">
+                <BookOpen className="w-4 h-4 text-charcoal" />
+              </div>
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900">
+            <div className="text-2xl sm:text-3xl font-display font-extrabold text-charcoal">
               {stats.activeCoursesCount}
             </div>
-            <p className="text-[11px] text-slate-500">Published on marketplace</p>
+            <p className="font-mono text-[11px] text-charcoal/60">Mounted on the gallery floor</p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-1">
-            <div className="flex items-center justify-between text-slate-400">
-              <span className="text-xs font-bold uppercase tracking-wider">Rating & Reviews</span>
-              <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
+          <div className="p-5 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-1">
+            <div className="flex items-center justify-between text-charcoal/70">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">Critique Score</span>
+              <div className="p-1.5 bg-tangerine rounded-lg border border-charcoal">
+                <Star className="w-4 h-4 text-charcoal fill-charcoal" />
+              </div>
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900">
+            <div className="text-2xl sm:text-3xl font-display font-extrabold text-charcoal">
               {stats.avgRating.toFixed(1)} ★
             </div>
-            <p className="text-[11px] text-slate-500">{stats.totalReviews} verified reviews</p>
+            <p className="font-mono text-[11px] text-charcoal/60">{stats.totalReviews} peer critiques</p>
           </div>
         </div>
 
         {/* Dashboard Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
+        <div className="flex items-center gap-2 border-b-2 border-charcoal pb-3 overflow-x-auto">
           {[
-            { id: 'overview', label: 'Overview & Activity' },
-            { id: 'courses', label: `My Courses (${courses.length})` },
-            { id: 'classes', label: `Live Classes (${liveClasses.length})` },
-            { id: 'bookings', label: `Student Bookings (${bookings.length})` },
-            { id: 'profile', label: 'Manage Profile & Rate' },
-            { id: 'verification', label: 'Teacher Verification' },
+            { id: 'overview', label: 'Overview & Ledger' },
+            { id: 'courses', label: `My Exhibitions (${courses.length})` },
+            { id: 'classes', label: `Live Ateliers (${liveClasses.length})` },
+            { id: 'bookings', label: `Apprentice Bookings (${bookings.length})` },
+            { id: 'profile', label: 'Curator Dossier' },
+            { id: 'verification', label: 'Resident Verification' },
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold shrink-0 transition ${
+              className={`px-4 py-2.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider shrink-0 transition-all ${
                 activeTab === tab.id
-                  ? 'bg-purple-600 text-white shadow-md shadow-purple-500/20'
-                  : 'text-slate-600 hover:bg-white hover:text-slate-900'
+                  ? 'bg-charcoal text-acid border-2 border-charcoal shadow-brutal-sm translate-y-[-2px]'
+                  : 'bg-gallery-canvas text-charcoal hover:bg-gallery-mat border-2 border-transparent hover:border-charcoal/40'
               }`}
             >
               {tab.label}
@@ -402,35 +442,45 @@ export const TeacherDashboard: React.FC = () => {
         {activeTab === 'overview' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-6">
-              <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-sm text-slate-900">Recent Bookings & Students</h3>
-                  <button onClick={() => setActiveTab('bookings')} className="text-xs text-purple-600 font-bold">
-                    View All
+              <div className="bg-gallery-canvas p-6 rounded-2xl border-2 border-charcoal shadow-brutal space-y-4">
+                <div className="flex items-center justify-between border-b border-charcoal/10 pb-3">
+                  <div>
+                    <h3 className="font-display font-bold text-base text-charcoal">Recent Apprentice Acquisitions</h3>
+                    <p className="font-mono text-[11px] text-charcoal/60">Live ledger of student enrollments</p>
+                  </div>
+                  <button
+                    onClick={() => setActiveTab('bookings')}
+                    className="font-mono text-xs text-forest hover:text-charcoal font-bold underline underline-offset-4"
+                  >
+                    View Ledger →
                   </button>
                 </div>
                 {bookings.length === 0 ? (
-                  <p className="text-xs text-slate-400 py-6 text-center">No student bookings yet.</p>
+                  <p className="font-mono text-xs text-charcoal/50 py-8 text-center italic">
+                    No apprentice acquisitions recorded yet.
+                  </p>
                 ) : (
-                  <div className="divide-y divide-slate-100">
+                  <div className="divide-y divide-charcoal/10">
                     {bookings.slice(0, 5).map((b: Booking) => (
-                      <div key={b._id} className="py-3 flex items-center justify-between text-xs">
+                      <div key={b._id} className="py-3 flex items-center justify-between">
                         <div className="flex items-center gap-3">
                           <img
                             src={b.learner?.avatar}
                             alt={b.learner?.name}
-                            className="w-8 h-8 rounded-full object-cover"
+                            className="w-10 h-10 rounded-lg object-cover border border-charcoal shadow-brutal-sm"
                           />
                           <div>
-                            <p className="font-bold text-slate-900">{b.learner?.name}</p>
-                            <p className="text-slate-500 text-[11px]">
+                            <p className="font-display font-bold text-sm text-charcoal">{b.learner?.name}</p>
+                            <p className="font-mono text-xs text-charcoal/60">
                               {b.course?.title || b.type.replace('_', ' ')}
                             </p>
                           </div>
                         </div>
                         <div className="text-right">
-                          <span className="font-bold text-slate-900 block">₹{b.amount}</span>
-                          <span className="text-[10px] text-emerald-600 font-bold uppercase">{b.status}</span>
+                          <span className="font-mono font-bold text-sm text-charcoal block">₹{b.amount}</span>
+                          <span className="inline-block px-2 py-0.5 rounded-full bg-acid/40 text-charcoal border border-charcoal/30 font-mono text-[10px] font-bold uppercase">
+                            {b.status}
+                          </span>
                         </div>
                       </div>
                     ))}
@@ -441,43 +491,47 @@ export const TeacherDashboard: React.FC = () => {
 
             {/* Quick Actions & Subscription Card */}
             <div className="space-y-6">
-              <div className="bg-gradient-to-br from-purple-900 to-indigo-950 text-white p-6 rounded-2xl shadow-lg space-y-4">
+              <div className="bg-forest text-gallery-canvas p-6 rounded-2xl border-2 border-charcoal shadow-brutal space-y-4 relative overflow-hidden">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-purple-300 uppercase">Subscription Status</span>
-                  <span className="px-2 py-0.5 rounded-full bg-purple-500/30 text-white text-[11px] font-bold">
-                    {profile?.subscriptionTier?.toUpperCase()}
+                  <span className="font-mono text-xs font-bold text-acid uppercase tracking-wider">
+                    ATELIER SUBSCRIPTION
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-acid text-charcoal font-mono text-[10px] font-black uppercase border border-charcoal">
+                    {profile?.subscriptionTier?.toUpperCase()} PASS
                   </span>
                 </div>
                 <div>
-                  <h4 className="text-lg font-bold">Monetize Your Craft</h4>
-                  <p className="text-xs text-purple-200 mt-1 leading-relaxed">
-                    Enjoy up to 50 courses, priority search matching, and the lowest 5% platform fee with PRO.
+                  <h4 className="font-display font-extrabold text-xl text-white">Monetize Your Craft</h4>
+                  <p className="font-sans text-xs text-gallery-mat/80 mt-1.5 leading-relaxed">
+                    Enjoy up to 50 active exhibitions, spotlight curatorial placement, and the lowest 5% platform fee with PRO Studio.
                   </p>
                 </div>
                 <button
                   onClick={() => setShowSubscriptionModal(true)}
-                  className="w-full py-2.5 rounded-xl bg-white text-purple-950 font-bold text-xs hover:bg-slate-100 shadow-md transition"
+                  className="w-full py-2.5 rounded-xl bg-acid text-charcoal font-mono font-bold text-xs border-2 border-charcoal shadow-brutal-sm hover:translate-y-[-1px] transition"
                 >
-                  Manage / Upgrade Plan
+                  UPGRADE ATELIER PASS
                 </button>
               </div>
 
-              <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
-                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-700">Quick Shortcuts</h4>
+              <div className="bg-gallery-canvas p-6 rounded-2xl border-2 border-charcoal shadow-brutal space-y-3">
+                <h4 className="font-mono font-bold text-xs uppercase tracking-wider text-charcoal">
+                  Curator Shortcuts
+                </h4>
                 <div className="space-y-2">
                   <button
                     onClick={() => setShowCreateClassModal(true)}
-                    className="w-full text-left p-3 rounded-xl bg-slate-50 hover:bg-purple-50 text-xs font-semibold text-slate-700 hover:text-purple-700 border border-slate-100 transition flex items-center justify-between"
+                    className="w-full text-left p-3 rounded-xl bg-white hover:bg-gallery-mat border-2 border-charcoal font-mono text-xs font-bold text-charcoal transition flex items-center justify-between shadow-brutal-sm"
                   >
-                    <span>Schedule Live Workshop</span>
-                    <Calendar className="w-4 h-4 text-purple-600" />
+                    <span>Schedule Live Atelier</span>
+                    <Calendar className="w-4 h-4 text-forest" />
                   </button>
                   <Link
                     to={`/teachers/${user?.id}`}
-                    className="w-full text-left p-3 rounded-xl bg-slate-50 hover:bg-purple-50 text-xs font-semibold text-slate-700 hover:text-purple-700 border border-slate-100 transition flex items-center justify-between"
+                    className="w-full text-left p-3 rounded-xl bg-white hover:bg-gallery-mat border-2 border-charcoal font-mono text-xs font-bold text-charcoal transition flex items-center justify-between shadow-brutal-sm"
                   >
-                    <span>View Public Profile</span>
-                    <ExternalLink className="w-4 h-4 text-purple-600" />
+                    <span>View Public Monograph</span>
+                    <ExternalLink className="w-4 h-4 text-forest" />
                   </Link>
                 </div>
               </div>
@@ -488,16 +542,18 @@ export const TeacherDashboard: React.FC = () => {
         {/* Tab 2: Courses Management & Add Lessons */}
         {activeTab === 'courses' && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-gallery-canvas p-6 rounded-2xl border-2 border-charcoal shadow-brutal">
               <div>
-                <h3 className="font-bold text-base text-slate-900">Your Masterclasses & Courses</h3>
-                <p className="text-xs text-slate-500">Create curriculums, organize video lessons, and attach learning materials.</p>
+                <h3 className="font-display font-bold text-lg text-charcoal">Your Curated Masterclass Exhibitions</h3>
+                <p className="font-mono text-xs text-charcoal/70">
+                  Structure your creative curriculum, attach high-res process videos, and release apprentice assignments.
+                </p>
               </div>
               <button
                 onClick={() => setShowCreateCourseModal(true)}
-                className="px-4 py-2 rounded-xl bg-gradient-brand text-white text-xs font-bold shadow-md"
+                className="px-4 py-2.5 rounded-xl bg-forest text-acid font-mono text-xs font-bold border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition flex items-center gap-1.5"
               >
-                + New Course
+                <Plus className="w-4 h-4 stroke-[3]" /> Mount New Exhibition
               </button>
             </div>
 
@@ -505,22 +561,25 @@ export const TeacherDashboard: React.FC = () => {
               {courses.map((c: Course) => (
                 <div
                   key={c._id}
-                  className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col justify-between"
+                  className="bg-gallery-canvas rounded-2xl border-2 border-charcoal shadow-brutal overflow-hidden flex flex-col justify-between"
                 >
                   <div>
-                    <img src={c.thumbnail} alt={c.title} className="w-full aspect-[16/10] object-cover" />
-                    <div className="p-5 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-purple-600 uppercase">
-                          {c.category?.name}
-                        </span>
-                        <span className="font-bold text-slate-900 text-xs">₹{c.price}</span>
+                    <div className="relative aspect-[16/10] overflow-hidden border-b-2 border-charcoal bg-gallery-mat">
+                      <img src={c.thumbnail} alt={c.title} className="w-full h-full object-cover" />
+                      <div className="absolute top-2.5 right-2.5 bg-acid text-charcoal border border-charcoal font-mono text-xs font-black px-2.5 py-0.5 rounded shadow-brutal-sm">
+                        ₹{c.price}
                       </div>
-                      <h4 className="font-bold text-slate-900 text-sm leading-snug">{c.title}</h4>
-                      <p className="text-xs text-slate-500 line-clamp-2">{c.description}</p>
-                      <div className="pt-2 flex items-center justify-between text-xs text-slate-400">
-                        <span>{c.lessonsCount || 0} lessons</span>
-                        <span>{c.enrolledCount || 0} students</span>
+                      <div className="absolute bottom-2.5 left-2.5 bg-forest text-acid border border-charcoal font-mono text-[10px] font-bold px-2 py-0.5 rounded uppercase">
+                        {c.category?.name || 'STUDIO WING'}
+                      </div>
+                    </div>
+
+                    <div className="p-5 space-y-2">
+                      <h4 className="font-display font-bold text-base text-charcoal leading-snug">{c.title}</h4>
+                      <p className="font-sans text-xs text-charcoal/70 line-clamp-2">{c.description}</p>
+                      <div className="pt-2 flex items-center justify-between font-mono text-xs text-charcoal/60 border-t border-charcoal/10">
+                        <span>{c.lessonsCount || 0} studio lessons</span>
+                        <span>{c.enrolledCount || 0} apprentices</span>
                       </div>
                     </div>
                   </div>
@@ -528,14 +587,14 @@ export const TeacherDashboard: React.FC = () => {
                   <div className="p-5 pt-0 flex items-center gap-2">
                     <button
                       onClick={() => setSelectedCourseForLesson(c)}
-                      className="flex-1 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold transition"
+                      className="flex-1 py-2.5 rounded-xl bg-white hover:bg-gallery-mat text-charcoal font-mono font-bold text-xs border-2 border-charcoal shadow-brutal-sm transition"
                     >
                       + Add Lesson
                     </button>
                     <Link
                       to={`/courses/${c.slug || c._id}`}
-                      className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition"
-                      title="Preview course"
+                      className="p-2.5 rounded-xl bg-gallery-mat hover:bg-white text-charcoal border-2 border-charcoal shadow-brutal-sm transition"
+                      title="Preview in Gallery Wall"
                     >
                       <ExternalLink className="w-4 h-4" />
                     </Link>
@@ -549,16 +608,18 @@ export const TeacherDashboard: React.FC = () => {
         {/* Tab 3: Live Classes Management */}
         {activeTab === 'classes' && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-gallery-canvas p-6 rounded-2xl border-2 border-charcoal shadow-brutal">
               <div>
-                <h3 className="font-bold text-base text-slate-900">Live Video Classes</h3>
-                <p className="text-xs text-slate-500">Host interactive real-time classes powered by Jitsi conferencing.</p>
+                <h3 className="font-display font-bold text-lg text-charcoal">Live Atelier Workshops</h3>
+                <p className="font-mono text-xs text-charcoal/70">
+                  Host real-time studio critiques and interactive masterclasses powered by Jitsi conferencing.
+                </p>
               </div>
               <button
                 onClick={() => setShowCreateClassModal(true)}
-                className="px-4 py-2 rounded-xl bg-gradient-brand text-white text-xs font-bold shadow-md"
+                className="px-4 py-2.5 rounded-xl bg-forest text-acid font-mono text-xs font-bold border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition flex items-center gap-1.5"
               >
-                + Schedule Live Class
+                <Plus className="w-4 h-4 stroke-[3]" /> Schedule Live Atelier
               </button>
             </div>
 
@@ -566,30 +627,30 @@ export const TeacherDashboard: React.FC = () => {
               {liveClasses.map((cls: LiveClass) => (
                 <div
                   key={cls._id}
-                  className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-4 flex flex-col justify-between"
+                  className="p-6 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-4 flex flex-col justify-between"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full">
-                        {cls.category?.name || 'Class'}
+                      <span className="font-mono text-xs font-bold text-forest bg-acid px-2.5 py-0.5 rounded border border-charcoal uppercase">
+                        {cls.category?.name || 'WORKSHOP'}
                       </span>
-                      <span className="text-xs font-bold text-slate-800">
-                        {cls.enrolledLearners?.length || 0} / {cls.maxCapacity} Enrolled
+                      <span className="font-mono text-xs font-bold text-charcoal">
+                        {cls.enrolledLearners?.length || 0} / {cls.maxCapacity} Apprentices
                       </span>
                     </div>
-                    <h4 className="text-base font-bold text-slate-900">{cls.title}</h4>
-                    <p className="text-xs text-slate-500">{cls.description}</p>
-                    <div className="p-3 rounded-xl bg-slate-50 text-xs text-slate-600">
-                      <p className="font-semibold text-slate-800">📅 {new Date(cls.scheduledAt).toLocaleString()}</p>
-                      <p>⏱️ Duration: {cls.durationMinutes} min • Admission: ₹{cls.price}</p>
+                    <h4 className="font-display font-bold text-lg text-charcoal">{cls.title}</h4>
+                    <p className="font-sans text-xs text-charcoal/70">{cls.description}</p>
+                    <div className="p-3.5 rounded-xl bg-white border border-charcoal/20 font-mono text-xs text-charcoal space-y-1">
+                      <p className="font-bold">📅 {new Date(cls.scheduledAt).toLocaleString()}</p>
+                      <p className="text-charcoal/70">⏱️ Duration: {cls.durationMinutes} min • Atelier Pass: ₹{cls.price}</p>
                     </div>
                   </div>
 
                   <button
                     onClick={() => setActiveLiveMeeting(cls)}
-                    className="w-full py-2.5 rounded-xl bg-gradient-brand text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-1.5"
+                    className="w-full py-2.5 rounded-xl bg-charcoal text-acid font-mono font-bold text-xs border-2 border-charcoal shadow-brutal hover:bg-forest transition flex items-center justify-center gap-2"
                   >
-                    <Video className="w-4 h-4" /> Start / Join Room (Jitsi)
+                    <Video className="w-4 h-4 text-acid" /> Launch Jitsi Studio Room
                   </button>
                 </div>
               ))}
@@ -599,26 +660,37 @@ export const TeacherDashboard: React.FC = () => {
 
         {/* Tab 4: Student Bookings */}
         {activeTab === 'bookings' && (
-          <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
-            <div className="p-4 border-b border-slate-100 font-bold text-xs text-slate-700 uppercase tracking-wider">
-              Student Bookings & Enrollment History
+          <div className="bg-gallery-canvas rounded-2xl border-2 border-charcoal shadow-brutal overflow-hidden">
+            <div className="p-5 border-b-2 border-charcoal bg-gallery-mat font-mono font-bold text-xs text-charcoal uppercase tracking-wider flex items-center justify-between">
+              <span>Apprentice Acquisition Log & Enrollment Archive</span>
+              <span className="text-[11px] text-charcoal/60">Total: {bookings.length}</span>
             </div>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y-2 border-t-0 divide-charcoal/10">
               {bookings.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-400">No student bookings yet.</div>
+                <div className="p-10 text-center font-mono text-xs text-charcoal/50 italic">
+                  No apprentice records in ledger.
+                </div>
               ) : (
                 bookings.map((b: Booking) => (
-                  <div key={b._id} className="p-4 flex items-center justify-between hover:bg-slate-50 transition">
-                    <div className="flex items-center gap-3">
-                      <img src={b.learner?.avatar} alt={b.learner?.name} className="w-9 h-9 rounded-full object-cover" />
+                  <div key={b._id} className="p-4 sm:p-5 flex items-center justify-between hover:bg-gallery-mat/50 transition">
+                    <div className="flex items-center gap-4">
+                      <img
+                        src={b.learner?.avatar}
+                        alt={b.learner?.name}
+                        className="w-10 h-10 rounded-lg object-cover border-2 border-charcoal shadow-brutal-sm"
+                      />
                       <div>
-                        <p className="text-xs font-bold text-slate-900">{b.learner?.name}</p>
-                        <p className="text-[11px] text-slate-500">{b.learner?.email} • {b.course?.title || b.type}</p>
+                        <p className="font-display font-bold text-sm text-charcoal">{b.learner?.name}</p>
+                        <p className="font-mono text-xs text-charcoal/60">
+                          {b.learner?.email} • {b.course?.title || b.type}
+                        </p>
                       </div>
                     </div>
                     <div className="text-right">
-                      <span className="text-xs font-bold text-slate-900 block">₹{b.amount}</span>
-                      <span className="text-[10px] font-bold text-emerald-600 uppercase">{b.status}</span>
+                      <span className="font-mono font-bold text-sm text-charcoal block">₹{b.amount}</span>
+                      <span className="inline-block px-2.5 py-0.5 rounded-full bg-acid text-charcoal border border-charcoal font-mono text-[10px] font-bold uppercase">
+                        {b.status}
+                      </span>
                     </div>
                   </div>
                 ))
@@ -629,71 +701,74 @@ export const TeacherDashboard: React.FC = () => {
 
         {/* Tab 5: Manage Profile & Rate */}
         {activeTab === 'profile' && (
-          <div className="max-w-2xl bg-white p-8 rounded-3xl border border-slate-200/80 shadow-sm space-y-6">
-            <div>
-              <h3 className="text-lg font-bold text-slate-900">Edit Teaching Profile</h3>
-              <p className="text-xs text-slate-500">Update your public headline, biography, skills tags, and 1-on-1 hourly rate.</p>
+          <div className="max-w-3xl bg-gallery-canvas p-6 sm:p-8 rounded-2xl border-2 border-charcoal shadow-brutal space-y-6">
+            <div className="border-b border-charcoal/10 pb-4">
+              <h3 className="font-display font-bold text-xl text-charcoal">Curator & Artist Dossier</h3>
+              <p className="font-mono text-xs text-charcoal/70 mt-1">
+                Update your public exhibition moniker, artistic pedagogy statement, medium tags, and 1-on-1 studio critique rate.
+              </p>
             </div>
 
-            <form onSubmit={handleSaveProfile} className="space-y-4">
+            <form onSubmit={handleSaveProfile} className="space-y-5">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                  Professional Title / Headline
+                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1.5">
+                  Artistic Title / Moniker
                 </label>
                 <input
                   type="text"
                   required
                   value={profileTitle}
                   onChange={(e) => setProfileTitle(e.target.value)}
-                  placeholder="e.g. Master Classical Guitarist & Audio Engineer"
-                  className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none focus:ring-2 focus:ring-purple-500/20"
+                  placeholder="e.g. Master Classical Guitarist & Street Art Muralist"
+                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-3 bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                  1-on-1 Hourly Rate (₹ INR)
+                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1.5">
+                  1-on-1 Studio Critique Rate (₹ INR / Hour)
                 </label>
                 <input
                   type="number"
                   required
                   value={profileRate}
                   onChange={(e) => setProfileRate(e.target.value)}
-                  className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none focus:ring-2 focus:ring-purple-500/20"
+                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-3 bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                  Skills (comma-separated)
+                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1.5">
+                  Mediums & Craft Specialties (comma-separated)
                 </label>
                 <input
                   type="text"
                   value={profileSkills}
                   onChange={(e) => setProfileSkills(e.target.value)}
-                  placeholder="Classical Guitar, Music Theory, Audio Production"
-                  className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none focus:ring-2 focus:ring-purple-500/20"
+                  placeholder="Street Art, Acrylics, Sound Synthesis, Ceramic Wheel"
+                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-3 bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                  Biography & Pedagogy
+                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1.5">
+                  Artist Biography & Pedagogy
                 </label>
                 <textarea
                   rows={5}
                   value={profileBio}
                   onChange={(e) => setProfileBio(e.target.value)}
-                  className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none focus:ring-2 focus:ring-purple-500/20"
+                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-3 bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
+                  placeholder="Artistic background, gallery exhibits, philosophies, and masterclass structure..."
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="px-6 py-2.5 rounded-xl bg-gradient-brand text-white font-bold text-xs hover:opacity-95 shadow-md disabled:opacity-50"
+                className="px-6 py-3 rounded-xl bg-forest text-acid font-mono font-bold text-xs border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition disabled:opacity-50"
               >
-                {savingProfile ? 'Saving...' : 'Save Profile Changes'}
+                {savingProfile ? 'ARCHIVING CHANGES...' : 'SAVE DOSSIER UPDATES'}
               </button>
             </form>
           </div>
@@ -701,66 +776,70 @@ export const TeacherDashboard: React.FC = () => {
 
         {/* Tab 6: Teacher Verification Workflow */}
         {activeTab === 'verification' && (
-          <div className="max-w-2xl bg-white p-8 rounded-3xl border border-slate-200/80 shadow-sm space-y-6">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+          <div className="max-w-3xl bg-gallery-canvas p-6 sm:p-8 rounded-2xl border-2 border-charcoal shadow-brutal space-y-6">
+            <div className="flex items-center gap-4 border-b border-charcoal/10 pb-4">
+              <div className="w-12 h-12 rounded-xl bg-acid text-charcoal border-2 border-charcoal shadow-brutal-sm flex items-center justify-center font-bold">
                 <ShieldCheck className="w-7 h-7" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-slate-900">Teacher Verification Status</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="font-display font-bold text-xl text-charcoal">Resident Artist Verification</h3>
+                <p className="font-mono text-xs text-charcoal/70">
                   Current Status:{' '}
-                  <strong className="uppercase text-purple-700">{profile?.verificationStatus || 'Unverified'}</strong>
+                  <strong className="uppercase font-bold text-forest bg-acid px-2 py-0.5 rounded border border-charcoal">
+                    {profile?.verificationStatus || 'Unverified'}
+                  </strong>
                 </p>
               </div>
             </div>
 
             {profile?.verificationStatus === 'verified' ? (
-              <div className="p-4 rounded-2xl bg-emerald-50 text-emerald-800 text-xs font-medium space-y-2">
-                <p className="font-bold flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Your teacher account is verified!
+              <div className="p-5 rounded-xl bg-acid/30 border-2 border-charcoal shadow-brutal text-xs font-medium space-y-2">
+                <p className="font-display font-bold text-sm text-charcoal flex items-center gap-2">
+                  <CheckCircle2 className="w-5 h-5 text-forest" /> Your atelier account holds Official Resident Artist status!
                 </p>
-                <p>A green verified badge appears on your public profile and your courses receive higher trust ranking.</p>
+                <p className="font-mono text-charcoal/80">
+                  An official verified emblem appears on your public monograph and your exhibitions enjoy priority placement on the Gallery Wall.
+                </p>
               </div>
             ) : (
-              <form onSubmit={handleVerificationRequest} className="space-y-4">
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Submit proof of your qualifications (degree, certification, performance portfolio, or resume link) to receive the official SkillSync Verified Instructor badge.
+              <form onSubmit={handleVerificationRequest} className="space-y-5">
+                <p className="font-sans text-xs text-charcoal/80 leading-relaxed">
+                  Submit credentials of your artistic practice (degree, museum catalog citations, exhibition portfolio, or verified web link) for appraisal by the Chief Curatorial Board.
                 </p>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                    Document or Portfolio URL
+                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1.5">
+                    Portfolio or Exhibition Monograph URL *
                   </label>
                   <input
                     type="url"
                     required
                     value={verificationDocUrl}
                     onChange={(e) => setVerificationDocUrl(e.target.value)}
-                    placeholder="https://drive.google.com/... or https://linkedin.com/in/..."
-                    className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none focus:ring-2 focus:ring-purple-500/20"
+                    placeholder="https://drive.google.com/... or https://instagram.com/... or https://behance.net/..."
+                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-3 bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                    Note for Administrators
+                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1.5">
+                    Curatorial Cover Letter & Experience
                   </label>
                   <textarea
-                    rows={3}
+                    rows={4}
                     value={verificationNote}
                     onChange={(e) => setVerificationNote(e.target.value)}
-                    placeholder="Provide details about your years of teaching experience, university credentials, or awards..."
-                    className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none focus:ring-2 focus:ring-purple-500/20"
+                    placeholder="Detail your years of apprentice mentorship, gallery representations, solo shows, or mastercraft awards..."
+                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-3 bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={submittingVerification}
-                  className="px-6 py-2.5 rounded-xl bg-gradient-brand text-white font-bold text-xs hover:opacity-95 shadow-md disabled:opacity-50"
+                  className="px-6 py-3 rounded-xl bg-forest text-acid font-mono font-bold text-xs border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition disabled:opacity-50"
                 >
-                  {submittingVerification ? 'Submitting...' : 'Submit Verification Request'}
+                  {submittingVerification ? 'SUBMITTING DOSSIER...' : 'SUBMIT VERIFICATION DOSSIER'}
                 </button>
               </form>
             )}
@@ -770,29 +849,43 @@ export const TeacherDashboard: React.FC = () => {
 
       {/* Create Course Modal */}
       {showCreateCourseModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4 my-8">
-            <h3 className="text-lg font-bold text-slate-900">Create New Masterclass Course</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/80 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="relative w-full max-w-lg bg-gallery-canvas rounded-2xl border-2 border-charcoal p-6 sm:p-8 shadow-brutal-xl space-y-5 my-8">
+            <div className="flex items-center justify-between border-b border-charcoal/10 pb-3">
+              <div>
+                <span className="font-mono text-[10px] font-bold text-forest uppercase tracking-widest bg-acid px-2 py-0.5 rounded border border-charcoal">
+                  NEW EXHIBITION
+                </span>
+                <h3 className="font-display font-bold text-xl text-charcoal mt-1">Curate Masterclass Exhibition</h3>
+              </div>
+              <button
+                onClick={() => setShowCreateCourseModal(false)}
+                className="p-1 rounded-lg border border-charcoal hover:bg-gallery-mat"
+              >
+                <X className="w-5 h-5 text-charcoal" />
+              </button>
+            </div>
+
             <form onSubmit={handleCreateCourse} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Title *</label>
+                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Title *</label>
                 <input
                   type="text"
                   required
                   value={newCourseTitle}
                   onChange={(e) => setNewCourseTitle(e.target.value)}
-                  placeholder="e.g. Master Classical Piano in 30 Days"
-                  className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none focus:ring-2 focus:ring-purple-500/20"
+                  placeholder="e.g. Master Screenprinting & Layered Wheatpaste"
+                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Category *</label>
+                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Gallery Wing *</label>
                   <select
                     value={newCourseCat}
                     onChange={(e) => setNewCourseCat(e.target.value)}
-                    className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none"
+                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
                   >
                     {categories.map((c) => (
                       <option key={c._id} value={c._id}>
@@ -803,54 +896,54 @@ export const TeacherDashboard: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Price (₹) *</label>
+                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Acquisition Fee (₹) *</label>
                   <input
                     type="number"
                     required
                     value={newCoursePrice}
                     onChange={(e) => setNewCoursePrice(e.target.value)}
-                    className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none"
+                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Thumbnail URL</label>
+                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Exhibit Canvas Image URL</label>
                 <input
                   type="url"
                   value={newCourseThumbnail}
                   onChange={(e) => setNewCourseThumbnail(e.target.value)}
                   placeholder="https://images.unsplash.com/..."
-                  className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none"
+                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Description *</label>
+                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Exhibition Description *</label>
                 <textarea
                   required
                   rows={4}
                   value={newCourseDesc}
                   onChange={(e) => setNewCourseDesc(e.target.value)}
-                  placeholder="Comprehensive course overview, requirements, and outcomes..."
-                  className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none"
+                  placeholder="Comprehensive course syllabus, studio supplies required, and apprentice outcomes..."
+                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-2">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-charcoal/10">
                 <button
                   type="button"
                   onClick={() => setShowCreateCourseModal(false)}
-                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
+                  className="px-4 py-2 font-mono text-xs font-bold text-charcoal hover:bg-gallery-mat rounded-xl border border-charcoal"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creatingCourse}
-                  className="px-6 py-2.5 rounded-xl bg-gradient-brand text-white font-bold text-xs shadow-md"
+                  className="px-6 py-2.5 rounded-xl bg-forest text-acid font-mono font-bold text-xs border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition"
                 >
-                  {creatingCourse ? 'Creating...' : 'Publish Course'}
+                  {creatingCourse ? 'MOUNTING...' : 'PUBLISH EXHIBITION'}
                 </button>
               </div>
             </form>
@@ -860,83 +953,97 @@ export const TeacherDashboard: React.FC = () => {
 
       {/* Add Lesson Modal */}
       {selectedCourseForLesson && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4 my-8">
-            <h3 className="text-lg font-bold text-slate-900">
-              Add Lesson to "{selectedCourseForLesson.title}"
-            </h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/80 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="relative w-full max-w-lg bg-gallery-canvas rounded-2xl border-2 border-charcoal p-6 sm:p-8 shadow-brutal-xl space-y-5 my-8">
+            <div className="flex items-center justify-between border-b border-charcoal/10 pb-3">
+              <div>
+                <span className="font-mono text-[10px] font-bold text-forest uppercase tracking-widest bg-acid px-2 py-0.5 rounded border border-charcoal">
+                  STUDIO LESSON
+                </span>
+                <h3 className="font-display font-bold text-xl text-charcoal mt-1">
+                  Add Lesson to "{selectedCourseForLesson.title}"
+                </h3>
+              </div>
+              <button
+                onClick={() => setSelectedCourseForLesson(null)}
+                className="p-1 rounded-lg border border-charcoal hover:bg-gallery-mat"
+              >
+                <X className="w-5 h-5 text-charcoal" />
+              </button>
+            </div>
+
             <form onSubmit={handleAddLesson} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Lesson Title *</label>
+                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Lesson Title *</label>
                 <input
                   type="text"
                   required
                   value={lessonTitle}
                   onChange={(e) => setLessonTitle(e.target.value)}
-                  placeholder="e.g. Lesson 1: Introduction to Hand Positioning"
-                  className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none"
+                  placeholder="e.g. Lesson 01: Pigment Grinding & Surface Preparation"
+                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Duration (min)</label>
+                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Duration (min)</label>
                   <input
                     type="number"
                     value={lessonDuration}
                     onChange={(e) => setLessonDuration(Number(e.target.value))}
-                    className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none"
+                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
                   />
                 </div>
                 <div className="flex items-center pt-6">
-                  <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                  <label className="flex items-center gap-2 font-mono text-xs font-bold text-charcoal cursor-pointer">
                     <input
                       type="checkbox"
                       checked={isLessonPreview}
                       onChange={(e) => setIsLessonPreview(e.target.checked)}
-                      className="rounded text-purple-600"
+                      className="rounded border-charcoal text-forest focus:ring-forest"
                     />
-                    <span>Free Preview Lesson</span>
+                    <span>Open Atelier Preview</span>
                   </label>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Video URL (Cloudinary or MP4)</label>
+                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Video Recording URL</label>
                 <input
                   type="url"
                   value={lessonVideoUrl}
                   onChange={(e) => setLessonVideoUrl(e.target.value)}
                   placeholder="https://..."
-                  className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none"
+                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Lesson Content / Notes</label>
+                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Studio Notes & Critique Prompt</label>
                 <textarea
                   rows={4}
                   value={lessonContent}
                   onChange={(e) => setLessonContent(e.target.value)}
-                  placeholder="Add detailed markdown instructions or sheet music references..."
-                  className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none"
+                  placeholder="Art supplies list, reference sketches, and homework instructions..."
+                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-2">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-charcoal/10">
                 <button
                   type="button"
                   onClick={() => setSelectedCourseForLesson(null)}
-                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
+                  className="px-4 py-2 font-mono text-xs font-bold text-charcoal hover:bg-gallery-mat rounded-xl border border-charcoal"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={addingLesson}
-                  className="px-6 py-2.5 rounded-xl bg-gradient-brand text-white font-bold text-xs shadow-md"
+                  className="px-6 py-2.5 rounded-xl bg-forest text-acid font-mono font-bold text-xs border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition"
                 >
-                  {addingLesson ? 'Adding...' : 'Add Lesson'}
+                  {addingLesson ? 'ADDING...' : 'ADD STUDIO LESSON'}
                 </button>
               </div>
             </form>
@@ -946,29 +1053,43 @@ export const TeacherDashboard: React.FC = () => {
 
       {/* Schedule Live Class Modal */}
       {showCreateClassModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4 my-8">
-            <h3 className="text-lg font-bold text-slate-900">Schedule Live Masterclass Session</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/80 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="relative w-full max-w-lg bg-gallery-canvas rounded-2xl border-2 border-charcoal p-6 sm:p-8 shadow-brutal-xl space-y-5 my-8">
+            <div className="flex items-center justify-between border-b border-charcoal/10 pb-3">
+              <div>
+                <span className="font-mono text-[10px] font-bold text-forest uppercase tracking-widest bg-acid px-2 py-0.5 rounded border border-charcoal">
+                  LIVE ATELIER
+                </span>
+                <h3 className="font-display font-bold text-xl text-charcoal mt-1">Schedule Live Masterclass</h3>
+              </div>
+              <button
+                onClick={() => setShowCreateClassModal(false)}
+                className="p-1 rounded-lg border border-charcoal hover:bg-gallery-mat"
+              >
+                <X className="w-5 h-5 text-charcoal" />
+              </button>
+            </div>
+
             <form onSubmit={handleScheduleClass} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Class Title *</label>
+                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Session Title *</label>
                 <input
                   type="text"
                   required
                   value={classTitle}
                   onChange={(e) => setClassTitle(e.target.value)}
-                  placeholder="e.g. Live Q&A and Technique Clinic"
-                  className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none"
+                  placeholder="e.g. Live Portrait Critique & Wash Technique Clinic"
+                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Category *</label>
+                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Wing *</label>
                   <select
                     value={classCat}
                     onChange={(e) => setClassCat(e.target.value)}
-                    className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none"
+                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
                   >
                     {categories.map((c) => (
                       <option key={c._id} value={c._id}>
@@ -979,72 +1100,72 @@ export const TeacherDashboard: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Scheduled Date & Time *</label>
+                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Scheduled Date & Time *</label>
                   <input
                     type="datetime-local"
                     required
                     value={classTime}
                     onChange={(e) => setClassTime(e.target.value)}
-                    className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none"
+                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Duration (min)</label>
+                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Duration (min)</label>
                   <input
                     type="number"
                     value={classDuration}
                     onChange={(e) => setClassDuration(e.target.value)}
-                    className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none"
+                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Fee (₹)</label>
+                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Pass Fee (₹)</label>
                   <input
                     type="number"
                     value={classPrice}
                     onChange={(e) => setClassPrice(e.target.value)}
-                    className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none"
+                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Max Capacity</label>
+                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Easel Limit</label>
                   <input
                     type="number"
                     value={classCapacity}
                     onChange={(e) => setClassCapacity(e.target.value)}
-                    className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none"
+                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Description</label>
+                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Workshop Brief</label>
                 <textarea
                   rows={3}
                   value={classDesc}
                   onChange={(e) => setClassDesc(e.target.value)}
-                  placeholder="Outline what will be covered in this live session..."
-                  className="w-full text-xs rounded-xl border border-slate-200 p-2.5 outline-none"
+                  placeholder="Outline what techniques and portfolio pieces will be reviewed..."
+                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-2">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-charcoal/10">
                 <button
                   type="button"
                   onClick={() => setShowCreateClassModal(false)}
-                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
+                  className="px-4 py-2 font-mono text-xs font-bold text-charcoal hover:bg-gallery-mat rounded-xl border border-charcoal"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={schedulingClass}
-                  className="px-6 py-2.5 rounded-xl bg-gradient-brand text-white font-bold text-xs shadow-md"
+                  className="px-6 py-2.5 rounded-xl bg-forest text-acid font-mono font-bold text-xs border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition"
                 >
-                  {schedulingClass ? 'Scheduling...' : 'Schedule Class'}
+                  {schedulingClass ? 'SCHEDULING...' : 'SCHEDULE ATELIER'}
                 </button>
               </div>
             </form>
@@ -1084,4 +1205,3 @@ export const TeacherDashboard: React.FC = () => {
     </div>
   );
 };
-

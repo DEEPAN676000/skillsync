@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
-import { Sparkles, Mail, Lock, ArrowRight, AlertCircle } from 'lucide-react';
+import { Sparkles, Mail, Lock, ArrowRight, AlertCircle, Palette } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
@@ -41,43 +41,57 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-50">
-      <div className="max-w-md w-full space-y-8 bg-white p-8 sm:p-10 rounded-3xl border border-slate-200/80 shadow-xl shadow-purple-500/5">
+    <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gallery relative overflow-hidden">
+      {/* Decorative graffiti accent stamps */}
+      <div className="absolute top-10 right-10 pointer-events-none opacity-10 select-none hidden lg:block">
+        <span className="font-graffiti text-9xl text-charcoal transform rotate-12 block">
+          ACCESS
+        </span>
+      </div>
+
+      <div className="max-w-md w-full space-y-6 bg-gallery-canvas p-8 sm:p-10 rounded-2xl border-2 border-charcoal shadow-brutal-lg relative z-10">
+        {/* Tape strip top decoration */}
+        <div className="absolute -top-3 left-10 bg-acid px-3 py-0.5 border border-charcoal font-mono text-[10px] font-bold tracking-widest text-charcoal uppercase shadow-brutal-sm rotate-[-1deg]">
+          ATELIER ACCESS PASS • SIGN IN
+        </div>
+
         <div className="text-center space-y-2">
-          <Link to="/" className="inline-flex items-center gap-2 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-gradient-brand flex items-center justify-center text-white shadow-md">
-              <Sparkles className="w-5 h-5" />
+          <Link to="/" className="inline-flex items-center gap-2 mb-1 group">
+            <div className="w-10 h-10 rounded-xl bg-forest border-2 border-charcoal flex items-center justify-center text-acid shadow-brutal-sm group-hover:rotate-6 transition">
+              <Palette className="w-5 h-5" />
             </div>
-            <span className="text-2xl font-black text-slate-900">
-              Skill<span className="text-purple-600">Sync</span>
+            <span className="font-display font-extrabold text-2xl tracking-tight text-charcoal">
+              SKILL<span className="text-forest underline decoration-acid decoration-4">SYNC</span>
             </span>
           </Link>
-          <h2 className="text-2xl font-black text-slate-900 tracking-tight">Welcome Back</h2>
-          <p className="text-xs text-slate-500">Sign in to access your dashboard, courses, and classes</p>
+          <h2 className="text-2xl font-display font-extrabold text-charcoal tracking-tight">Studio Gate Check</h2>
+          <p className="font-mono text-xs text-charcoal/70">
+            Sign in to unlock your atelier dashboard, active exhibitions, and critiques.
+          </p>
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-xl bg-red-50 text-red-600 text-xs font-semibold flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+          <div className="p-3.5 rounded-xl bg-rose/30 border-2 border-charcoal text-charcoal font-mono text-xs font-bold flex items-center gap-2 shadow-brutal-sm">
+            <AlertCircle className="w-4 h-4 text-tangerine shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         {/* Demo Credentials Helper Pill */}
-        <div className="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-100 text-[11px] text-purple-900 space-y-1">
-          <p className="font-bold flex items-center gap-1 text-purple-700">
-            <Sparkles className="w-3.5 h-3.5" /> Quick Demo Logins:
+        <div className="p-4 rounded-xl bg-gallery-mat border-2 border-charcoal text-xs space-y-2 shadow-brutal-sm">
+          <p className="font-mono text-[11px] font-bold flex items-center gap-1.5 text-charcoal uppercase">
+            <Sparkles className="w-3.5 h-3.5 text-forest" /> Quick Demo Studio Passes:
           </p>
-          <div className="flex flex-wrap gap-2 pt-1">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => {
                 setEmail('david@example.com');
                 setPassword('password123');
               }}
-              className="px-2 py-1 rounded bg-white text-purple-700 font-bold border border-purple-200 hover:bg-purple-100 transition"
+              className="px-2.5 py-1 rounded-lg bg-white text-charcoal font-mono text-xs font-bold border border-charcoal hover:bg-acid transition shadow-brutal-sm"
             >
-              Learner (David)
+              Apprentice (David)
             </button>
             <button
               type="button"
@@ -85,9 +99,9 @@ export const LoginPage: React.FC = () => {
                 setEmail('elena.violin@skillsync.com');
                 setPassword('password123');
               }}
-              className="px-2 py-1 rounded bg-white text-purple-700 font-bold border border-purple-200 hover:bg-purple-100 transition"
+              className="px-2.5 py-1 rounded-lg bg-white text-charcoal font-mono text-xs font-bold border border-charcoal hover:bg-acid transition shadow-brutal-sm"
             >
-              Teacher (Elena)
+              Master (Elena)
             </button>
             <button
               type="button"
@@ -95,52 +109,52 @@ export const LoginPage: React.FC = () => {
                 setEmail('admin@skillsync.com');
                 setPassword('admin123');
               }}
-              className="px-2 py-1 rounded bg-white text-purple-700 font-bold border border-purple-200 hover:bg-purple-100 transition"
+              className="px-2.5 py-1 rounded-lg bg-white text-charcoal font-mono text-xs font-bold border border-charcoal hover:bg-acid transition shadow-brutal-sm"
             >
-              Admin
+              Curator Admin
             </button>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider mb-1.5">
               Email Address
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
+              <Mail className="w-4 h-4 text-forest absolute left-3.5 top-3.5" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@example.com"
-                className="w-full text-xs sm:text-sm pl-10 pr-3 py-3 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
+                placeholder="artist@atelier.com"
+                className="w-full font-mono text-xs sm:text-sm pl-10 pr-3 py-3 rounded-xl border-2 border-charcoal bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
               />
             </div>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                Password
+              <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider">
+                Passcode
               </label>
               <Link
                 to="/forgot-password"
-                className="text-xs font-semibold text-purple-600 hover:text-purple-700"
+                className="font-mono text-xs font-bold text-forest hover:text-charcoal underline"
               >
-                Forgot password?
+                Forgot passcode?
               </Link>
             </div>
             <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
+              <Lock className="w-4 h-4 text-forest absolute left-3.5 top-3.5" />
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full text-xs sm:text-sm pl-10 pr-3 py-3 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
+                className="w-full font-mono text-xs sm:text-sm pl-10 pr-3 py-3 rounded-xl border-2 border-charcoal bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
               />
             </div>
           </div>
@@ -148,21 +162,20 @@ export const LoginPage: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 rounded-xl font-bold text-sm text-white bg-gradient-brand hover:opacity-95 shadow-lg shadow-purple-500/25 transition flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full py-3.5 rounded-xl font-mono font-bold text-xs text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition flex items-center justify-center gap-2 disabled:opacity-50"
           >
-            {loading ? 'Authenticating...' : 'Sign In'}
-            <ArrowRight className="w-4 h-4" />
+            {loading ? 'AUTHENTICATING PASS...' : 'ENTER STUDIO'}
+            <ArrowRight className="w-4 h-4 stroke-[3]" />
           </button>
         </form>
 
-        <p className="text-center text-xs text-slate-500 pt-2">
-          Don't have an account yet?{' '}
-          <Link to="/register" className="font-bold text-purple-600 hover:text-purple-700">
-            Create an Account Free
+        <p className="text-center font-mono text-xs text-charcoal/70 pt-2">
+          New to the atelier community?{' '}
+          <Link to="/register" className="font-bold text-forest underline hover:text-charcoal">
+            Claim Studio Pass Free
           </Link>
         </p>
       </div>
     </div>
   );
 };
-

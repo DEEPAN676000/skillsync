@@ -12,7 +12,9 @@ import {
   LayoutDashboard,
   User as UserIcon,
   ChevronDown,
-  ShieldAlert,
+  Paintbrush,
+  Palette,
+  Eye,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.js';
 import { NotificationBell } from './NotificationBell.js';
@@ -41,67 +43,80 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/85 backdrop-blur-md border-b border-slate-200/80 transition-all">
+    <header className="sticky top-0 z-40 w-full bg-[#F5F0E8]/95 backdrop-blur-md border-b-2 border-charcoal transition-all">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20">
-          {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-brand flex items-center justify-center text-white shadow-md shadow-purple-500/20 group-hover:scale-105 transition transform">
-              <Sparkles className="w-5 h-5" />
+          {/* Brand Logo: Contemporary Art Gallery + Graffiti Tag */}
+          <Link to="/" className="flex items-center gap-3 group">
+            <div className="w-11 h-11 bg-forest border-2 border-charcoal shadow-brutal flex items-center justify-center text-acid group-hover:rotate-6 group-hover:scale-105 transition-all">
+              <Paintbrush className="w-5 h-5 text-acid" />
             </div>
-            <div>
-              <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 group-hover:text-purple-700 transition">
-                Skill<span className="text-gradient-brand">Sync</span>
+            <div className="flex flex-col">
+              <div className="flex items-center gap-1.5">
+                <span className="text-2xl font-black font-display tracking-tight text-forest group-hover:text-tangerine transition">
+                  SKILL
+                </span>
+                <span className="font-graffiti text-2xl text-tangerine -rotate-3 group-hover:rotate-0 transition">
+                  SYNC
+                </span>
+                <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono uppercase bg-acid border border-charcoal text-charcoal font-bold tracking-wider rotate-2 shadow-brutal-sm">
+                  ATELIER
+                </span>
+              </div>
+              <span className="text-[10px] font-mono tracking-widest uppercase text-charcoal/70">
+                Gallery & Street Art Studio
               </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+          {/* Desktop Navigation Links (Gallery Wings) */}
+          <nav className="hidden md:flex items-center gap-1 lg:gap-2 font-mono text-xs uppercase tracking-wider font-bold">
             <Link
               to="/explore"
-              className={`px-3 py-2 rounded-xl text-sm font-semibold transition ${
+              className={`px-3 py-2 border border-transparent transition flex items-center gap-1.5 ${
                 isActive('/explore')
-                  ? 'text-purple-600 bg-purple-50'
-                  : 'text-slate-600 hover:text-purple-600 hover:bg-slate-50'
+                  ? 'bg-acid text-charcoal border-charcoal shadow-brutal-sm -rotate-1'
+                  : 'text-charcoal hover:text-forest hover:bg-gallery-mat hover:border-charcoal/40'
               }`}
             >
-              Explore Skills
+              <Palette className="w-3.5 h-3.5" />
+              The Gallery
             </Link>
             <Link
               to="/teachers"
-              className={`px-3 py-2 rounded-xl text-sm font-semibold transition ${
+              className={`px-3 py-2 border border-transparent transition flex items-center gap-1.5 ${
                 isActive('/teachers')
-                  ? 'text-purple-600 bg-purple-50'
-                  : 'text-slate-600 hover:text-purple-600 hover:bg-slate-50'
+                  ? 'bg-tangerine text-white border-charcoal shadow-brutal-sm rotate-1'
+                  : 'text-charcoal hover:text-forest hover:bg-gallery-mat hover:border-charcoal/40'
               }`}
             >
-              Teachers
+              <Users className="w-3.5 h-3.5" />
+              Resident Artists
             </Link>
             <Link
               to="/showcase"
-              className={`px-3 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 ${
+              className={`px-3 py-2 border border-transparent transition flex items-center gap-1.5 ${
                 isActive('/showcase')
-                  ? 'text-purple-600 bg-purple-50'
-                  : 'text-slate-600 hover:text-purple-600 hover:bg-slate-50'
+                  ? 'bg-lavender text-charcoal border-charcoal shadow-brutal-sm -rotate-1'
+                  : 'text-charcoal hover:text-forest hover:bg-gallery-mat hover:border-charcoal/40'
               }`}
             >
-              <Video className="w-4 h-4 text-purple-500" />
-              Showcase Feed
+              <Video className="w-3.5 h-3.5 text-forest" />
+              Graffiti Wall
             </Link>
             <Link
               to="/live"
-              className={`px-3 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 ${
+              className={`px-3 py-2 border border-transparent transition flex items-center gap-1.5 ${
                 isActive('/live')
-                  ? 'text-purple-600 bg-purple-50'
-                  : 'text-slate-600 hover:text-purple-600 hover:bg-slate-50'
+                  ? 'bg-rose text-charcoal border-charcoal shadow-brutal-sm rotate-1'
+                  : 'text-charcoal hover:text-forest hover:bg-gallery-mat hover:border-charcoal/40'
               }`}
             >
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-tangerine opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-tangerine"></span>
               </span>
-              Live Classes
+              Live Ateliers
             </Link>
           </nav>
 
@@ -113,71 +128,72 @@ export const Navbar: React.FC = () => {
 
                 <Link
                   to={getDashboardLink()}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 transition"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-charcoal bg-acid border-2 border-charcoal shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-brutal transition"
                 >
-                  <LayoutDashboard className="w-4 h-4" />
-                  Dashboard
+                  <LayoutDashboard className="w-4 h-4 text-forest" />
+                  Studio Console
                 </Link>
 
                 {/* User Dropdown */}
                 <div className="relative">
                   <button
                     onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                    className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition"
+                    className="flex items-center gap-2 p-1 bg-gallery-canvas border-2 border-charcoal shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] transition"
                   >
                     <img
                       src={user.avatar}
                       alt={user.name}
-                      className="w-9 h-9 rounded-full object-cover ring-2 ring-purple-200"
+                      className="w-8 h-8 object-cover border border-charcoal"
                     />
-                    <ChevronDown className="w-4 h-4 text-slate-400" />
+                    <ChevronDown className="w-3.5 h-3.5 text-charcoal" />
                   </button>
 
                   {userDropdownOpen && (
                     <div
-                      className="absolute right-0 mt-2 w-56 rounded-2xl bg-white shadow-2xl ring-1 ring-black/5 z-50 py-2 border border-slate-100 divide-y divide-slate-100"
+                      className="absolute right-0 mt-2 w-64 bg-gallery-canvas border-2 border-charcoal shadow-brutal-lg z-50 py-3 divide-y-2 divide-charcoal/10"
                       onMouseLeave={() => setUserDropdownOpen(false)}
                     >
-                      <div className="px-4 py-2.5">
-                        <p className="text-sm font-bold text-slate-800 truncate">{user.name}</p>
-                        <p className="text-xs text-slate-500 truncate">{user.email}</p>
-                        <div className="mt-1.5">
-                          <Badge
-                            type={user.role === 'admin' ? 'pro' : user.role === 'teacher' ? 'premium' : 'neutral'}
-                            text={user.role.toUpperCase()}
-                            size="sm"
-                          />
+                      <div className="px-4 pb-2.5">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-[10px] font-mono uppercase tracking-widest text-charcoal/60">
+                            Exhibitor Pass
+                          </span>
+                          <span className="px-1.5 py-0.2 font-mono text-[9px] font-bold uppercase bg-acid border border-charcoal">
+                            {user.role}
+                          </span>
                         </div>
+                        <p className="text-sm font-black font-display text-forest truncate">{user.name}</p>
+                        <p className="text-xs font-mono text-charcoal/70 truncate">{user.email}</p>
                       </div>
 
-                      <div className="py-1">
+                      <div className="py-2 space-y-1">
                         <Link
                           to={getDashboardLink()}
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-700 transition"
+                          className="flex items-center gap-2.5 px-4 py-1.5 font-mono text-xs font-bold text-charcoal hover:bg-acid transition"
                         >
-                          <LayoutDashboard className="w-4 h-4 text-slate-400" />
-                          Dashboard
+                          <LayoutDashboard className="w-4 h-4 text-forest" />
+                          My Studio & Dashboard
                         </Link>
                         {user.role === 'teacher' && (
                           <Link
                             to={`/teachers/${user.id}`}
                             onClick={() => setUserDropdownOpen(false)}
-                            className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-700 transition"
+                            className="flex items-center gap-2.5 px-4 py-1.5 font-mono text-xs font-bold text-charcoal hover:bg-tangerine hover:text-white transition"
                           >
-                            <UserIcon className="w-4 h-4 text-slate-400" />
-                            View Public Profile
+                            <UserIcon className="w-4 h-4" />
+                            Public Artist Portfolio
                           </Link>
                         )}
                       </div>
 
-                      <div className="py-1">
+                      <div className="pt-2 px-3">
                         <button
                           onClick={handleLogout}
-                          className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 transition"
+                          className="w-full flex items-center justify-center gap-2 py-1.5 font-mono text-xs font-bold text-white bg-charcoal hover:bg-tangerine transition border border-charcoal"
                         >
-                          <LogOut className="w-4 h-4" />
-                          Sign Out
+                          <LogOut className="w-3.5 h-3.5" />
+                          Sign Out of Gallery
                         </button>
                       </div>
                     </div>
@@ -185,24 +201,24 @@ export const Navbar: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-3">
                 <Link
                   to="/login"
-                  className="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-purple-700 hover:bg-purple-50/60 rounded-xl transition"
+                  className="px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-charcoal hover:text-forest hover:bg-gallery-mat border border-charcoal/40 transition"
                 >
-                  Log In
+                  Enter Atelier
                 </Link>
                 <Link
                   to="/register?role=teacher"
-                  className="hidden lg:inline-flex px-4 py-2 text-sm font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-xl transition"
+                  className="hidden lg:inline-flex px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-charcoal bg-lavender border-2 border-charcoal shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-brutal transition"
                 >
-                  Become a Teacher
+                  Exhibit / Teach
                 </Link>
                 <Link
                   to="/register"
-                  className="px-4 py-2 text-sm font-semibold text-white bg-gradient-brand hover:opacity-95 shadow-md shadow-purple-500/20 rounded-xl transition"
+                  className="px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-charcoal bg-acid border-2 border-charcoal shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-brutal-lg transition"
                 >
-                  Get Started
+                  Get Artist Pass
                 </Link>
               </div>
             )}
@@ -213,7 +229,7 @@ export const Navbar: React.FC = () => {
             {user && <NotificationBell />}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition"
+              className="p-2 border-2 border-charcoal bg-gallery-canvas text-charcoal shadow-brutal-sm hover:bg-acid transition"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -223,72 +239,67 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-100 bg-white px-4 pt-3 pb-6 space-y-2 shadow-xl animate-in slide-in-from-top-4">
+        <div className="md:hidden border-t-2 border-charcoal bg-gallery-paper px-4 pt-3 pb-6 space-y-2 shadow-brutal-xl">
           <Link
             to="/explore"
             onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:bg-purple-50 hover:text-purple-700"
+            className="block px-3 py-2.5 font-mono text-xs uppercase font-bold text-charcoal hover:bg-acid border border-charcoal/30 bg-gallery-canvas"
           >
-            Explore Skills
+            🎨 The Gallery (Explore Skills)
           </Link>
           <Link
             to="/teachers"
             onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:bg-purple-50 hover:text-purple-700"
+            className="block px-3 py-2.5 font-mono text-xs uppercase font-bold text-charcoal hover:bg-tangerine hover:text-white border border-charcoal/30 bg-gallery-canvas"
           >
-            Find Teachers
+            🧑‍🎨 Resident Artists & Masters
           </Link>
           <Link
             to="/showcase"
             onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:bg-purple-50 hover:text-purple-700"
+            className="block px-3 py-2.5 font-mono text-xs uppercase font-bold text-charcoal hover:bg-lavender border border-charcoal/30 bg-gallery-canvas"
           >
-            Showcase Video Feed
+            📼 Graffiti Wall & Showcase
           </Link>
           <Link
             to="/live"
             onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:bg-purple-50 hover:text-purple-700"
+            className="block px-3 py-2.5 font-mono text-xs uppercase font-bold text-charcoal hover:bg-rose border border-charcoal/30 bg-gallery-canvas"
           >
-            Live Classes
+            🔴 Live Studio Masterclasses
           </Link>
 
           {user ? (
-            <div className="pt-3 border-t border-slate-100 space-y-2">
+            <div className="pt-3 border-t-2 border-charcoal/20 space-y-2">
               <Link
                 to={getDashboardLink()}
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-white bg-gradient-brand shadow-sm"
+                className="block text-center py-2.5 bg-acid text-charcoal font-mono text-xs font-bold uppercase border-2 border-charcoal shadow-brutal-sm"
               >
-                <LayoutDashboard className="w-4 h-4" />
-                Go to Dashboard
+                Go to Studio Console
               </Link>
               <button
-                onClick={() => {
-                  handleLogout();
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-red-600 bg-red-50 hover:bg-red-100"
+                onClick={handleLogout}
+                className="w-full text-center py-2 bg-charcoal text-white font-mono text-xs font-bold uppercase"
               >
-                <LogOut className="w-4 h-4" />
                 Sign Out
               </button>
             </div>
           ) : (
-            <div className="pt-3 border-t border-slate-100 space-y-2">
+            <div className="pt-3 border-t-2 border-charcoal/20 flex flex-col gap-2">
               <Link
                 to="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full block text-center py-2.5 rounded-xl font-semibold text-slate-700 border border-slate-200"
+                className="text-center py-2 bg-gallery-canvas text-charcoal font-mono text-xs font-bold uppercase border border-charcoal"
               >
                 Log In
               </Link>
               <Link
                 to="/register"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full block text-center py-2.5 rounded-xl font-semibold text-white bg-gradient-brand"
+                className="text-center py-2.5 bg-acid text-charcoal font-mono text-xs font-bold uppercase border-2 border-charcoal shadow-brutal-sm"
               >
-                Get Started Free
+                Get Artist Pass
               </Link>
             </div>
           )}
@@ -297,4 +308,3 @@ export const Navbar: React.FC = () => {
     </header>
   );
 };
-

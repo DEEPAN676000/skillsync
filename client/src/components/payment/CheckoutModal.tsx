@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CreditCard, ShieldCheck, CheckCircle2, AlertCircle, Sparkles } from 'lucide-react';
+import { CreditCard, ShieldCheck, CheckCircle2, AlertCircle, Sparkles, Palette } from 'lucide-react';
 import { Modal } from '../common/Modal.js';
 import API from '../../services/api.js';
 import { useAuth } from '../../context/AuthContext.js';
@@ -39,7 +39,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     setError('');
 
     try {
-      // 1. Create order on backend
       const orderRes = await API.post('/payments/create-order', {
         itemType,
         itemId,
@@ -49,7 +48,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         throw new Error(orderRes.data.message || 'Failed to create payment order');
       }
 
-      // If item is completely FREE, backend already confirmed enrollment!
       if (orderRes.data.isFree) {
         setPaymentSuccess(true);
         setTimeout(() => {
@@ -61,18 +59,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
       const { orderId, amount, currency, keyId, bookingId, paymentId } = orderRes.data;
 
-      // 2. Initialize Razorpay standard checkout
       if (window.Razorpay) {
         const options = {
           key: keyId,
           amount: amount * 100,
           currency: currency || 'INR',
-          name: 'SkillSync Marketplace',
-          description: `Enrollment for ${itemTitle}`,
+          name: 'SkillSync Atelier',
+          description: `Acquisition Pass: ${itemTitle}`,
           image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=200',
           order_id: orderId,
           handler: async function (response: any) {
-            // 3. Server-side verification (MANDATORY: Never mark as paid on frontend alone!)
             try {
               const verifyRes = await API.post('/payments/verify', {
                 razorpay_order_id: response.razorpay_order_id || orderId,
@@ -101,7 +97,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             contact: user?.phone || '',
           },
           theme: {
-            color: '#7c3aed',
+            color: '#263D32',
           },
           modal: {
             ondismiss: function () {
@@ -117,7 +113,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         });
         rzp.open();
       } else {
-        // Fallback server verification simulation for test environment
         const verifyRes = await API.post('/payments/verify', {
           razorpay_order_id: orderId,
           razorpay_payment_id: `pay_test_${Date.now()}`,
@@ -142,57 +137,57 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Secure Checkout" maxWidth="md">
+    <Modal isOpen={isOpen} onClose={onClose} title="Gallery Acquisition Pass" maxWidth="md">
       {paymentSuccess ? (
         <div className="py-8 text-center space-y-3">
-          <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center animate-bounce">
-            <CheckCircle2 className="w-10 h-10" />
+          <div className="w-16 h-16 rounded-xl bg-acid text-charcoal border-2 border-charcoal mx-auto flex items-center justify-center shadow-brutal-sm">
+            <CheckCircle2 className="w-10 h-10 text-charcoal" />
           </div>
-          <h3 className="text-xl font-bold text-slate-900">Payment & Booking Confirmed!</h3>
-          <p className="text-xs text-slate-500">
-            Your enrollment has been successfully recorded in the database. Redirecting to your content...
+          <h3 className="font-display font-extrabold text-xl text-charcoal">Acquisition Confirmed!</h3>
+          <p className="font-mono text-xs text-charcoal/70">
+            Your studio pass has been successfully recorded in the ledger. Dispatching to your exhibition...
           </p>
         </div>
       ) : (
         <div className="space-y-5">
           {error && (
-            <div className="p-3 rounded-xl bg-red-50 text-red-600 text-xs font-semibold flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <div className="p-3 rounded-xl bg-rose/30 border-2 border-charcoal text-charcoal font-mono text-xs font-bold flex items-center gap-2 shadow-brutal-sm">
+              <AlertCircle className="w-4 h-4 text-tangerine shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {/* Item Summary Card */}
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <div className="p-5 rounded-xl bg-white border-2 border-charcoal shadow-brutal-sm space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="text-[10px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded uppercase">
+                <span className="font-mono text-[10px] font-bold text-forest bg-acid px-2 py-0.5 rounded border border-charcoal uppercase">
                   {itemType.replace('_', ' ')}
                 </span>
-                <h4 className="text-sm font-bold text-slate-900 mt-1">{itemTitle}</h4>
+                <h4 className="font-display font-bold text-base text-charcoal mt-1.5">{itemTitle}</h4>
               </div>
               <div className="text-right">
-                <span className="text-xs text-slate-400 block font-medium">Total Due</span>
-                <span className="text-lg font-black text-slate-900">
+                <span className="font-mono text-[10px] text-charcoal/60 block font-bold uppercase">Due</span>
+                <span className="font-display font-extrabold text-2xl text-charcoal">
                   {itemPrice === 0 ? 'FREE' : `₹${itemPrice}`}
                 </span>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-200/60 flex items-center justify-between text-xs text-slate-500">
-              <span>Platform Fee & Taxes</span>
-              <span className="font-semibold text-emerald-600">Included (₹0)</span>
+            <div className="pt-2 border-t-2 border-charcoal/10 flex items-center justify-between font-mono text-xs text-charcoal/70">
+              <span>Platform Curator Fee & Taxes</span>
+              <span className="font-bold text-forest">Included (₹0)</span>
             </div>
           </div>
 
           {/* Payment Gateway Trust Badge */}
-          <div className="p-3 rounded-xl bg-purple-50/60 border border-purple-100 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-white shadow-sm flex items-center justify-center text-purple-600 shrink-0">
-              <ShieldCheck className="w-5 h-5 text-emerald-600" />
+          <div className="p-3.5 rounded-xl bg-gallery-mat border border-charcoal/30 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-acid border border-charcoal flex items-center justify-center text-charcoal shrink-0 shadow-brutal-sm">
+              <ShieldCheck className="w-5 h-5 text-forest" />
             </div>
-            <div className="text-xs">
-              <p className="font-bold text-slate-800">100% Secure Razorpay Gateway</p>
-              <p className="text-slate-500">256-bit SSL encrypted server-verified transaction</p>
+            <div className="font-mono text-xs">
+              <p className="font-bold text-charcoal">100% Encrypted Razorpay Checkout</p>
+              <p className="text-charcoal/60 text-[11px]">Server-verified cryptographic signature verification</p>
             </div>
           </div>
 
@@ -202,7 +197,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition"
+              className="px-4 py-2.5 font-mono text-xs font-bold text-charcoal hover:bg-gallery-mat rounded-xl border border-charcoal transition"
             >
               Cancel
             </button>
@@ -210,14 +205,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               type="button"
               onClick={handleCheckout}
               disabled={loading}
-              className="px-6 py-2.5 text-xs font-bold text-white bg-gradient-brand hover:opacity-95 shadow-lg shadow-purple-500/25 rounded-xl transition flex items-center gap-2 disabled:opacity-50"
+              className="px-6 py-2.5 font-mono text-xs font-bold text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 rounded-xl transition flex items-center gap-2 disabled:opacity-50"
             >
               <CreditCard className="w-4 h-4" />
               {loading
                 ? 'Processing...'
                 : itemPrice === 0
-                ? 'Confirm Free Enrollment'
-                : `Pay ₹${itemPrice} with Razorpay`}
+                ? 'Confirm Free Pass'
+                : `Claim Pass • ₹${itemPrice}`}
             </button>
           </div>
         </div>
@@ -225,4 +220,3 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     </Modal>
   );
 };
-

@@ -4,7 +4,7 @@ import API from '../services/api.js';
 import { Course, Category } from '../types/index.js';
 import { CourseCard } from '../components/course/CourseCard.js';
 import { CourseFilters } from '../components/course/CourseFilters.js';
-import { Search, Compass, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { Search, Compass, ChevronLeft, ChevronRight, Sparkles, Palette, Layers } from 'lucide-react';
 
 export const ExploreCoursesPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -83,50 +83,43 @@ export const ExploreCoursesPage: React.FC = () => {
     setSearchParams({});
   };
 
+  const selectedCategoryName = categories.find((c) => c._id === category)?.name;
+
   return (
-    <div className="min-h-screen bg-slate-50 py-10">
+    <div className="min-h-screen bg-gallery py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Page Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-2 text-xs font-bold text-purple-700 uppercase tracking-wider mb-1">
-            <Compass className="w-4 h-4" /> Skill Discovery Marketplace
+        {/* Gallery Wall Header Banner */}
+        <div className="mb-10 pb-6 border-b-2 border-charcoal/20 flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-acid text-charcoal font-mono text-xs font-bold uppercase tracking-widest border border-charcoal shadow-brutal-sm mb-2">
+              <Palette className="w-3.5 h-3.5 text-forest" /> PERMANENT & GUEST EXHIBITIONS // {totalCount} WORKS
+            </div>
+            <h1 className="text-4xl sm:text-5xl font-black font-display text-forest tracking-tight">
+              THE GALLERY WALL
+            </h1>
+            <p className="font-mono text-xs uppercase text-charcoal/70 tracking-wider mt-1.5">
+              {selectedCategoryName ? `WING // ${selectedCategoryName.toUpperCase()}` : 'EXHIBITION ARCHIVE // ALL MEDIUMS & DISCIPLINES'}
+            </p>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            Explore Courses & Skills
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Discover {totalCount} production-grade masterclasses taught by verified practitioners.
-          </p>
-        </div>
 
-        {/* Search Bar */}
-        <div className="mb-8">
-          <div className="relative max-w-2xl bg-white rounded-2xl shadow-sm border border-slate-200/80 p-2 flex items-center">
-            <Search className="w-5 h-5 text-purple-600 ml-3 mr-2 shrink-0" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Search by skill name, course title, or keywords..."
-              className="w-full text-sm text-slate-800 placeholder-slate-400 bg-transparent outline-none pr-3"
-            />
-            {search && (
-              <button
-                onClick={() => setSearch('')}
-                className="text-xs text-slate-400 hover:text-slate-600 mr-2"
-              >
-                Clear
-              </button>
-            )}
+          {/* Search Inside Gallery Bar */}
+          <div className="w-full md:w-80">
+            <div className="relative flex items-center bg-gallery-canvas border-2 border-charcoal shadow-brutal p-1.5">
+              <Search className="w-4 h-4 text-charcoal ml-2 mr-1" />
+              <input
+                type="text"
+                placeholder="Search artworks & crafts..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full bg-transparent font-mono text-xs font-bold text-charcoal outline-none placeholder-charcoal/40"
+              />
+            </div>
           </div>
         </div>
 
-        {/* Content Layout */}
+        {/* Gallery Wall Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          {/* Filters Sidebar */}
+          {/* Left Column: Curatorial Filter Column */}
           <div className="lg:col-span-1">
             <CourseFilters
               categories={categories}
@@ -137,82 +130,68 @@ export const ExploreCoursesPage: React.FC = () => {
               }}
               minPrice={minPrice}
               maxPrice={maxPrice}
-              onMinPriceChange={(val) => {
-                setMinPrice(val);
-                setPage(1);
-              }}
-              onMaxPriceChange={(val) => {
-                setMaxPrice(val);
-                setPage(1);
-              }}
+              onMinPriceChange={setMinPrice}
+              onMaxPriceChange={setMaxPrice}
               difficulty={difficulty}
-              onDifficultyChange={(val) => {
-                setDifficulty(val);
-                setPage(1);
-              }}
+              onDifficultyChange={setDifficulty}
               rating={rating}
-              onRatingChange={(val) => {
-                setRating(val);
-                setPage(1);
-              }}
+              onRatingChange={setRating}
               sort={sort}
-              onSortChange={(val) => setSort(val)}
+              onSortChange={setSort}
               onReset={handleResetFilters}
             />
           </div>
 
-          {/* Courses Grid */}
-          <div className="lg:col-span-3">
+          {/* Right Column: Artwork Exhibition Wall */}
+          <div className="lg:col-span-3 space-y-6">
             {loading ? (
-              <div className="min-h-[400px] flex items-center justify-center">
-                <div className="w-10 h-10 border-4 border-purple-600 border-t-transparent rounded-full animate-spin"></div>
+              <div className="min-h-[50vh] flex flex-col items-center justify-center space-y-3">
+                <div className="w-12 h-12 border-4 border-charcoal border-t-acid animate-spin"></div>
+                <p className="font-mono text-xs uppercase font-bold text-charcoal tracking-wider">
+                  HANGING ARTWORKS ON THE GALLERY WALL...
+                </p>
               </div>
             ) : courses.length === 0 ? (
-              <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mx-auto">
-                  <Compass className="w-6 h-6" />
-                </div>
-                <h3 className="text-base font-bold text-slate-800">No courses match your filters</h3>
-                <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  Try clearing your search query or adjusting your price and difficulty filters.
+              <div className="min-h-[40vh] flex flex-col items-center justify-center p-8 bg-gallery-canvas border-2 border-charcoal shadow-brutal text-center space-y-3">
+                <span className="font-graffiti text-3xl text-tangerine">NO PIECES FOUND</span>
+                <p className="font-mono text-xs uppercase text-charcoal/70">
+                  NO EXHIBIT MATCHES THIS CRITERIA. TRY RESETTING CURATORIAL FILTERS.
                 </p>
                 <button
                   onClick={handleResetFilters}
-                  className="px-4 py-2 rounded-xl bg-purple-50 text-purple-700 text-xs font-bold hover:bg-purple-100 transition"
+                  className="px-4 py-2 font-mono text-xs font-bold uppercase bg-acid text-charcoal border border-charcoal shadow-brutal-sm"
                 >
-                  Reset All Filters
+                  Reset Gallery Filters
                 </button>
               </div>
             ) : (
-              <div className="space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                  {courses.map((course) => (
-                    <CourseCard key={course._id} course={course} />
-                  ))}
-                </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {courses.map((course) => (
+                  <CourseCard key={course._id} course={course} />
+                ))}
+              </div>
+            )}
 
-                {/* Pagination */}
-                {totalPages > 1 && (
-                  <div className="flex items-center justify-center gap-2 pt-6">
-                    <button
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      disabled={page === 1}
-                      className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 transition"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    <span className="px-4 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl">
-                      Page {page} of {totalPages}
-                    </span>
-                    <button
-                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                      disabled={page === totalPages}
-                      className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 transition"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
+            {/* Pagination Controls with Brutalist Styling */}
+            {totalPages > 1 && (
+              <div className="pt-8 border-t-2 border-charcoal/20 flex items-center justify-between font-mono text-xs font-bold">
+                <button
+                  disabled={page <= 1}
+                  onClick={() => setPage(page - 1)}
+                  className="px-4 py-2 bg-gallery-canvas border-2 border-charcoal shadow-brutal-sm disabled:opacity-30 disabled:cursor-not-allowed hover:bg-acid transition"
+                >
+                  ← PREVIOUS WING
+                </button>
+                <span className="px-3 py-1 bg-gallery-mat border border-charcoal">
+                  EXHIBIT PAGE {page} / {totalPages}
+                </span>
+                <button
+                  disabled={page >= totalPages}
+                  onClick={() => setPage(page + 1)}
+                  className="px-4 py-2 bg-gallery-canvas border-2 border-charcoal shadow-brutal-sm disabled:opacity-30 disabled:cursor-not-allowed hover:bg-acid transition"
+                >
+                  NEXT WING →
+                </button>
               </div>
             )}
           </div>
@@ -221,4 +200,3 @@ export const ExploreCoursesPage: React.FC = () => {
     </div>
   );
 };
-

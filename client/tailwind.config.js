@@ -9,35 +9,81 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: {
-          50: '#f5f3ff',
-          100: '#ede9fe',
-          200: '#ddd6fe',
-          300: '#c4b5fd',
-          400: '#a78bfa',
-          500: '#8b5cf6',
-          600: '#7c3aed',
-          700: '#6d28d9',
-          800: '#5b21b6',
-          900: '#4c1d95',
-          950: '#2e1065',
+        // Art Gallery & Street Art Palette
+        gallery: {
+          DEFAULT: '#F5F0E8',
+          paper: '#F5F0E8',
+          canvas: '#FAF7F2',
+          mat: '#EFE8DC',
+          border: '#E2D9C8',
         },
-        navy: {
-          800: '#1e1b4b',
-          900: '#0f172a',
-          950: '#020617',
-        }
+        forest: {
+          DEFAULT: '#263D32',
+          light: '#355244',
+          dark: '#1A2B23',
+        },
+        acid: {
+          DEFAULT: '#D5F15D',
+          hover: '#C2E241',
+          light: '#E6F898',
+        },
+        tangerine: {
+          DEFAULT: '#FF7547',
+          hover: '#FA5F2C',
+          light: '#FFA687',
+        },
+        lavender: {
+          DEFAULT: '#B9A5D6',
+          hover: '#A993C9',
+          light: '#DDD1ED',
+        },
+        rose: {
+          DEFAULT: '#F0B5A8',
+          hover: '#E8A091',
+          light: '#F8D4CC',
+        },
+        charcoal: {
+          DEFAULT: '#242424',
+          pure: '#181818',
+          soft: '#383838',
+          muted: '#666666',
+        },
+
+        // Backward compatibility mappings so existing components retain color harmony
+        brand: {
+          50: '#F5F0E8',
+          100: '#FAF7F2',
+          200: '#DDD1ED',
+          300: '#B9A5D6',
+          400: '#A993C9',
+          500: '#263D32',
+          600: '#263D32',
+          700: '#1A2B23',
+          800: '#242424',
+          900: '#181818',
+          950: '#0F1713',
+        },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['Syne', 'sans-serif'],
+        graffiti: ['"Permanent Marker"', 'cursive'],
+        mono: ['"Space Grotesk"', 'monospace'],
       },
       boxShadow: {
-        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.07)',
-        'premium': '0 20px 40px -15px rgba(124, 58, 237, 0.15)',
-        'glow': '0 0 25px rgba(139, 92, 246, 0.35)',
+        'brutal-sm': '2px 2px 0px #242424',
+        'brutal': '4px 4px 0px #242424',
+        'brutal-lg': '6px 6px 0px #242424',
+        'brutal-xl': '8px 8px 0px #263D32',
+        'brutal-acid': '4px 4px 0px #D5F15D',
+        'brutal-tangerine': '4px 4px 0px #FF7547',
+        'brutal-lavender': '4px 4px 0px #B9A5D6',
+        'gallery-frame': '0 0 0 2px #242424, 6px 6px 0px #263D32',
+      },
+      borderRadius: {
+        'doodle': '255px 15px 225px 15px/15px 225px 15px 255px',
       }
     },
   },
   plugins: [],
 }
-

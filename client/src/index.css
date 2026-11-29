@@ -4,39 +4,168 @@
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 font-sans antialiased;
+    @apply bg-gallery text-charcoal font-sans antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-color: #F5F0E8;
+    background-image: 
+      radial-gradient(#E2D9C8 0.75px, transparent 0.75px),
+      radial-gradient(#E2D9C8 0.75px, #F5F0E8 0.75px);
+    background-size: 30px 30px;
+    background-position: 0 0, 15px 15px;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight text-forest;
   }
 }
 
-/* Custom scrollbar */
+/* Custom Gallery Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #EFE8DC;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #263D32;
+  border: 2px solid #EFE8DC;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #FF7547;
 }
 
-/* Gradient accents */
+/* Street Art & Gallery Utility Classes */
+.gallery-wall {
+  background-color: #F5F0E8;
+}
+
+.gallery-mat {
+  background-color: #FAF7F2;
+  border: 2px solid #242424;
+  box-shadow: 5px 5px 0px #263D32;
+}
+
+.gallery-mat-interactive {
+  background-color: #FAF7F2;
+  border: 2px solid #242424;
+  box-shadow: 4px 4px 0px #242424;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gallery-mat-interactive:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 7px 7px 0px #263D32;
+}
+
+/* Tape sticker effect */
+.tape-strip {
+  position: relative;
+}
+.tape-strip::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 20%;
+  width: 70px;
+  height: 22px;
+  background-color: rgba(213, 241, 93, 0.85);
+  border-left: 2px dashed rgba(36, 36, 36, 0.4);
+  border-right: 2px dashed rgba(36, 36, 36, 0.4);
+  transform: rotate(-3deg);
+  z-index: 10;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+}
+
+.tape-strip-orange::before {
+  background-color: rgba(255, 117, 71, 0.8);
+  transform: rotate(2deg);
+}
+
+.tape-strip-lavender::before {
+  background-color: rgba(185, 165, 214, 0.85);
+  transform: rotate(-1.5deg);
+}
+
+/* Graffiti tag font helper */
+.tag-text {
+  font-family: 'Permanent Marker', cursive;
+  letter-spacing: 0.05em;
+}
+
+/* Museum placard label */
+.museum-placard {
+  font-family: 'Space Grotesk', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #242424;
+  background-color: #FAF7F2;
+  border: 1px solid #242424;
+  padding: 2px 6px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Street art spray paint splash highlight */
+.spray-highlight {
+  position: relative;
+  display: inline-block;
+}
+.spray-highlight::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: -4px;
+  right: -4px;
+  height: 14px;
+  background: #D5F15D;
+  z-index: -1;
+  transform: rotate(-1deg);
+  border-radius: 4px;
+  opacity: 0.85;
+}
+
+.spray-highlight-orange::after {
+  background: #FF7547;
+  opacity: 0.8;
+}
+
+.spray-highlight-rose::after {
+  background: #F0B5A8;
+  opacity: 0.85;
+}
+
+/* Neo-Brutalist / Street Art Action Button */
+.btn-gallery {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  border: 2px solid #242424;
+  box-shadow: 4px 4px 0px #242424;
+  transition: all 0.15s ease;
+}
+.btn-gallery:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #242424;
+}
+.btn-gallery:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #242424;
+}
+
+/* Backward compatibility gradient mapping to the forest green / acid lime identity */
 .bg-gradient-brand {
-  background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #2563eb 100%);
+  background: linear-gradient(135deg, #263D32 0%, #1A2B23 100%);
 }
 
 .text-gradient-brand {
-  background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #2563eb 100%);
+  background: linear-gradient(135deg, #263D32 0%, #FF7547 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .bg-radial-glow {
-  background: radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(circle at 50% 0%, rgba(213, 241, 93, 0.25) 0%, rgba(245, 240, 232, 0) 70%);
 }
-

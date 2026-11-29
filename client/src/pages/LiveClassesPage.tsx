@@ -13,6 +13,9 @@ import {
   ShieldCheck,
   CheckCircle2,
   Sparkles,
+  Palette,
+  Layers,
+  ArrowRight,
 } from 'lucide-react';
 
 export const LiveClassesPage: React.FC = () => {
@@ -66,36 +69,46 @@ export const LiveClassesPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gallery text-charcoal py-8 sm:py-12 relative overflow-hidden">
+      {/* Decorative graffiti watermark */}
+      <div className="absolute top-16 right-6 pointer-events-none opacity-10 select-none hidden lg:block">
+        <span className="font-graffiti text-9xl text-charcoal transform rotate-12 block">
+          ATELIERS
+        </span>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
         {/* Page Header */}
-        <div className="mb-10 text-center max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold uppercase tracking-wider mb-2">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+        <div className="text-center max-w-3xl mx-auto space-y-3">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-acid text-charcoal border-2 border-charcoal font-mono text-xs font-black uppercase tracking-wider shadow-brutal-sm">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-tangerine opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-tangerine"></span>
             </span>
-            Real-Time Interactive Workshops
+            SYNCHRONOUS ATELIER SESSIONS • JITSI VIDEO
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            Upcoming Live Masterclasses
+          <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-charcoal tracking-tight">
+            Live Masterclasses & Critique Ateliers
           </h1>
-          <p className="text-sm text-slate-500 mt-2">
-            Join small-group live video sessions with real-time feedback, interactive Q&A, and Jitsi high-definition video.
+          <p className="font-mono text-xs sm:text-sm text-charcoal/70 leading-relaxed">
+            Pull up an easel in small-group master workshops with live audio-video feedback, real-time technique demos, and high-fidelity video conferencing.
           </p>
         </div>
 
         {/* Classes List */}
         {loading ? (
-          <div className="min-h-[400px] flex items-center justify-center">
-            <div className="w-10 h-10 border-4 border-purple-600 border-t-transparent rounded-full animate-spin"></div>
+          <div className="min-h-[400px] flex flex-col items-center justify-center">
+            <div className="w-12 h-12 border-4 border-charcoal border-t-acid rounded-full animate-spin"></div>
+            <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal/70">
+              Tuning Atelier Studio Feeds...
+            </p>
           </div>
         ) : classes.length === 0 ? (
-          <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 shadow-sm max-w-md mx-auto space-y-3">
-            <Radio className="w-12 h-12 text-purple-600 mx-auto" />
-            <h3 className="text-base font-bold text-slate-800">No scheduled live classes right now</h3>
-            <p className="text-xs text-slate-500">
-              Check back soon! Teachers regularly schedule new workshops and clinics.
+          <div className="p-12 text-center bg-gallery-canvas rounded-2xl border-2 border-charcoal shadow-brutal max-w-lg mx-auto space-y-3">
+            <Radio className="w-12 h-12 text-charcoal/40 mx-auto" />
+            <h3 className="font-display font-bold text-lg text-charcoal">No Scheduled Ateliers Right Now</h3>
+            <p className="font-mono text-xs text-charcoal/60">
+              Check back shortly! Resident masters announce new masterclass clinics every week.
             </p>
           </div>
         ) : (
@@ -112,35 +125,40 @@ export const LiveClassesPage: React.FC = () => {
               return (
                 <div
                   key={c._id}
-                  className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm hover:shadow-xl hover:shadow-purple-500/10 transition duration-300 flex flex-col justify-between"
+                  className="bg-gallery-canvas rounded-2xl border-2 border-charcoal p-6 shadow-brutal hover:shadow-brutal-lg hover:-translate-y-1 transition duration-300 flex flex-col justify-between relative overflow-hidden"
                 >
+                  {/* Subtle tape strip */}
+                  <div className="absolute top-2 right-2 bg-acid/70 border border-charcoal font-mono text-[9px] font-bold px-2 py-0.5 rounded uppercase rotate-[2deg]">
+                    LIVE ATELIER
+                  </div>
+
                   <div className="space-y-4">
                     {/* Header tags */}
                     <div className="flex items-center justify-between">
-                      <span className="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 text-xs font-bold">
-                        {c.category?.name || 'Live Class'}
+                      <span className="px-2.5 py-0.5 rounded bg-forest text-acid border border-charcoal font-mono text-[10px] font-bold uppercase">
+                        {c.category?.name || 'STUDIO WING'}
                       </span>
                       <span
-                        className={`text-xs font-bold px-2.5 py-1 rounded-lg ${
+                        className={`font-mono text-[10px] font-bold px-2.5 py-0.5 rounded border ${
                           seatsLeft <= 3
-                            ? 'bg-amber-50 text-amber-700'
-                            : 'bg-emerald-50 text-emerald-700'
+                            ? 'bg-tangerine/20 text-tangerine border-tangerine/40'
+                            : 'bg-acid text-charcoal border-charcoal'
                         }`}
                       >
-                        {seatsLeft > 0 ? `${seatsLeft} seats left` : 'Sold out'}
+                        {seatsLeft > 0 ? `${seatsLeft} easels left` : 'Studio full'}
                       </span>
                     </div>
 
-                    <h3 className="text-lg font-bold text-slate-900 leading-snug">{c.title}</h3>
-                    <p className="text-xs text-slate-500 line-clamp-3 leading-relaxed">
+                    <h3 className="font-display font-bold text-lg text-charcoal leading-snug">{c.title}</h3>
+                    <p className="font-sans text-xs text-charcoal/70 line-clamp-3 leading-relaxed">
                       {c.description}
                     </p>
 
                     {/* Schedule & Timezone */}
-                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-2 text-xs text-slate-600">
+                    <div className="p-3.5 rounded-xl bg-white border border-charcoal/20 space-y-1.5 font-mono text-xs text-charcoal shadow-brutal-sm">
                       <div className="flex items-center gap-2">
-                        <Calendar className="w-4 h-4 text-purple-600 shrink-0" />
-                        <span className="font-semibold text-slate-800">
+                        <Calendar className="w-4 h-4 text-forest shrink-0" />
+                        <span className="font-bold">
                           {dateObj.toLocaleDateString([], {
                             weekday: 'short',
                             month: 'short',
@@ -149,8 +167,8 @@ export const LiveClassesPage: React.FC = () => {
                           })}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-purple-600 shrink-0" />
+                      <div className="flex items-center gap-2 text-charcoal/70">
+                        <Clock className="w-4 h-4 text-forest shrink-0" />
                         <span>
                           {dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}{' '}
                           ({Intl.DateTimeFormat().resolvedOptions().timeZone}) • {c.durationMinutes} min
@@ -159,45 +177,45 @@ export const LiveClassesPage: React.FC = () => {
                     </div>
 
                     {/* Teacher Byline */}
-                    <div className="flex items-center gap-3 pt-2">
+                    <div className="flex items-center gap-3 pt-1">
                       <img
                         src={
                           c.teacher?.avatar ||
                           'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300'
                         }
                         alt={c.teacher?.name}
-                        className="w-9 h-9 rounded-full object-cover ring-2 ring-purple-100"
+                        className="w-9 h-9 rounded-lg object-cover border border-charcoal shadow-brutal-sm"
                       />
                       <div>
-                        <span className="text-xs font-bold text-slate-900 block truncate">
+                        <span className="font-display font-bold text-xs text-charcoal block truncate">
                           {c.teacher?.name}
                         </span>
-                        <span className="text-[11px] text-slate-400">Instructor</span>
+                        <span className="font-mono text-[10px] text-forest font-bold uppercase">Resident Master</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Price & CTA */}
-                  <div className="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between">
+                  <div className="pt-5 mt-5 border-t-2 border-charcoal/10 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] text-slate-400 block font-bold uppercase">
-                        Admission Fee
+                      <span className="font-mono text-[10px] text-charcoal/60 block font-bold uppercase">
+                        Studio Pass
                       </span>
-                      <span className="text-lg font-black text-slate-900">
-                        {c.price === 0 ? 'FREE' : `₹${c.price}`}
+                      <span className="font-display font-extrabold text-lg text-charcoal">
+                        {c.price === 0 ? 'FREE ADMISSION' : `₹${c.price}`}
                       </span>
                     </div>
 
                     <button
                       onClick={() => handleActionClick(c)}
-                      className={`px-5 py-2.5 rounded-xl font-bold text-xs shadow-md transition flex items-center gap-1.5 ${
+                      className={`px-4 py-2.5 rounded-xl font-mono font-bold text-xs border-2 border-charcoal shadow-brutal transition-transform hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-1.5 ${
                         isUserEnrolled
-                          ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-500/20'
-                          : 'bg-gradient-brand hover:opacity-95 text-white shadow-purple-500/20'
+                          ? 'bg-acid text-charcoal hover:bg-acid/90'
+                          : 'bg-forest text-acid hover:bg-forest/90'
                       }`}
                     >
-                      <Video className="w-3.5 h-3.5" />
-                      <span>{isUserEnrolled ? 'Join Jitsi Room' : c.price === 0 ? 'Register Free' : `Book Seat • ₹${c.price}`}</span>
+                      <Video className="w-3.5 h-3.5 stroke-[2.5]" />
+                      <span>{isUserEnrolled ? 'Launch Jitsi' : c.price === 0 ? 'Reserve Free' : `Claim Pass • ₹${c.price}`}</span>
                     </button>
                   </div>
                 </div>
@@ -234,4 +252,3 @@ export const LiveClassesPage: React.FC = () => {
     </div>
   );
 };
-

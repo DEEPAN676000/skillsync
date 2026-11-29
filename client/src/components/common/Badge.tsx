@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, ShieldCheck, Sparkles, AlertCircle } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, Sparkles, AlertCircle, Stamp } from 'lucide-react';
 
 interface BadgeProps {
   type?: 'verified' | 'pro' | 'premium' | 'basic' | 'warning' | 'neutral';
@@ -14,15 +14,15 @@ export const Badge: React.FC<BadgeProps> = ({
   className = '',
   size = 'md',
 }) => {
-  const sizeClasses = size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-xs';
+  const sizeClasses = size === 'sm' ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-xs';
 
   if (type === 'verified') {
     return (
       <span
-        className={`inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-full ${sizeClasses} ${className}`}
+        className={`inline-flex items-center gap-1 font-mono uppercase font-bold text-charcoal bg-acid border border-charcoal shadow-brutal-sm ${sizeClasses} ${className}`}
       >
-        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-        {text || 'Verified Teacher'}
+        <ShieldCheck className="w-3.5 h-3.5 text-forest" />
+        {text || 'VERIFIED RESIDENT'}
       </span>
     );
   }
@@ -30,10 +30,10 @@ export const Badge: React.FC<BadgeProps> = ({
   if (type === 'pro') {
     return (
       <span
-        className={`inline-flex items-center gap-1 font-semibold text-purple-700 bg-purple-50 border border-purple-200 rounded-full ${sizeClasses} ${className}`}
+        className={`inline-flex items-center gap-1 font-mono uppercase font-bold text-white bg-tangerine border border-charcoal shadow-brutal-sm ${sizeClasses} ${className}`}
       >
-        <Sparkles className="w-3.5 h-3.5 text-purple-600" />
-        {text || 'PRO'}
+        <Sparkles className="w-3.5 h-3.5 text-white" />
+        {text || 'MASTER ATELIER'}
       </span>
     );
   }
@@ -41,10 +41,10 @@ export const Badge: React.FC<BadgeProps> = ({
   if (type === 'premium') {
     return (
       <span
-        className={`inline-flex items-center gap-1 font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-full ${sizeClasses} ${className}`}
+        className={`inline-flex items-center gap-1 font-mono uppercase font-bold text-charcoal bg-lavender border border-charcoal shadow-brutal-sm ${sizeClasses} ${className}`}
       >
-        <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />
-        {text || 'PREMIUM'}
+        <Stamp className="w-3.5 h-3.5 text-forest" />
+        {text || 'EXHIBITION EDITION'}
       </span>
     );
   }
@@ -52,20 +52,19 @@ export const Badge: React.FC<BadgeProps> = ({
   if (type === 'warning') {
     return (
       <span
-        className={`inline-flex items-center gap-1 font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full ${sizeClasses} ${className}`}
+        className={`inline-flex items-center gap-1 font-mono uppercase font-bold text-charcoal bg-rose border border-charcoal shadow-brutal-sm ${sizeClasses} ${className}`}
       >
-        <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
-        {text || 'Pending'}
+        <AlertCircle className="w-3.5 h-3.5 text-forest" />
+        {text || 'IN CURATION'}
       </span>
     );
   }
 
   return (
     <span
-      className={`inline-flex items-center font-medium text-slate-600 bg-slate-100 rounded-full ${sizeClasses} ${className}`}
+      className={`inline-flex items-center font-mono uppercase font-bold text-charcoal bg-gallery-mat border border-charcoal/60 ${sizeClasses} ${className}`}
     >
       {text}
     </span>
   );
 };
-

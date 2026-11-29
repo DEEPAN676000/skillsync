@@ -29,8 +29,8 @@ export const StarRating: React.FC<StarRatingProps> = ({
   };
 
   return (
-    <div className="inline-flex items-center gap-1.5">
-      <div className="flex items-center text-amber-400">
+    <div className="inline-flex items-center gap-1.5 font-mono">
+      <div className="flex items-center text-tangerine">
         {[...Array(maxStars)].map((_, i) => {
           const filled = i < Math.floor(rating);
           const half = !filled && i < rating;
@@ -39,24 +39,23 @@ export const StarRating: React.FC<StarRatingProps> = ({
               key={i}
               className={`${iconSizes[size]} ${
                 filled
-                  ? 'fill-amber-400 text-amber-400'
+                  ? 'fill-tangerine text-tangerine'
                   : half
-                  ? 'fill-amber-400/50 text-amber-400'
-                  : 'text-slate-200 fill-slate-100'
+                  ? 'fill-tangerine/50 text-tangerine'
+                  : 'text-charcoal/20 fill-charcoal/5'
               }`}
             />
           );
         })}
       </div>
       {showCount && (
-        <span className={`font-bold text-slate-800 ${textSizes[size]}`}>
+        <span className={`font-bold text-charcoal ${textSizes[size]}`}>
           {Number(rating).toFixed(1)}
           {reviewsCount !== undefined && (
-            <span className="font-normal text-slate-500 ml-1">({reviewsCount})</span>
+            <span className="font-normal text-charcoal/60 ml-1">({reviewsCount})</span>
           )}
         </span>
       )}
     </div>
   );
 };
-

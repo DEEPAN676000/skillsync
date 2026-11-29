@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import API from '../services/api.js';
 import { TeacherProfile, Category } from '../types/index.js';
 import { StarRating } from '../components/common/StarRating.js';
-import { Search, ShieldCheck, Users, ChevronLeft, ChevronRight, Filter } from 'lucide-react';
+import { Search, ShieldCheck, Users, ChevronLeft, ChevronRight, Palette, Sparkles, Filter } from 'lucide-react';
 
 export const TeachersDirectoryPage: React.FC = () => {
   const [teachers, setTeachers] = useState<TeacherProfile[]>([]);
@@ -66,27 +66,34 @@ export const TeachersDirectoryPage: React.FC = () => {
   }, [search, category, minRate, maxRate, rating, verifiedOnly, sort, page]);
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gallery text-charcoal py-8 sm:py-12 relative overflow-hidden">
+      {/* Decorative graffiti watermark */}
+      <div className="absolute top-16 right-6 pointer-events-none opacity-10 select-none hidden lg:block">
+        <span className="font-graffiti text-9xl text-charcoal transform rotate-12 block">
+          MASTERS
+        </span>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-2 text-xs font-bold text-purple-700 uppercase tracking-wider mb-1">
-            <Users className="w-4 h-4" /> Instructor Directory
+        <div>
+          <div className="inline-flex items-center gap-2 bg-acid px-3 py-1 rounded-full border-2 border-charcoal font-mono text-xs font-black uppercase tracking-wider shadow-brutal-sm mb-3">
+            <Users className="w-4 h-4 text-charcoal" /> RESIDENT ATELIER ROSTER
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            Find Verified Instructors & Mentors
+          <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-charcoal tracking-tight">
+            Resident Artists & Master Craftsmen
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Connect directly with {totalCount} verified subject-matter experts for mentorship, courses, and workshops.
+          <p className="font-mono text-xs sm:text-sm text-charcoal/70 mt-2">
+            Apprentice under {totalCount} verified creators, studio pioneers, and virtuoso practitioners for 1-on-1 critiques and workshops.
           </p>
         </div>
 
         {/* Filter Toolbar */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm mb-8 space-y-4">
+        <div className="bg-gallery-canvas p-5 sm:p-6 rounded-2xl border-2 border-charcoal shadow-brutal space-y-4">
           <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
             {/* Search */}
-            <div className="relative w-full md:w-80 flex items-center bg-slate-50 rounded-xl border border-slate-200 px-3 py-2">
-              <Search className="w-4 h-4 text-purple-600 mr-2 shrink-0" />
+            <div className="relative w-full md:w-96 flex items-center bg-white rounded-xl border-2 border-charcoal px-3 py-2.5 shadow-brutal-sm">
+              <Search className="w-4 h-4 text-forest mr-2.5 shrink-0" />
               <input
                 type="text"
                 value={search}
@@ -94,8 +101,8 @@ export const TeachersDirectoryPage: React.FC = () => {
                   setSearch(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Search teacher name or skill..."
-                className="w-full text-xs text-slate-800 placeholder-slate-400 bg-transparent outline-none"
+                placeholder="Search master by moniker or craft..."
+                className="w-full font-mono text-xs text-charcoal placeholder-charcoal/50 bg-transparent outline-none"
               />
             </div>
 
@@ -107,9 +114,9 @@ export const TeachersDirectoryPage: React.FC = () => {
                   setCategory(e.target.value);
                   setPage(1);
                 }}
-                className="text-xs rounded-xl border border-slate-200 p-2 bg-slate-50 text-slate-700 outline-none"
+                className="font-mono text-xs font-bold rounded-xl border-2 border-charcoal p-2.5 bg-white text-charcoal outline-none shadow-brutal-sm"
               >
-                <option value="">All Categories</option>
+                <option value="">All Gallery Wings</option>
                 {categories.map((c) => (
                   <option key={c._id} value={c._id}>
                     {c.name}
@@ -120,15 +127,15 @@ export const TeachersDirectoryPage: React.FC = () => {
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="text-xs rounded-xl border border-slate-200 p-2 bg-slate-50 text-slate-700 outline-none"
+                className="font-mono text-xs font-bold rounded-xl border-2 border-charcoal p-2.5 bg-white text-charcoal outline-none shadow-brutal-sm"
               >
-                <option value="rating">Highest Rated</option>
-                <option value="experience">Most Experienced</option>
-                <option value="rate_asc">Rate: Low to High</option>
-                <option value="rate_desc">Rate: High to Low</option>
+                <option value="rating">★ Highest Critique Score</option>
+                <option value="experience">Most Atelier Experience</option>
+                <option value="rate_asc">Critique Rate: Low to High</option>
+                <option value="rate_desc">Critique Rate: High to Low</option>
               </select>
 
-              <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+              <label className="flex items-center gap-2 font-mono text-xs font-bold text-charcoal cursor-pointer bg-white px-3 py-2.5 rounded-xl border-2 border-charcoal shadow-brutal-sm">
                 <input
                   type="checkbox"
                   checked={verifiedOnly}
@@ -136,9 +143,9 @@ export const TeachersDirectoryPage: React.FC = () => {
                     setVerifiedOnly(e.target.checked);
                     setPage(1);
                   }}
-                  className="rounded text-purple-600 focus:ring-purple-500"
+                  className="rounded border-charcoal text-forest focus:ring-forest"
                 />
-                <span>Verified Only</span>
+                <span>Verified Masters Only</span>
               </label>
             </div>
           </div>
@@ -146,41 +153,56 @@ export const TeachersDirectoryPage: React.FC = () => {
 
         {/* Teachers Grid */}
         {loading ? (
-          <div className="min-h-[400px] flex items-center justify-center">
-            <div className="w-10 h-10 border-4 border-purple-600 border-t-transparent rounded-full animate-spin"></div>
+          <div className="min-h-[400px] flex flex-col items-center justify-center">
+            <div className="w-12 h-12 border-4 border-charcoal border-t-acid rounded-full animate-spin"></div>
+            <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal/70">
+              Gathering Resident Artists...
+            </p>
           </div>
         ) : teachers.length === 0 ? (
-          <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <Users className="w-10 h-10 text-purple-600 mx-auto" />
-            <h3 className="text-base font-bold text-slate-800">No teachers found</h3>
-            <p className="text-xs text-slate-500">Try adjusting your category filter or search keywords.</p>
+          <div className="p-12 text-center bg-gallery-canvas rounded-2xl border-2 border-charcoal shadow-brutal space-y-3">
+            <Users className="w-12 h-12 text-charcoal/40 mx-auto" />
+            <h3 className="font-display font-bold text-lg text-charcoal">No Resident Masters Found</h3>
+            <p className="font-mono text-xs text-charcoal/60">
+              Try adjusting your gallery wing filter or search keywords.
+            </p>
           </div>
         ) : (
           <div className="space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {teachers.map((t) => (
+              {teachers.map((t, idx) => (
                 <div
                   key={t._id}
-                  className="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-purple-500/10 hover:-translate-y-1 transition duration-300 flex flex-col justify-between overflow-hidden"
+                  className="bg-gallery-canvas rounded-2xl border-2 border-charcoal shadow-brutal hover:shadow-brutal-lg hover:-translate-y-1 transition duration-300 flex flex-col justify-between overflow-hidden relative"
                 >
-                  <div className="p-6 text-center border-b border-slate-100 flex flex-col items-center">
+                  {/* Subtle tape strip */}
+                  <div className="absolute top-2 right-2 bg-acid/60 border border-charcoal font-mono text-[9px] font-bold px-1.5 py-0.5 rounded uppercase rotate-[3deg]">
+                    RESIDENT #{idx + 1 + (page - 1) * 8}
+                  </div>
+
+                  <div className="p-6 text-center border-b-2 border-charcoal/10 flex flex-col items-center bg-gallery-mat/30">
                     <div className="relative mb-3">
-                      <img
-                        src={t.user?.avatar}
-                        alt={t.user?.name}
-                        className="w-20 h-20 rounded-2xl object-cover ring-4 ring-purple-50 shadow-md"
-                      />
+                      <div className="p-1 bg-white border-2 border-charcoal rounded-2xl shadow-brutal-sm rotate-[-2deg]">
+                        <img
+                          src={t.user?.avatar}
+                          alt={t.user?.name}
+                          className="w-20 h-20 rounded-xl object-cover"
+                        />
+                      </div>
                       {t.verificationStatus === 'verified' && (
-                        <div className="absolute -bottom-1 -right-1 bg-emerald-500 text-white p-1 rounded-full ring-2 ring-white">
+                        <div
+                          className="absolute -bottom-1 -right-1 bg-acid text-charcoal p-1 rounded-full border-2 border-charcoal shadow-brutal-sm"
+                          title="Verified Resident Artist"
+                        >
                           <ShieldCheck className="w-4 h-4" />
                         </div>
                       )}
                     </div>
 
-                    <h3 className="font-bold text-slate-900 text-base hover:text-purple-600 transition">
+                    <h3 className="font-display font-bold text-charcoal text-base hover:text-forest transition">
                       <Link to={`/teachers/${t.user?._id || t._id}`}>{t.user?.name}</Link>
                     </h3>
-                    <p className="text-xs text-purple-600 font-semibold mt-0.5 line-clamp-1">
+                    <p className="font-mono text-xs text-forest font-bold mt-0.5 line-clamp-1">
                       {t.title}
                     </p>
 
@@ -189,34 +211,34 @@ export const TeachersDirectoryPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="p-5 flex-1 flex flex-col justify-between">
+                  <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                     <div>
-                      <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4">
+                      <p className="font-sans text-xs text-charcoal/70 line-clamp-3 leading-relaxed mb-3">
                         {t.bio}
                       </p>
 
-                      <div className="flex flex-wrap gap-1.5 mb-4">
+                      <div className="flex flex-wrap gap-1.5">
                         {t.skills?.slice(0, 3).map((skill, i) => (
                           <span
                             key={i}
-                            className="px-2 py-0.5 rounded-lg bg-slate-100 text-[11px] font-medium text-slate-600"
+                            className="px-2 py-0.5 rounded bg-white border border-charcoal/30 font-mono text-[10px] font-bold text-charcoal shadow-brutal-sm"
                           >
-                            {skill}
+                            #{skill}
                           </span>
                         ))}
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <div className="pt-3 border-t-2 border-charcoal/10 flex items-center justify-between">
                       <div>
-                        <span className="text-[11px] text-slate-400 block font-medium">1-on-1 Rate</span>
-                        <span className="text-sm font-bold text-slate-900">₹{t.hourlyRate}/hr</span>
+                        <span className="font-mono text-[10px] text-charcoal/60 block font-bold uppercase">Critique Rate</span>
+                        <span className="font-display font-extrabold text-sm text-charcoal">₹{t.hourlyRate}/hr</span>
                       </div>
                       <Link
                         to={`/teachers/${t.user?._id || t._id}`}
-                        className="px-3.5 py-1.5 rounded-xl bg-purple-50 text-purple-700 text-xs font-bold hover:bg-purple-600 hover:text-white transition"
+                        className="px-3.5 py-1.5 rounded-xl bg-forest hover:bg-forest/90 text-acid font-mono text-xs font-bold border-2 border-charcoal shadow-brutal-sm hover:-translate-y-0.5 active:translate-y-0 transition"
                       >
-                        Profile
+                        Monograph →
                       </Link>
                     </div>
                   </div>
@@ -226,21 +248,21 @@ export const TeachersDirectoryPage: React.FC = () => {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="flex items-center justify-center gap-2 pt-6">
+              <div className="flex items-center justify-center gap-3 pt-6">
                 <button
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 transition"
+                  className="p-2.5 rounded-xl bg-gallery-canvas border-2 border-charcoal text-charcoal hover:bg-white disabled:opacity-40 shadow-brutal-sm transition"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <span className="px-4 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl">
-                  Page {page} of {totalPages}
+                <span className="px-4 py-2 font-mono text-xs font-bold text-charcoal bg-white border-2 border-charcoal rounded-xl shadow-brutal-sm">
+                  WING PAGE {page} OF {totalPages}
                 </span>
                 <button
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
-                  className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 transition"
+                  className="p-2.5 rounded-xl bg-gallery-canvas border-2 border-charcoal text-charcoal hover:bg-white disabled:opacity-40 shadow-brutal-sm transition"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -252,4 +274,3 @@ export const TeachersDirectoryPage: React.FC = () => {
     </div>
   );
 };
-

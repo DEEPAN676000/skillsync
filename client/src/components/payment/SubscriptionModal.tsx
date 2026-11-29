@@ -46,14 +46,14 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
 
   return (
     <>
-      <Modal isOpen={isOpen && !showCheckout} onClose={onClose} title="Instructor Subscription Plans" maxWidth="4xl">
+      <Modal isOpen={isOpen && !showCheckout} onClose={onClose} title="Atelier Pass & Resident Tiers" maxWidth="4xl">
         <div className="space-y-6">
-          <div className="text-center max-w-xl mx-auto">
-            <h3 className="text-xl font-extrabold text-slate-900">
-              Upgrade Your Teaching Reach
+          <div className="text-center max-w-xl mx-auto space-y-1">
+            <h3 className="text-xl font-display font-extrabold text-charcoal">
+              Expand Your Resident Atelier Footprint
             </h3>
-            <p className="text-xs text-slate-500 mt-1">
-              Unlock unlimited courses, priority search placement, lower platform commission, and advanced revenue analytics.
+            <p className="font-mono text-xs text-charcoal/70">
+              Mount up to 50 concurrent masterclass exhibitions, priority placement on the Gallery Wall, lower platform fees, and live atelier analytics.
             </p>
           </div>
 
@@ -63,43 +63,43 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
               return (
                 <div
                   key={plan.id}
-                  className={`p-6 rounded-2xl border flex flex-col justify-between relative transition duration-300 ${
+                  className={`p-6 rounded-2xl border-2 border-charcoal flex flex-col justify-between relative transition duration-300 ${
                     plan.popular
-                      ? 'border-purple-500 shadow-xl shadow-purple-500/10 bg-gradient-to-b from-purple-50/40 to-white'
-                      : 'border-slate-200 bg-white hover:border-slate-300 shadow-sm'
+                      ? 'bg-acid/30 shadow-brutal-lg'
+                      : 'bg-white hover:bg-gallery-mat/50 shadow-brutal'
                   }`}
                 >
                   {plan.popular && (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-gradient-brand text-[11px] font-bold text-white shadow-md">
-                      Most Popular
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-forest text-acid border border-charcoal font-mono text-[10px] font-black uppercase tracking-wider shadow-brutal-sm">
+                      CURATOR'S CHOICE
                     </div>
                   )}
 
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <h4 className="font-bold text-base text-slate-900">{plan.name}</h4>
+                      <h4 className="font-display font-bold text-base text-charcoal">{plan.name}</h4>
                       {isCurrent && (
-                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
-                          Current Plan
+                        <span className="font-mono text-[10px] font-bold text-charcoal bg-acid px-2 py-0.5 rounded border border-charcoal uppercase">
+                          CURRENT
                         </span>
                       )}
                     </div>
 
-                    <p className="text-xs text-slate-500 mb-4">{plan.description}</p>
+                    <p className="font-sans text-xs text-charcoal/70 mb-4">{plan.description}</p>
 
-                    <div className="mb-6">
-                      <span className="text-3xl font-black text-slate-900">
+                    <div className="mb-6 border-b-2 border-charcoal/10 pb-4">
+                      <span className="font-display font-extrabold text-3xl text-charcoal">
                         {plan.price === 0 ? 'FREE' : `₹${plan.price}`}
                       </span>
-                      <span className="text-xs text-slate-400 font-medium ml-1">
+                      <span className="font-mono text-xs text-charcoal/60 ml-1">
                         /{plan.billingCycle}
                       </span>
                     </div>
 
-                    <ul className="space-y-2.5 text-xs text-slate-600 mb-6">
+                    <ul className="space-y-2.5 font-mono text-xs text-charcoal/80 mb-6">
                       {plan.features.map((feature, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <Check className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
+                          <Check className="w-4 h-4 text-forest shrink-0 mt-0.5 stroke-[2.5]" />
                           <span>{feature}</span>
                         </li>
                       ))}
@@ -109,15 +109,15 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                   <button
                     onClick={() => handleSelectPlan(plan)}
                     disabled={isCurrent}
-                    className={`w-full py-2.5 rounded-xl font-bold text-xs transition ${
+                    className={`w-full py-2.5 rounded-xl font-mono font-bold text-xs border-2 border-charcoal transition shadow-brutal-sm ${
                       isCurrent
-                        ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                        ? 'bg-gallery-mat text-charcoal/40 border-charcoal/30 cursor-not-allowed'
                         : plan.popular
-                        ? 'bg-gradient-brand text-white shadow-md shadow-purple-500/20 hover:opacity-95'
-                        : 'bg-purple-50 text-purple-700 hover:bg-purple-100'
+                        ? 'bg-forest text-acid hover:bg-forest/90'
+                        : 'bg-white text-charcoal hover:bg-acid'
                     }`}
                   >
-                    {isCurrent ? 'Active Plan' : plan.price === 0 ? 'Downgrade' : 'Upgrade Plan'}
+                    {isCurrent ? 'ACTIVE TIER' : plan.price === 0 ? 'DOWNGRADE TIER' : 'ACQUIRE TIER'}
                   </button>
                 </div>
               );
@@ -147,4 +147,3 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
     </>
   );
 };
-

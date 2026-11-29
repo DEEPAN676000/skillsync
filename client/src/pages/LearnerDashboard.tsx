@@ -17,6 +17,9 @@ import {
   ArrowRight,
   CheckCircle,
   ExternalLink,
+  Paintbrush,
+  Palette,
+  Layers,
 } from 'lucide-react';
 
 export const LearnerDashboard: React.FC = () => {
@@ -47,8 +50,11 @@ export const LearnerDashboard: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-purple-600 border-t-transparent rounded-full animate-spin"></div>
+      <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-3 bg-gallery">
+        <div className="w-12 h-12 border-4 border-charcoal border-t-acid animate-spin"></div>
+        <p className="font-mono text-xs uppercase font-bold text-charcoal tracking-wider">
+          OPENING YOUR ATELIER SKETCHBOOK...
+        </p>
       </div>
     );
   }
@@ -65,103 +71,99 @@ export const LearnerDashboard: React.FC = () => {
   } = data || {};
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8">
+    <div className="min-h-screen bg-gallery py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Welcome Banner */}
-        <div className="bg-gradient-brand text-white p-6 sm:p-8 rounded-3xl shadow-lg relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
+        {/* Welcome Banner: Artist Apprenticeship Desk */}
+        <div className="bg-forest text-gallery-canvas p-6 sm:p-8 border-2 border-charcoal shadow-brutal-xl relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="flex items-center gap-5 relative z-10">
             <img
               src={user?.avatar}
               alt={user?.name}
-              className="w-16 h-16 rounded-2xl object-cover ring-4 ring-white/30 shadow-md"
+              className="w-16 h-16 object-cover border-2 border-charcoal shadow-brutal-sm"
             />
             <div>
-              <span className="text-xs font-bold text-purple-200 uppercase tracking-wider">
-                Learner Workspace
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-black text-white">
-                Welcome, {user?.name}!
+              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-acid text-charcoal font-mono text-[10px] font-bold uppercase tracking-wider mb-1 border border-charcoal">
+                <Paintbrush className="w-3 h-3 text-forest" /> APPRENTICE STUDIO PASS // 2026
+              </div>
+              <h1 className="text-2xl sm:text-4xl font-black font-display text-white tracking-tight">
+                WELCOME BACK, {user?.name?.toUpperCase()}
               </h1>
-              <p className="text-xs text-purple-100 mt-0.5">
-                Continue your learning journey and explore live masterclasses.
+              <p className="font-mono text-xs text-gallery-canvas/80 mt-1 uppercase tracking-wider">
+                Your creative sketchbook, enrolled master ateliers, and live studio critiques.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 relative z-10">
             <Link
               to="/explore"
-              className="px-5 py-2.5 rounded-xl bg-white text-purple-900 font-bold text-xs hover:bg-slate-100 shadow-md transition flex items-center gap-1.5"
+              className="px-5 py-2.5 bg-acid hover:bg-acid-hover text-charcoal font-mono text-xs font-bold uppercase border-2 border-charcoal shadow-brutal hover:translate-x-[-1px] hover:translate-y-[-1px] transition flex items-center gap-1.5"
             >
-              <Sparkles className="w-4 h-4 text-purple-600" /> Discover More Skills
+              <Palette className="w-4 h-4 text-forest" /> Explore More Ateliers
             </Link>
           </div>
         </div>
 
-        {/* Analytics KPI Stat Cards */}
+        {/* Analytics Stat Placards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
-              <BookOpen className="w-6 h-6" />
+          <div className="p-6 bg-gallery-canvas border-2 border-charcoal shadow-brutal flex items-center gap-4">
+            <div className="w-12 h-12 bg-acid border-2 border-charcoal shadow-brutal-sm flex items-center justify-center font-bold text-charcoal">
+              <BookOpen className="w-6 h-6 text-forest" />
             </div>
             <div>
-              <span className="text-xs text-slate-500 font-semibold block uppercase tracking-wider">
-                Enrolled Courses
+              <span className="font-mono text-[10px] text-charcoal/70 font-bold block uppercase tracking-widest">
+                Enrolled Pieces
               </span>
-              <span className="text-2xl font-black text-slate-900">{stats.totalEnrolled}</span>
+              <span className="font-display font-black text-3xl text-forest">{stats.totalEnrolled}</span>
             </div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-              <Award className="w-6 h-6" />
+          <div className="p-6 bg-gallery-canvas border-2 border-charcoal shadow-brutal flex items-center gap-4">
+            <div className="w-12 h-12 bg-tangerine border-2 border-charcoal shadow-brutal-sm flex items-center justify-center font-bold text-white">
+              <Award className="w-6 h-6 text-white" />
             </div>
             <div>
-              <span className="text-xs text-slate-500 font-semibold block uppercase tracking-wider">
-                Completed
+              <span className="font-mono text-[10px] text-charcoal/70 font-bold block uppercase tracking-widest">
+                Mastered Exhibits
               </span>
-              <span className="text-2xl font-black text-slate-900">{stats.completedCourses}</span>
+              <span className="font-display font-black text-3xl text-forest">{stats.completedCourses}</span>
             </div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center font-bold">
-              <Video className="w-6 h-6" />
+          <div className="p-6 bg-gallery-canvas border-2 border-charcoal shadow-brutal flex items-center gap-4">
+            <div className="w-12 h-12 bg-lavender border-2 border-charcoal shadow-brutal-sm flex items-center justify-center font-bold text-charcoal">
+              <Video className="w-6 h-6 text-forest" />
             </div>
             <div>
-              <span className="text-xs text-slate-500 font-semibold block uppercase tracking-wider">
-                Live Sessions
+              <span className="font-mono text-[10px] text-charcoal/70 font-bold block uppercase tracking-widest">
+                Live Studio Critiques
               </span>
-              <span className="text-2xl font-black text-slate-900">{stats.upcomingClassesCount}</span>
+              <span className="font-display font-black text-3xl text-forest">{stats.upcomingClassesCount}</span>
             </div>
           </div>
         </div>
 
         {/* Dashboard Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
+        <div className="flex items-center gap-2 border-b-2 border-charcoal/20 pb-2 overflow-x-auto">
           {[
             { id: 'courses', label: 'My Enrolled Courses', count: enrolledCourses.length },
-            { id: 'classes', label: 'Upcoming Live Classes', count: upcomingLiveClasses.length },
-            { id: 'bookings', label: 'Booking History', count: bookings.length },
-            { id: 'saved', label: 'Saved Courses & Teachers', count: savedCourses.length + savedTeachers.length },
-            { id: 'payments', label: 'Payment Receipts', count: payments.length },
+            { id: 'classes', label: 'Live Masterclasses', count: upcomingLiveClasses.length },
+            { id: 'bookings', label: 'Studio Pass History', count: bookings.length },
+            { id: 'saved', label: 'Saved Pieces & Artists', count: savedCourses.length + savedTeachers.length },
+            { id: 'payments', label: 'Acquisition Receipts', count: payments.length },
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold shrink-0 transition flex items-center gap-2 ${
+              className={`px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider shrink-0 transition flex items-center gap-2 border-2 ${
                 activeTab === tab.id
-                  ? 'bg-purple-600 text-white shadow-md shadow-purple-500/20'
-                  : 'text-slate-600 hover:bg-white hover:text-slate-900'
+                  ? 'bg-acid text-charcoal border-charcoal shadow-brutal-sm -rotate-1'
+                  : 'bg-gallery-canvas text-charcoal/80 border-charcoal/30 hover:border-charcoal hover:bg-gallery-mat'
               }`}
             >
               <span>{tab.label}</span>
               {tab.count > 0 && (
-                <span
-                  className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-                    activeTab === tab.id ? 'bg-purple-800 text-white' : 'bg-slate-200 text-slate-700'
-                  }`}
-                >
+                <span className="px-1.5 py-0.2 font-mono text-[10px] bg-charcoal text-white font-bold">
                   {tab.count}
                 </span>
               )}
@@ -169,19 +171,21 @@ export const LearnerDashboard: React.FC = () => {
           ))}
         </div>
 
-        {/* Tab 1: My Courses with Progress Tracker */}
+        {/* Tab 1: My Courses with Artistic Progress Tracker */}
         {activeTab === 'courses' && (
           <div className="space-y-6">
             {enrolledCourses.length === 0 ? (
-              <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 shadow-sm space-y-3">
-                <BookOpen className="w-12 h-12 text-purple-600 mx-auto" />
-                <h3 className="text-base font-bold text-slate-800">You are not enrolled in any courses yet</h3>
-                <p className="text-xs text-slate-500">Explore our skill marketplace to find courses that match your goals.</p>
+              <div className="p-12 text-center bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-3">
+                <Palette className="w-12 h-12 text-tangerine mx-auto" />
+                <h3 className="font-display font-black text-lg text-forest">YOUR ATELIER IS CURRENTLY EMPTY</h3>
+                <p className="font-mono text-xs text-charcoal/70 uppercase">
+                  Discover masterclasses and claim your pass to start practicing.
+                </p>
                 <Link
                   to="/explore"
-                  className="inline-block mt-2 px-5 py-2.5 rounded-xl bg-gradient-brand text-white text-xs font-bold"
+                  className="inline-block mt-2 px-6 py-2.5 bg-acid text-charcoal font-mono text-xs font-bold uppercase border-2 border-charcoal shadow-brutal hover:translate-x-[-1px] hover:translate-y-[-1px]"
                 >
-                  Explore Courses
+                  Explore The Gallery Wall →
                 </Link>
               </div>
             ) : (
@@ -189,10 +193,10 @@ export const LearnerDashboard: React.FC = () => {
                 {enrolledCourses.map((item: any) => (
                   <div
                     key={item.enrollmentId}
-                    className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col justify-between hover:shadow-lg transition"
+                    className="bg-gallery-canvas border-2 border-charcoal shadow-brutal hover:shadow-brutal-lg transition flex flex-col justify-between overflow-hidden"
                   >
                     <div>
-                      <div className="relative aspect-[16/10] bg-slate-100">
+                      <div className="relative aspect-[16/10] bg-charcoal/5 border-b-2 border-charcoal overflow-hidden">
                         <img
                           src={item.course?.thumbnail}
                           alt={item.course?.title}
@@ -200,36 +204,36 @@ export const LearnerDashboard: React.FC = () => {
                         />
                         <div className="absolute top-3 right-3">
                           <span
-                            className={`px-2.5 py-1 rounded-full text-[10px] font-bold shadow-sm ${
+                            className={`px-2.5 py-1 font-mono text-[10px] font-bold uppercase border border-charcoal shadow-brutal-sm ${
                               item.status === 'completed'
-                                ? 'bg-emerald-500 text-white'
-                                : 'bg-purple-600 text-white'
+                                ? 'bg-acid text-charcoal'
+                                : 'bg-tangerine text-white'
                             }`}
                           >
-                            {item.status === 'completed' ? 'Completed 🎉' : 'In Progress'}
+                            {item.status === 'completed' ? 'MASTERED 🎉' : 'STUDIO IN PROGRESS'}
                           </span>
                         </div>
                       </div>
 
                       <div className="p-5 space-y-3">
-                        <span className="text-[10px] font-bold text-purple-600 uppercase">
-                          {item.course?.category?.name}
+                        <span className="font-mono text-[10px] font-bold text-forest uppercase">
+                          MEDIUM // {item.course?.category?.name || 'STUDIO PIECE'}
                         </span>
-                        <h3 className="font-bold text-slate-900 text-base line-clamp-2 leading-snug">
+                        <h3 className="font-display font-black text-forest text-base line-clamp-2 leading-snug">
                           {item.course?.title}
                         </h3>
 
-                        {/* Progress Bar */}
+                        {/* Progress Bar with Neo-Brutalist Frame */}
                         <div className="space-y-1.5 pt-2">
-                          <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
-                            <span>Progress</span>
-                            <span className="text-purple-700 font-bold">
+                          <div className="flex items-center justify-between font-mono text-xs font-bold text-charcoal">
+                            <span>PROGRESSION</span>
+                            <span className="text-forest">
                               {item.progress?.percentage || 0}%
                             </span>
                           </div>
-                          <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                          <div className="w-full h-3 bg-gallery-mat border border-charcoal overflow-hidden">
                             <div
-                              className="h-full bg-gradient-brand transition-all duration-500"
+                              className="h-full bg-acid transition-all duration-500"
                               style={{ width: `${item.progress?.percentage || 0}%` }}
                             />
                           </div>
@@ -240,9 +244,9 @@ export const LearnerDashboard: React.FC = () => {
                     <div className="p-5 pt-0">
                       <Link
                         to={`/learn/${item.course?._id}`}
-                        className="w-full py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs transition flex items-center justify-center gap-1.5"
+                        className="w-full py-2.5 bg-forest hover:bg-forest-light text-acid font-mono text-xs font-bold uppercase transition flex items-center justify-center gap-1.5 border border-charcoal shadow-brutal-sm"
                       >
-                        <span>{item.progress?.percentage > 0 ? 'Continue Learning' : 'Start Course'}</span>
+                        <span>{item.progress?.percentage > 0 ? 'Resume Studio Session' : 'Enter Atelier'}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>
@@ -255,52 +259,59 @@ export const LearnerDashboard: React.FC = () => {
 
         {/* Tab 2: Upcoming Live Classes */}
         {activeTab === 'classes' && (
-          <div className="space-y-4">
+          <div className="space-y-6">
             {upcomingLiveClasses.length === 0 ? (
-              <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 shadow-sm space-y-3">
-                <Video className="w-12 h-12 text-purple-600 mx-auto" />
-                <h3 className="text-base font-bold text-slate-800">No registered upcoming live classes</h3>
-                <p className="text-xs text-slate-500">Discover scheduled group workshops with interactive Jitsi video.</p>
+              <div className="p-12 text-center bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-2">
+                <Video className="w-10 h-10 text-tangerine mx-auto" />
+                <h3 className="font-display font-black text-base text-forest">NO UPCOMING LIVE CRITIQUES SCHEDULED</h3>
+                <p className="font-mono text-xs text-charcoal/70 uppercase">Explore live studio masterclasses to join real-time critique sessions.</p>
                 <Link
                   to="/live"
-                  className="inline-block mt-2 px-5 py-2.5 rounded-xl bg-gradient-brand text-white text-xs font-bold"
+                  className="inline-block mt-2 px-5 py-2 font-mono text-xs font-bold uppercase bg-acid text-charcoal border border-charcoal shadow-brutal-sm"
                 >
-                  Browse Live Workshops
+                  Browse Live Masterclasses
                 </Link>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {upcomingLiveClasses.map((cls: LiveClass) => (
+                {upcomingLiveClasses.map((liveClass: LiveClass) => (
                   <div
-                    key={cls._id}
-                    className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-4"
+                    key={liveClass._id}
+                    className="p-6 bg-gallery-canvas border-2 border-charcoal shadow-brutal flex flex-col justify-between"
                   >
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-bold">
-                          {cls.category?.name || 'Live Class'}
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-mono text-[10px] uppercase font-bold text-tangerine">
+                          LIVE ATELIER // {liveClass.durationMinutes || 60} MIN
                         </span>
-                        <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-600">
-                          <CheckCircle className="w-3.5 h-3.5" /> Enrolled
+                        <span className="px-2 py-0.5 font-mono text-[9px] font-bold uppercase bg-acid border border-charcoal">
+                          CONFIRMED
                         </span>
                       </div>
-                      <h3 className="text-base font-bold text-slate-900">{cls.title}</h3>
-                      <p className="text-xs text-slate-500 line-clamp-2">{cls.description}</p>
-                      <div className="p-3 rounded-xl bg-slate-50 text-xs text-slate-600 space-y-1">
-                        <p className="font-semibold text-slate-800">
-                          📅 {new Date(cls.scheduledAt).toLocaleString()}
-                        </p>
-                        <p>⏱️ Duration: {cls.durationMinutes} minutes</p>
-                        <p>👨‍🏫 Instructor: {cls.teacher?.name}</p>
+                      <h3 className="font-display font-black text-forest text-lg leading-snug">
+                        {liveClass.title}
+                      </h3>
+                      <p className="font-sans text-xs text-charcoal/70 mt-2 line-clamp-2">
+                        {liveClass.description}
+                      </p>
+                      <div className="mt-4 flex items-center gap-2 font-mono text-xs text-charcoal/80">
+                        <Calendar className="w-4 h-4 text-forest" />
+                        <span>{new Date(liveClass.scheduledAt).toLocaleString()}</span>
                       </div>
                     </div>
 
-                    <button
-                      onClick={() => setActiveMeetingClass(cls)}
-                      className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-1.5"
-                    >
-                      <Video className="w-4 h-4" /> Enter Live Video Room (Jitsi)
-                    </button>
+                    <div className="mt-6 pt-4 border-t-2 border-charcoal/15 flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold text-forest">
+                        HOST // {liveClass.teacher?.name}
+                      </span>
+                      <button
+                        onClick={() => setActiveMeetingClass(liveClass)}
+                        className="px-4 py-2 font-mono text-xs font-bold uppercase bg-tangerine text-white border border-charcoal shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] flex items-center gap-1.5"
+                      >
+                        <Video className="w-3.5 h-3.5" />
+                        Enter Jitsi Room
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -308,130 +319,93 @@ export const LearnerDashboard: React.FC = () => {
           </div>
         )}
 
-        {/* Tab 3: Bookings */}
+        {/* Tab 3: Bookings History */}
         {activeTab === 'bookings' && (
-          <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
-            <div className="p-4 border-b border-slate-100 font-bold text-xs text-slate-700 uppercase tracking-wider">
-              Booking History
+          <div className="bg-gallery-canvas border-2 border-charcoal shadow-brutal overflow-hidden">
+            <div className="p-4 bg-gallery-mat border-b-2 border-charcoal font-mono text-xs font-bold uppercase text-charcoal">
+              ACQUISITIONS & STUDIO BOOKING RECORD
             </div>
-            <div className="divide-y divide-slate-100">
-              {bookings.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-400">No booking records found.</div>
-              ) : (
-                bookings.map((b: Booking) => (
-                  <div key={b._id} className="p-4 flex items-center justify-between hover:bg-slate-50 transition">
+            {bookings.length === 0 ? (
+              <div className="p-8 text-center font-mono text-xs uppercase text-charcoal/60">
+                NO BOOKING TRANSACTIONS FOUND
+              </div>
+            ) : (
+              <div className="divide-y-2 border-charcoal/20">
+                {bookings.map((b: any) => (
+                  <div key={b._id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <p className="text-xs font-bold text-slate-900">
-                        {b.course?.title || b.type.replace('_', ' ').toUpperCase()}
-                      </p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
-                        Teacher: {b.teacher?.name} • Booked on {new Date(b.createdAt).toLocaleDateString()}
+                      <span className="font-mono text-[10px] uppercase font-bold text-tangerine">
+                        ID: {b._id.slice(-6).toUpperCase()}
+                      </span>
+                      <h4 className="font-display font-black text-forest text-sm">
+                        {b.course?.title || b.liveClass?.title || 'Studio Session Pass'}
+                      </h4>
+                      <p className="font-mono text-[10px] text-charcoal/60">
+                        {new Date(b.createdAt).toLocaleDateString()} • {b.bookingType?.toUpperCase()}
                       </p>
                     </div>
-                    <div className="text-right">
-                      <span className="text-xs font-bold text-slate-900 block">₹{b.amount}</span>
-                      <span
-                        className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
-                          b.status === 'confirmed'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : b.status === 'cancelled'
-                            ? 'bg-red-50 text-red-700'
-                            : 'bg-amber-50 text-amber-700'
-                        }`}
-                      >
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono font-bold text-sm text-forest">₹{b.amount}</span>
+                      <span className="px-2 py-0.5 font-mono text-[10px] font-bold uppercase bg-acid border border-charcoal">
                         {b.status}
                       </span>
                     </div>
                   </div>
-                ))
-              )}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
-        {/* Tab 4: Saved Courses & Teachers */}
+        {/* Tab 4: Saved Courses */}
         {activeTab === 'saved' && (
           <div className="space-y-6">
-            <div>
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700 mb-3">
-                Bookmarked Courses ({savedCourses.length})
-              </h3>
-              {savedCourses.length === 0 ? (
-                <p className="text-xs text-slate-400">No saved courses yet.</p>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {savedCourses.map((c: any) => (
-                    <Link
-                      key={c._id}
-                      to={`/courses/${c.slug || c._id}`}
-                      className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-sm hover:border-purple-300 transition flex items-center gap-3"
-                    >
-                      <img src={c.thumbnail} alt={c.title} className="w-12 h-12 rounded-lg object-cover" />
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-slate-900 truncate">{c.title}</p>
-                        <p className="text-[11px] text-purple-600 font-semibold">₹{c.price}</p>
-                      </div>
-                    </Link>
-                  ))}
+            <h3 className="font-display font-black text-xl text-forest">BOOKMARKED ARTWORKS & SAVED RESIDENTS</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {savedCourses.map((course: Course) => (
+                <div key={course._id} className="p-4 bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-2">
+                  <h4 className="font-display font-black text-forest text-base">{course.title}</h4>
+                  <p className="font-sans text-xs text-charcoal/70 line-clamp-2">{course.description}</p>
+                  <Link
+                    to={`/courses/${course.slug || course._id}`}
+                    className="inline-block mt-2 font-mono text-xs font-bold uppercase text-forest hover:text-tangerine"
+                  >
+                    View Studio Exhibit →
+                  </Link>
                 </div>
-              )}
-            </div>
-
-            <div>
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700 mb-3">
-                Saved Instructors ({savedTeachers.length})
-              </h3>
-              {savedTeachers.length === 0 ? (
-                <p className="text-xs text-slate-400">No saved teachers yet.</p>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {savedTeachers.map((t: any) => (
-                    <Link
-                      key={t._id}
-                      to={`/teachers/${t._id}`}
-                      className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-sm hover:border-purple-300 transition flex items-center gap-3"
-                    >
-                      <img src={t.avatar} alt={t.name} className="w-10 h-10 rounded-full object-cover" />
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-slate-900 truncate">{t.name}</p>
-                        <p className="text-[11px] text-slate-500 truncate">{t.bio || 'Instructor'}</p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              )}
+              ))}
             </div>
           </div>
         )}
 
-        {/* Tab 5: Payment Receipts */}
+        {/* Tab 5: Payments */}
         {activeTab === 'payments' && (
-          <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
-            <div className="p-4 border-b border-slate-100 font-bold text-xs text-slate-700 uppercase tracking-wider">
-              Transaction Records
+          <div className="bg-gallery-canvas border-2 border-charcoal shadow-brutal overflow-hidden">
+            <div className="p-4 bg-gallery-mat border-b-2 border-charcoal font-mono text-xs font-bold uppercase text-charcoal">
+              OFFICIAL PAYMENT RECEIPTS & RAZORPAY VERIFICATIONS
             </div>
-            <div className="divide-y divide-slate-100">
-              {payments.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-400">No payment receipts found.</div>
-              ) : (
-                payments.map((p: PaymentTransaction) => (
-                  <div key={p._id} className="p-4 flex items-center justify-between text-xs hover:bg-slate-50 transition">
+            {payments.length === 0 ? (
+              <div className="p-8 text-center font-mono text-xs uppercase text-charcoal/60">
+                NO PAYMENT RECEIPTS AVAILABLE
+              </div>
+            ) : (
+              <div className="divide-y-2 border-charcoal/20">
+                {payments.map((p: any) => (
+                  <div key={p._id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono text-xs">
                     <div>
-                      <p className="font-bold text-slate-900">Receipt #{p.receipt || p._id.slice(-8)}</p>
-                      <p className="text-slate-500 text-[11px] mt-0.5">
-                        Order: {p.orderId} • {new Date(p.createdAt).toLocaleDateString()}
-                      </p>
+                      <p className="font-bold text-forest">ORDER ID: {p.razorpayOrderId || p._id}</p>
+                      <p className="text-[10px] text-charcoal/60">{new Date(p.createdAt).toLocaleString()} • RAZORPAY VERIFIED</p>
                     </div>
-                    <div className="text-right">
-                      <span className="font-bold text-slate-900 block">₹{p.amount}</span>
-                      <span className="text-emerald-600 font-bold text-[10px] uppercase">
-                        {p.status}
+                    <div className="flex items-center gap-3">
+                      <span className="font-black text-base text-forest">₹{p.amount}</span>
+                      <span className="px-2 py-0.5 text-[10px] font-bold uppercase bg-acid border border-charcoal">
+                        PAID
                       </span>
                     </div>
                   </div>
-                ))
-              )}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -439,12 +413,11 @@ export const LearnerDashboard: React.FC = () => {
       {/* Jitsi Meeting Modal */}
       {activeMeetingClass && (
         <JitsiMeetingModal
-          isOpen={Boolean(activeMeetingClass)}
-          onClose={() => setActiveMeetingClass(null)}
+          isOpen={!!activeMeetingClass}
           liveClass={activeMeetingClass}
+          onClose={() => setActiveMeetingClass(null)}
         />
       )}
     </div>
   );
 };
-

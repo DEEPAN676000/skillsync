@@ -14,6 +14,8 @@ import {
   Search,
   Check,
   Trash2,
+  Palette,
+  Sparkles,
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
@@ -107,8 +109,11 @@ export const AdminDashboard: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-purple-600 border-t-transparent rounded-full animate-spin"></div>
+      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-gallery">
+        <div className="w-12 h-12 border-4 border-charcoal border-t-acid rounded-full animate-spin"></div>
+        <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal/70">
+          Mounting Curatorial Control Board...
+        </p>
       </div>
     );
   }
@@ -122,38 +127,47 @@ export const AdminDashboard: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="min-h-screen bg-gallery text-charcoal py-8 sm:py-12 relative overflow-hidden">
+      {/* Decorative graffiti accent stamps */}
+      <div className="absolute top-12 right-6 pointer-events-none opacity-10 select-none hidden lg:block">
+        <span className="font-graffiti text-9xl text-charcoal transform rotate-12 block">
+          CURATOR
+        </span>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 relative z-10">
         {/* Header */}
-        <div className="bg-slate-900 text-white p-6 sm:p-8 rounded-3xl shadow-xl flex items-center justify-between">
+        <div className="bg-forest text-gallery-canvas p-6 sm:p-8 rounded-2xl border-2 border-charcoal shadow-brutal-lg flex items-center justify-between relative">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-purple-600/30 text-purple-400 border border-purple-500/40 flex items-center justify-center font-bold">
-              <ShieldAlert className="w-6 h-6" />
+            <div className="w-14 h-14 rounded-xl bg-acid text-charcoal border-2 border-charcoal flex items-center justify-center font-bold shadow-brutal-sm">
+              <ShieldAlert className="w-7 h-7" />
             </div>
             <div>
-              <span className="text-xs font-bold text-purple-400 uppercase tracking-wider">
-                Administrator Center
+              <span className="font-mono text-xs font-bold text-acid uppercase tracking-wider block">
+                CHIEF CURATOR BOARD
               </span>
-              <h1 className="text-2xl sm:text-3xl font-black">SkillSync Platform Control</h1>
+              <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-white">
+                SkillSync Curatorial & Moderation Control
+              </h1>
             </div>
           </div>
         </div>
 
         {/* Dashboard Tabs */}
-        <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
+        <div className="flex items-center gap-2 border-b-2 border-charcoal pb-3 overflow-x-auto">
           {[
-            { id: 'stats', label: 'Platform Statistics' },
-            { id: 'verifications', label: `Teacher Verifications (${verifications.length})` },
-            { id: 'reports', label: `Moderation Reports (${reports.length})` },
-            { id: 'users', label: `User Management (${users.length})` },
+            { id: 'stats', label: 'Platform Ledger' },
+            { id: 'verifications', label: `Artist Appraisals (${verifications.length})` },
+            { id: 'reports', label: `Critique Moderation (${reports.length})` },
+            { id: 'users', label: `Atelier Roster (${users.length})` },
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold shrink-0 transition ${
+              className={`px-4 py-2.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider shrink-0 transition-all ${
                 activeTab === tab.id
-                  ? 'bg-purple-600 text-white shadow-md shadow-purple-500/20'
-                  : 'text-slate-600 hover:bg-white hover:text-slate-900'
+                  ? 'bg-charcoal text-acid border-2 border-charcoal shadow-brutal-sm'
+                  : 'bg-gallery-canvas text-charcoal hover:bg-gallery-mat border-2 border-transparent hover:border-charcoal/30'
               }`}
             >
               {tab.label}
@@ -164,64 +178,66 @@ export const AdminDashboard: React.FC = () => {
         {/* Tab 1: Stats */}
         {activeTab === 'stats' && stats && (
           <div className="space-y-8">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-1">
-                <span className="text-xs font-bold text-slate-400 uppercase">Total Users</span>
-                <p className="text-3xl font-black text-slate-900">{stats.totalUsers}</p>
-                <p className="text-[11px] text-slate-500">
-                  {stats.totalTeachers} Teachers • {stats.totalLearners} Learners
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              <div className="p-6 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-1">
+                <span className="font-mono text-xs font-bold text-charcoal/60 uppercase">Registered Creators</span>
+                <p className="text-3xl font-display font-extrabold text-charcoal">{stats.totalUsers}</p>
+                <p className="font-mono text-[11px] text-charcoal/70">
+                  {stats.totalTeachers} Masters • {stats.totalLearners} Apprentices
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-1">
-                <span className="text-xs font-bold text-slate-400 uppercase">Gross Platform Volume</span>
-                <p className="text-3xl font-black text-slate-900">
+              <div className="p-6 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-1">
+                <span className="font-mono text-xs font-bold text-charcoal/60 uppercase">Gross Platform Volume</span>
+                <p className="text-3xl font-display font-extrabold text-charcoal">
                   ₹{stats.totalRevenue.toLocaleString()}
                 </p>
-                <p className="text-[11px] text-emerald-600 font-semibold">Processed via Razorpay</p>
+                <p className="font-mono text-[11px] text-forest font-bold">Processed via Razorpay Ledger</p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-1">
-                <span className="text-xs font-bold text-slate-400 uppercase">Courses & Videos</span>
-                <p className="text-3xl font-black text-slate-900">
+              <div className="p-6 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-1">
+                <span className="font-mono text-xs font-bold text-charcoal/60 uppercase">Exhibitions & Reels</span>
+                <p className="text-3xl font-display font-extrabold text-charcoal">
                   {stats.totalCourses + stats.totalVideos}
                 </p>
-                <p className="text-[11px] text-slate-500">
-                  {stats.totalCourses} Masterclasses • {stats.totalVideos} Reels
+                <p className="font-mono text-[11px] text-charcoal/70">
+                  {stats.totalCourses} Masterclasses • {stats.totalVideos} Street Drops
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-1">
-                <span className="text-xs font-bold text-slate-400 uppercase">Pending Actions</span>
-                <p className="text-3xl font-black text-amber-600">
+              <div className="p-6 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-1">
+                <span className="font-mono text-xs font-bold text-charcoal/60 uppercase">Pending Actions</span>
+                <p className="text-3xl font-display font-extrabold text-tangerine">
                   {stats.pendingVerifications + stats.pendingReports}
                 </p>
-                <p className="text-[11px] text-slate-500">
-                  {stats.pendingVerifications} Verifications • {stats.pendingReports} Reports
+                <p className="font-mono text-[11px] text-charcoal/70">
+                  {stats.pendingVerifications} Appraisals • {stats.pendingReports} Flags
                 </p>
               </div>
             </div>
 
             {/* Recent Transactions Table */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
-              <div className="p-4 border-b border-slate-100 font-bold text-xs text-slate-700 uppercase tracking-wider">
-                Recent Completed Transactions
+            <div className="bg-gallery-canvas rounded-2xl border-2 border-charcoal overflow-hidden shadow-brutal">
+              <div className="p-5 border-b-2 border-charcoal bg-gallery-mat font-mono font-bold text-xs text-charcoal uppercase tracking-wider">
+                Recent Completed Acquisitions
               </div>
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y-2 divide-charcoal/10">
                 {stats.recentPayments?.map((p: any) => (
-                  <div key={p._id} className="p-4 flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-3">
-                      <img src={p.user?.avatar} alt={p.user?.name} className="w-8 h-8 rounded-full object-cover" />
+                  <div key={p._id} className="p-4 sm:p-5 flex items-center justify-between text-xs hover:bg-gallery-mat/40 transition">
+                    <div className="flex items-center gap-3.5">
+                      <img src={p.user?.avatar} alt={p.user?.name} className="w-9 h-9 rounded-lg object-cover border border-charcoal shadow-brutal-sm" />
                       <div>
-                        <p className="font-bold text-slate-900">{p.user?.name}</p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="font-display font-bold text-sm text-charcoal">{p.user?.name}</p>
+                        <p className="font-mono text-[11px] text-charcoal/60">
                           {p.itemType.toUpperCase()} • Receipt #{p.receipt}
                         </p>
                       </div>
                     </div>
                     <div className="text-right">
-                      <span className="font-bold text-slate-900 block">₹{p.amount}</span>
-                      <span className="text-[10px] text-emerald-600 font-bold uppercase">{p.status}</span>
+                      <span className="font-mono font-bold text-sm text-charcoal block">₹{p.amount}</span>
+                      <span className="inline-block px-2 py-0.5 rounded-full bg-acid text-charcoal font-mono text-[10px] font-bold uppercase border border-charcoal">
+                        {p.status}
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -232,13 +248,15 @@ export const AdminDashboard: React.FC = () => {
 
         {/* Tab 2: Verifications Queue */}
         {activeTab === 'verifications' && (
-          <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
-            <div className="p-4 border-b border-slate-100 font-bold text-xs text-slate-700 uppercase tracking-wider">
-              Instructor Verification Requests
+          <div className="bg-gallery-canvas rounded-2xl border-2 border-charcoal overflow-hidden shadow-brutal">
+            <div className="p-5 border-b-2 border-charcoal bg-gallery-mat font-mono font-bold text-xs text-charcoal uppercase tracking-wider">
+              Resident Master Appraisal Queue
             </div>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y-2 divide-charcoal/10">
               {verifications.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-400">No pending verification requests.</div>
+                <div className="p-10 text-center font-mono text-xs text-charcoal/60 italic">
+                  No pending artist dossiers for appraisal.
+                </div>
               ) : (
                 verifications.map((item: any) => (
                   <div key={item._id} className="p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -246,25 +264,25 @@ export const AdminDashboard: React.FC = () => {
                       <img
                         src={item.user?.avatar}
                         alt={item.user?.name}
-                        className="w-14 h-14 rounded-2xl object-cover ring-2 ring-purple-100"
+                        className="w-14 h-14 rounded-xl object-cover border-2 border-charcoal shadow-brutal-sm"
                       />
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <h4 className="font-bold text-sm text-slate-900">{item.user?.name}</h4>
+                          <h4 className="font-display font-bold text-base text-charcoal">{item.user?.name}</h4>
                           <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                            className={`px-2.5 py-0.5 rounded font-mono text-[10px] font-bold uppercase border border-charcoal ${
                               item.verificationStatus === 'verified'
-                                ? 'bg-emerald-50 text-emerald-700'
+                                ? 'bg-acid text-charcoal'
                                 : item.verificationStatus === 'rejected'
-                                ? 'bg-red-50 text-red-700'
-                                : 'bg-amber-50 text-amber-700'
+                                ? 'bg-rose/40 text-charcoal'
+                                : 'bg-tangerine/30 text-charcoal'
                             }`}
                           >
                             {item.verificationStatus}
                           </span>
                         </div>
-                        <p className="text-xs text-purple-700 font-semibold">{item.title}</p>
-                        <p className="text-xs text-slate-600 max-w-xl">{item.verificationNote || item.bio}</p>
+                        <p className="font-mono text-xs text-forest font-bold">{item.title}</p>
+                        <p className="font-sans text-xs text-charcoal/80 max-w-xl">{item.verificationNote || item.bio}</p>
 
                         {item.verificationDocuments?.map((doc: any, i: number) => (
                           <a
@@ -272,26 +290,26 @@ export const AdminDashboard: React.FC = () => {
                             href={doc.fileUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-purple-600 font-bold underline mt-1 mr-3"
+                            className="inline-flex items-center gap-1 font-mono text-xs text-forest font-bold underline mt-1 mr-3"
                           >
-                            <FileText className="w-3.5 h-3.5" /> View Document {i + 1}
+                            <FileText className="w-3.5 h-3.5" /> View Dossier Document {i + 1}
                           </a>
                         ))}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2.5 shrink-0">
                       <button
                         onClick={() => handleVerification(item._id, 'verified')}
-                        className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-xl bg-acid hover:bg-acid/90 text-charcoal font-mono font-bold text-xs border-2 border-charcoal shadow-brutal-sm transition flex items-center gap-1.5"
                       >
-                        <CheckCircle2 className="w-4 h-4" /> Approve
+                        <CheckCircle2 className="w-4 h-4 text-forest" /> Approve Master
                       </button>
                       <button
                         onClick={() => handleVerification(item._id, 'rejected', 'Document does not meet requirements')}
-                        className="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs transition flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-xl bg-white hover:bg-gallery-mat text-charcoal font-mono font-bold text-xs border-2 border-charcoal shadow-brutal-sm transition flex items-center gap-1.5"
                       >
-                        <XCircle className="w-4 h-4" /> Reject
+                        <XCircle className="w-4 h-4 text-tangerine" /> Reject
                       </button>
                     </div>
                   </div>
@@ -303,41 +321,43 @@ export const AdminDashboard: React.FC = () => {
 
         {/* Tab 3: Reports Queue */}
         {activeTab === 'reports' && (
-          <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
-            <div className="p-4 border-b border-slate-100 font-bold text-xs text-slate-700 uppercase tracking-wider">
-              Content Moderation Queue
+          <div className="bg-gallery-canvas rounded-2xl border-2 border-charcoal overflow-hidden shadow-brutal">
+            <div className="p-5 border-b-2 border-charcoal bg-gallery-mat font-mono font-bold text-xs text-charcoal uppercase tracking-wider">
+              Studio Content Moderation Queue
             </div>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y-2 divide-charcoal/10">
               {reports.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-400">No moderation reports pending.</div>
+                <div className="p-10 text-center font-mono text-xs text-charcoal/60 italic">
+                  No moderation reports currently pending.
+                </div>
               ) : (
                 reports.map((r: any) => (
                   <div key={r._id} className="p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="px-2 py-0.5 rounded bg-red-50 text-red-700 font-bold text-[10px] uppercase">
+                        <span className="px-2 py-0.5 rounded bg-rose/40 border border-charcoal font-mono font-bold text-[10px] uppercase text-charcoal">
                           Target: {r.targetType}
                         </span>
-                        <span className="text-xs text-slate-400">
+                        <span className="font-mono text-xs text-charcoal/60">
                           Reported by {r.reporter?.name || 'Anonymous User'}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-800 font-bold">Reason: {r.reason}</p>
-                      <p className="text-[11px] text-slate-400">Status: {r.status}</p>
+                      <p className="font-sans text-xs text-charcoal font-bold">Reason: {r.reason}</p>
+                      <p className="font-mono text-[11px] text-charcoal/60">Status: {r.status}</p>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={() => handleReportAction(r._id, 'hide_content')}
-                        className="px-3.5 py-1.5 rounded-xl bg-red-600 text-white font-bold text-xs hover:bg-red-700 transition"
+                        className="px-3.5 py-2 rounded-xl bg-charcoal text-acid font-mono font-bold text-xs border-2 border-charcoal shadow-brutal hover:bg-forest transition"
                       >
                         Hide Content & Resolve
                       </button>
                       <button
                         onClick={() => handleReportAction(r._id, 'dismiss')}
-                        className="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 transition"
+                        className="px-3.5 py-2 rounded-xl bg-white text-charcoal font-mono font-bold text-xs border-2 border-charcoal shadow-brutal-sm hover:bg-gallery-mat transition"
                       >
-                        Dismiss Report
+                        Dismiss Flag
                       </button>
                     </div>
                   </div>
@@ -349,72 +369,72 @@ export const AdminDashboard: React.FC = () => {
 
         {/* Tab 4: Users */}
         {activeTab === 'users' && (
-          <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
-            <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div className="relative w-full sm:w-64">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+          <div className="bg-gallery-canvas rounded-2xl border-2 border-charcoal overflow-hidden shadow-brutal">
+            <div className="p-5 border-b-2 border-charcoal bg-gallery-mat flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="relative w-full sm:w-72">
+                <Search className="w-4 h-4 text-forest absolute left-3 top-3" />
                 <input
                   type="text"
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
-                  placeholder="Search users..."
-                  className="w-full text-xs rounded-xl bg-slate-50 border border-slate-200 pl-9 pr-3 py-2 outline-none"
+                  placeholder="Search creators..."
+                  className="w-full font-mono text-xs rounded-xl bg-white border-2 border-charcoal pl-9 pr-3 py-2 outline-none shadow-brutal-sm"
                 />
               </div>
 
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
-                className="text-xs rounded-xl border border-slate-200 p-2 bg-slate-50 text-slate-700 outline-none"
+                className="font-mono text-xs font-bold rounded-xl border-2 border-charcoal p-2 bg-white text-charcoal outline-none shadow-brutal-sm"
               >
-                <option value="all">All Roles</option>
-                <option value="learner">Learners</option>
-                <option value="teacher">Teachers</option>
-                <option value="admin">Admins</option>
+                <option value="all">All Studio Roles</option>
+                <option value="learner">Apprentices</option>
+                <option value="teacher">Masters</option>
+                <option value="admin">Curators</option>
               </select>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 uppercase font-bold text-[10px]">
+              <table className="w-full text-left text-xs font-mono">
+                <thead className="bg-gallery-mat border-b-2 border-charcoal text-charcoal uppercase font-bold text-[10px]">
                   <tr>
-                    <th className="p-4">User</th>
-                    <th className="p-4">Role</th>
-                    <th className="p-4">Joined</th>
+                    <th className="p-4">Creator</th>
+                    <th className="p-4">Studio Role</th>
+                    <th className="p-4">Registered</th>
                     <th className="p-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y-2 divide-charcoal/10 bg-white">
                   {filteredUsers.map((u: any) => (
-                    <tr key={u._id} className="hover:bg-slate-50/70 transition">
+                    <tr key={u._id} className="hover:bg-gallery-mat/30 transition">
                       <td className="p-4 flex items-center gap-3">
-                        <img src={u.avatar} alt={u.name} className="w-8 h-8 rounded-full object-cover" />
+                        <img src={u.avatar} alt={u.name} className="w-8 h-8 rounded-lg object-cover border border-charcoal shadow-brutal-sm" />
                         <div>
-                          <p className="font-bold text-slate-900">{u.name}</p>
-                          <p className="text-slate-500 text-[11px]">{u.email}</p>
+                          <p className="font-display font-bold text-sm text-charcoal">{u.name}</p>
+                          <p className="font-mono text-charcoal/60 text-[11px]">{u.email}</p>
                         </div>
                       </td>
                       <td className="p-4">
                         <select
                           value={u.role}
                           onChange={(e) => handleRoleChange(u._id, e.target.value)}
-                          className="text-xs font-semibold rounded-lg border border-slate-200 px-2 py-1 bg-white"
+                          className="font-mono text-xs font-bold rounded-lg border-2 border-charcoal px-2.5 py-1 bg-gallery-canvas shadow-brutal-sm"
                         >
-                          <option value="learner">Learner</option>
-                          <option value="teacher">Teacher</option>
-                          <option value="admin">Admin</option>
+                          <option value="learner">Apprentice</option>
+                          <option value="teacher">Master</option>
+                          <option value="admin">Curator</option>
                         </select>
                       </td>
-                      <td className="p-4 text-slate-500">
+                      <td className="p-4 text-charcoal/70">
                         {new Date(u.createdAt).toLocaleDateString()}
                       </td>
                       <td className="p-4 text-right">
                         <button
                           onClick={() => handleDeleteUser(u._id)}
-                          className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition"
-                          title="Delete user"
+                          className="p-2 text-rose hover:bg-rose/20 rounded-lg border border-transparent hover:border-charcoal transition"
+                          title="Expel user"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-4 h-4 text-tangerine" />
                         </button>
                       </td>
                     </tr>
@@ -428,4 +448,3 @@ export const AdminDashboard: React.FC = () => {
     </div>
   );
 };
-
