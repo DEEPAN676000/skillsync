@@ -181,11 +181,10 @@ export const AdminDashboard: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`px-4 py-2.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider shrink-0 transition-all ${
-                activeTab === tab.id
-                  ? 'bg-charcoal text-acid border-2 border-charcoal shadow-brutal-sm'
-                  : 'bg-gallery-canvas text-charcoal hover:bg-gallery-mat border-2 border-transparent hover:border-charcoal/30'
-              }`}
+              className={`px-4 py-2.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider shrink-0 transition-all ${activeTab === tab.id
+                ? 'bg-charcoal text-acid border-2 border-charcoal shadow-brutal-sm'
+                : 'bg-gallery-canvas text-charcoal hover:bg-gallery-mat border-2 border-transparent hover:border-charcoal/30'
+                }`}
             >
               {tab.label}
             </button>
@@ -291,15 +290,14 @@ export const AdminDashboard: React.FC = () => {
                           <div className="flex items-center gap-2">
                             <h4 className="font-display font-bold text-base text-charcoal">{item.user?.name}</h4>
                             <span
-                              className={`px-2.5 py-0.5 rounded font-mono text-[10px] font-bold uppercase border border-charcoal ${
-                                item.verificationStatus === 'approved' || item.verificationStatus === 'verified'
-                                  ? 'bg-acid text-charcoal'
-                                  : item.verificationStatus === 'rejected'
+                              className={`px-2.5 py-0.5 rounded font-mono text-[10px] font-bold uppercase border border-charcoal ${item.verificationStatus === 'approved' || item.verificationStatus === 'verified'
+                                ? 'bg-acid text-charcoal'
+                                : item.verificationStatus === 'rejected'
                                   ? 'bg-rose text-charcoal'
                                   : item.verificationStatus === 'info_required'
-                                  ? 'bg-lavender text-charcoal'
-                                  : 'bg-tangerine text-white'
-                              }`}
+                                    ? 'bg-lavender text-charcoal'
+                                    : 'bg-tangerine text-white'
+                                }`}
                             >
                               {item.verificationStatus?.replace('_', ' ').toUpperCase()}
                             </span>
@@ -465,10 +463,10 @@ export const AdminDashboard: React.FC = () => {
                 <p className="text-3xl font-display font-extrabold text-tangerine">
                   {demos.filter((d) => d.status === 'completed').length > 0
                     ? `${Math.round(
-                        (demos.filter((d) => d.learnerFeedback === 'enrolled').length /
-                          demos.filter((d) => d.status === 'completed').length) *
-                          100
-                      )}%`
+                      (demos.filter((d) => d.learnerFeedback === 'enrolled').length /
+                        demos.filter((d) => d.status === 'completed').length) *
+                      100
+                    )}%`
                     : '100%'}
                 </p>
                 <p className="font-mono text-[10px] text-charcoal/60">Trial to Paid Enrolment</p>
@@ -485,11 +483,10 @@ export const AdminDashboard: React.FC = () => {
                   <button
                     key={s}
                     onClick={() => setDemoStatusFilter(s)}
-                    className={`px-3 py-1 font-mono text-xs font-bold uppercase rounded border border-charcoal transition ${
-                      demoStatusFilter === s
-                        ? 'bg-acid text-charcoal shadow-brutal-sm -rotate-1'
-                        : 'bg-white text-charcoal/70 hover:bg-gallery-mat'
-                    }`}
+                    className={`px-3 py-1 font-mono text-xs font-bold uppercase rounded border border-charcoal transition ${demoStatusFilter === s
+                      ? 'bg-acid text-charcoal shadow-brutal-sm -rotate-1'
+                      : 'bg-white text-charcoal/70 hover:bg-gallery-mat'
+                      }`}
                   >
                     {s}
                   </button>
@@ -535,15 +532,14 @@ export const AdminDashboard: React.FC = () => {
                           </td>
                           <td className="p-3.5">
                             <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border border-charcoal ${
-                                demo.status === 'accepted'
-                                  ? 'bg-lavender text-charcoal'
-                                  : demo.status === 'completed'
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border border-charcoal ${demo.status === 'accepted'
+                                ? 'bg-lavender text-charcoal'
+                                : demo.status === 'completed'
                                   ? 'bg-acid text-charcoal'
                                   : demo.status === 'rejected'
-                                  ? 'bg-rose text-charcoal'
-                                  : 'bg-gallery-mat text-charcoal'
-                              }`}
+                                    ? 'bg-rose text-charcoal'
+                                    : 'bg-gallery-mat text-charcoal'
+                                }`}
                             >
                               {demo.status}
                             </span>

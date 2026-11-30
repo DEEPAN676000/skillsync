@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
 import API from '../services/api.js';
 import {
@@ -25,6 +25,7 @@ import { EducationItem, ApplicationDocument } from '../types/index.js';
 export const InstructorRegisterPage: React.FC = () => {
   const { user, login } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   // If already applied or existing status
   const [existingStatus, setExistingStatus] = useState<string | null>(null);
@@ -36,6 +37,7 @@ export const InstructorRegisterPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [demoSuccessMsg, setDemoSuccessMsg] = useState('');
 
   // Step 1: Personal Info
   const [personalInfo, setPersonalInfo] = useState({
@@ -97,6 +99,84 @@ export const InstructorRegisterPage: React.FC = () => {
   ]);
 
   const [declarationAgreed, setDeclarationAgreed] = useState(false);
+
+  // One-Click Demo Autofill: Master (Elena Rostova) Across All 6 Steps
+  const handleAutofillElena = () => {
+    setExistingStatus(null);
+    setPersonalInfo({
+      fullName: 'Elena Rostova',
+      email: 'elena.violin@skillsync.com',
+      password: 'password123',
+      phone: '+91 98111 22334',
+      dob: '1990-05-15',
+      gender: 'Female',
+      location: 'Vienna, Austria',
+      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=300',
+      intro: 'Concert Violinist & Master Music Educator with over 12 years of performance and orchestra experience.',
+    });
+    setEducationList([
+      {
+        degree: "Master of Music",
+        fieldOfStudy: "Violin Performance",
+        institution: "The Juilliard School",
+        graduationYear: 2014,
+        grade: "Distinction",
+      },
+      {
+        degree: "Bachelor of Arts",
+        fieldOfStudy: "Music Theory",
+        institution: "Royal Academy of Music",
+        graduationYear: 2012,
+        grade: "First Class",
+      },
+    ]);
+    setExperience({
+      totalYears: 12,
+      currentRole: "Concertmaster & Senior Music Educator",
+      company: "Vienna Chamber Orchestra",
+      experienceSummary: "Extensive experience conducting masterclasses worldwide and preparing students for conservatory auditions.",
+    });
+    setTeachingInfo({
+      primarySkills: ['Violin Technique', 'Bowing Mastery'],
+      secondarySkills: ['Music Theory', 'Ear Training'],
+      sampleCourseTitle: 'Mastering the Violin: From First Note to Expressive Vibrato',
+      sampleCourseDescription: 'Comprehensive step-by-step masterclass covering ergonomic posture, intonation, and tone.',
+      targetAudience: 'Beginner & Intermediate violinists',
+      teachingMode: 'online',
+      preferredLanguages: ['English', 'Russian', 'Italian'],
+      weeklyAvailabilityHours: 16,
+      expectedHourlyRate: 1200,
+    });
+    setDocuments([
+      {
+        documentType: 'resume',
+        title: 'Elena_Rostova_Curriculum_Vitae.pdf',
+        fileUrl: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+        fileName: 'Elena_Rostova_CV.pdf',
+        uploadedAt: '2026-01-10T00:00:00.000Z',
+      },
+      {
+        documentType: 'education_cert',
+        title: 'Juilliard_Master_Degree_Certificate.pdf',
+        fileUrl: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+        fileName: 'Juilliard_Diploma.pdf',
+        uploadedAt: '2026-01-10T00:00:00.000Z',
+      },
+    ]);
+    setDeclarationAgreed(true);
+    setErrorMsg('');
+    setDemoSuccessMsg('Populated with Master (Elena Rostova) demo credentials across all 6 steps! All fields editable.');
+  };
+
+  useEffect(() => {
+    if (searchParams.get('demo') === 'elena') {
+      handleAutofillElena();
+      const stepParam = Number(searchParams.get('step'));
+      if (stepParam && stepParam >= 1 && stepParam <= 6) {
+        setCurrentStep(stepParam);
+      }
+    }
+  }, [searchParams]);
 
   // Check if current user has an application
   useEffect(() => {
@@ -327,6 +407,36 @@ export const InstructorRegisterPage: React.FC = () => {
             </div>
           </div>
 
+          {/* Quick Demo Studio Passes Helper */}
+          <div className="p-4 rounded-xl bg-gallery-mat border-2 border-charcoal text-xs space-y-2.5 shadow-brutal-sm">
+            <p className="font-mono text-[11px] font-bold flex items-center gap-1.5 text-charcoal uppercase">
+              <Sparkles className="w-3.5 h-3.5 text-forest" /> Quick Demo Studio Passes:
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => navigate('/register/learner?demo=david')}
+                className="px-3 py-1.5 rounded-lg bg-white text-charcoal font-mono text-xs font-bold border border-charcoal hover:bg-acid transition shadow-brutal-sm flex items-center gap-1.5"
+              >
+                <span>Apprentice (David)</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleAutofillElena}
+                className="px-3 py-1.5 rounded-lg bg-acid text-charcoal font-mono text-xs font-bold border-2 border-charcoal shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] transition flex items-center gap-1.5"
+              >
+                <Sparkles className="w-3 h-3 text-forest" />
+                <span>Master (Elena) – Edit 6-Step Dossier</span>
+              </button>
+            </div>
+            {demoSuccessMsg && (
+              <div className="text-[11px] font-mono font-bold text-forest bg-acid/40 px-2.5 py-1 rounded border border-forest/30 flex items-center gap-1.5">
+                <CheckCircle className="w-3.5 h-3.5 text-forest shrink-0" />
+                <span>{demoSuccessMsg}</span>
+              </div>
+            )}
+          </div>
+
           {/* Status Progression Bar */}
           <div className="space-y-4 bg-gallery-mat/50 p-6 rounded-xl border border-charcoal/20">
             <h3 className="font-mono text-xs uppercase tracking-widest font-bold text-charcoal">
@@ -494,6 +604,36 @@ export const InstructorRegisterPage: React.FC = () => {
               <span className="block text-[10px] uppercase font-bold text-charcoal/70">Step Progress</span>
               <span className="text-xl font-black text-forest">{currentStep} of 6</span>
             </div>
+          </div>
+
+          {/* Quick Demo Studio Passes Helper */}
+          <div className="mt-6 p-4 rounded-xl bg-gallery-mat border-2 border-charcoal text-xs space-y-2.5 shadow-brutal-sm">
+            <p className="font-mono text-[11px] font-bold flex items-center gap-1.5 text-charcoal uppercase">
+              <Sparkles className="w-3.5 h-3.5 text-forest" /> Quick Demo Studio Passes:
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => navigate('/register/learner?demo=david')}
+                className="px-3 py-1.5 rounded-lg bg-white text-charcoal font-mono text-xs font-bold border border-charcoal hover:bg-acid transition shadow-brutal-sm flex items-center gap-1.5"
+              >
+                <span>Apprentice (David)</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleAutofillElena}
+                className="px-3 py-1.5 rounded-lg bg-acid text-charcoal font-mono text-xs font-bold border-2 border-charcoal shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] transition flex items-center gap-1.5"
+              >
+                <Sparkles className="w-3 h-3 text-forest" />
+                <span>Master (Elena)</span>
+              </button>
+            </div>
+            {demoSuccessMsg && (
+              <div className="text-[11px] font-mono font-bold text-forest bg-acid/40 px-2.5 py-1 rounded border border-forest/30 flex items-center gap-1.5">
+                <CheckCircle className="w-3.5 h-3.5 text-forest shrink-0" />
+                <span>{demoSuccessMsg}</span>
+              </div>
+            )}
           </div>
 
           {/* Step Navigation Tabs */}

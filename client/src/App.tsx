@@ -35,7 +35,11 @@ const AppContent: React.FC = () => {
       {!isLearnPage && <Navbar />}
       <main className="flex-1">
         <Routes>
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={<RoleSelectPage />} />
+          <Route path="/join" element={<RoleSelectPage />} />
+          <Route path="/role-select" element={<RoleSelectPage />} />
+          <Route path="/register" element={<RoleSelectPage />} />
+          <Route path="/home" element={<LandingPage />} />
           <Route path="/explore" element={<ExploreCoursesPage />} />
           <Route path="/courses/:id" element={<CourseDetailPage />} />
           <Route
@@ -50,12 +54,10 @@ const AppContent: React.FC = () => {
           <Route path="/teachers/:id" element={<TeacherProfilePage />} />
           <Route path="/showcase" element={<ShowcaseFeedPage />} />
           <Route path="/live" element={<LiveClassesPage />} />
-          <Route path="/join" element={<RoleSelectPage />} />
-          <Route path="/role-select" element={<RoleSelectPage />} />
           <Route path="/register/teacher" element={<InstructorRegisterPage />} />
+          <Route path="/register/instructor" element={<InstructorRegisterPage />} />
           <Route path="/register/learner" element={<LearnerRegisterPage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RoleSelectPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
 
@@ -86,7 +88,7 @@ const AppContent: React.FC = () => {
           />
 
           {/* Fallback */}
-          <Route path="*" element={<LandingPage />} />
+          <Route path="*" element={<RoleSelectPage />} />
         </Routes>
       </main>
       {!isLearnPage && <Footer />}

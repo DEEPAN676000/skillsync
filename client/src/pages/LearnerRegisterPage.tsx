@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
 import API from '../services/api.js';
 import {
@@ -20,6 +20,7 @@ import {
 export const LearnerRegisterPage: React.FC = () => {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -41,6 +42,35 @@ export const LearnerRegisterPage: React.FC = () => {
   const [customSkill, setCustomSkill] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [demoSuccessMsg, setDemoSuccessMsg] = useState('');
+
+  // One-Click Demo Autofill: Apprentice (David Miller)
+  const handleAutofillDavid = () => {
+    setFormData({
+      name: 'David Miller',
+      email: 'david@example.com',
+      password: 'password123',
+      phone: '+91 98555 66778',
+      location: 'Bengaluru, India',
+      educationalBackground: "Bachelor's Degree",
+      currentProfession: 'Software Engineer',
+      currentSkillLevel: 'beginner',
+      learningGoals: 'Learn classical violin posture and vibrato, balance tech career with creative music.',
+      preferredLearningMode: 'online',
+      preferredLanguages: 'English',
+      availableDays: 'Saturday, Sunday',
+      availableTimings: 'Morning (9 AM - 12 PM)',
+    });
+    setSkillsSelected(['Violin Technique', 'Drawing and Painting', 'Full-Stack TypeScript']);
+    setErrorMsg('');
+    setDemoSuccessMsg('Populated with Apprentice (David Miller) demo profile! All fields editable.');
+  };
+
+  useEffect(() => {
+    if (searchParams.get('demo') === 'david') {
+      handleAutofillDavid();
+    }
+  }, [searchParams]);
 
   const suggestedSkills = [
     'Violin Technique',
@@ -137,6 +167,36 @@ export const LearnerRegisterPage: React.FC = () => {
             <span>{errorMsg}</span>
           </div>
         )}
+
+        {/* Quick Demo Studio Passes Helper */}
+        <div className="p-4 rounded-xl bg-gallery-mat border-2 border-charcoal text-xs space-y-2.5 shadow-brutal-sm">
+          <p className="font-mono text-[11px] font-bold flex items-center gap-1.5 text-charcoal uppercase">
+            <Sparkles className="w-3.5 h-3.5 text-forest" /> Quick Demo Studio Passes:
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={handleAutofillDavid}
+              className="px-3 py-1.5 rounded-lg bg-acid text-charcoal font-mono text-xs font-bold border-2 border-charcoal shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] transition flex items-center gap-1.5"
+            >
+              <Sparkles className="w-3 h-3 text-forest" />
+              <span>Apprentice (David)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/register/teacher?demo=elena')}
+              className="px-3 py-1.5 rounded-lg bg-white text-charcoal font-mono text-xs font-bold border border-charcoal hover:bg-tangerine hover:text-white transition shadow-brutal-sm flex items-center gap-1.5"
+            >
+              <span>Master (Elena)</span>
+            </button>
+          </div>
+          {demoSuccessMsg && (
+            <div className="text-[11px] font-mono font-bold text-forest bg-acid/40 px-2.5 py-1 rounded border border-forest/30 flex items-center gap-1.5">
+              <CheckCircle className="w-3.5 h-3.5 text-forest shrink-0" />
+              <span>{demoSuccessMsg}</span>
+            </div>
+          )}
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Section 1: Account Credentials */}
