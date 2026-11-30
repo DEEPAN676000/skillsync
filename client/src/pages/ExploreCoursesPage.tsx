@@ -5,6 +5,7 @@ import { Course, Category } from '../types/index.js';
 import { CourseCard } from '../components/course/CourseCard.js';
 import { CourseFilters } from '../components/course/CourseFilters.js';
 import { Search, Compass, ChevronLeft, ChevronRight, Sparkles, Palette, Layers } from 'lucide-react';
+import { BubbleText } from '../components/common/BubbleText.js';
 
 export const ExploreCoursesPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -86,32 +87,32 @@ export const ExploreCoursesPage: React.FC = () => {
   const selectedCategoryName = categories.find((c) => c._id === category)?.name;
 
   return (
-    <div className="min-h-screen bg-gallery py-10">
+    <div className="min-h-screen bg-cream py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Banner */}
-        <div className="mb-10 pb-6 border-b-2 border-charcoal/20 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="mb-10 pb-6 border-b-2 border-ink/20 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-acid text-charcoal font-mono text-xs font-bold uppercase tracking-widest border border-charcoal shadow-brutal-sm mb-2">
-              <Palette className="w-3.5 h-3.5 text-forest" /> COURSES // {totalCount} AVAILABLE
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-mustard text-ink font-mono text-xs font-bold uppercase tracking-widest border border-ink shadow-brutal-sm mb-2">
+              <Palette className="w-3.5 h-3.5 text-burgundy" /> THE GALLERY // {totalCount} CLASSES AVAILABLE
             </div>
-            <h1 className="text-4xl sm:text-5xl font-black font-display text-forest tracking-tight">
-              EXPLORE COURSES
+            <h1 className="font-bungee text-3xl sm:text-5xl text-ink tracking-tight">
+              THE GALLERY
             </h1>
-            <p className="font-mono text-xs uppercase text-charcoal/70 tracking-wider mt-1.5">
-              {selectedCategoryName ? `CATEGORY // ${selectedCategoryName.toUpperCase()}` : 'ALL CATEGORIES & SUBJECTS'}
+            <p className="font-sans text-xs sm:text-sm text-ink/70 tracking-wide mt-1.5">
+              {selectedCategoryName ? `CATEGORY // ${selectedCategoryName.toUpperCase()}` : 'Explore hands-on crafts, music masterclasses, and creative disciplines.'}
             </p>
           </div>
 
           {/* Search Bar */}
           <div className="w-full md:w-80">
-            <div className="relative flex items-center bg-gallery-canvas border-2 border-charcoal shadow-brutal p-1.5">
-              <Search className="w-4 h-4 text-charcoal ml-2 mr-1" />
+            <div className="relative flex items-center bg-softwhite border-2 border-ink shadow-brutal p-1.5 rounded-xl">
+              <Search className="w-4 h-4 text-ink ml-2 mr-1" />
               <input
                 type="text"
-                placeholder="Search courses & skills..."
+                placeholder="Search classes & skills..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-transparent font-mono text-xs font-bold text-charcoal outline-none placeholder-charcoal/40"
+                className="w-full bg-transparent font-sans text-xs font-medium text-ink outline-none placeholder-ink/40"
               />
             </div>
           </div>

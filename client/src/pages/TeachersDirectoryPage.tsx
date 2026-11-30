@@ -4,6 +4,7 @@ import API from '../services/api.js';
 import { TeacherProfile, Category } from '../types/index.js';
 import { StarRating } from '../components/common/StarRating.js';
 import { Search, ShieldCheck, Users, ChevronLeft, ChevronRight, Palette, Sparkles, Filter } from 'lucide-react';
+import { BubbleText } from '../components/common/BubbleText.js';
 
 export const TeachersDirectoryPage: React.FC = () => {
   const [teachers, setTeachers] = useState<TeacherProfile[]>([]);
@@ -66,34 +67,27 @@ export const TeachersDirectoryPage: React.FC = () => {
   }, [search, category, minRate, maxRate, rating, verifiedOnly, sort, page]);
 
   return (
-    <div className="min-h-screen bg-gallery text-charcoal py-8 sm:py-12 relative overflow-hidden">
-      {/* Decorative graffiti watermark */}
-      <div className="absolute top-16 right-6 pointer-events-none opacity-10 select-none hidden lg:block">
-        <span className="font-graffiti text-9xl text-charcoal transform rotate-12 block">
-          MASTERS
-        </span>
-      </div>
-
+    <div className="min-h-screen bg-cream text-ink py-8 sm:py-12 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
         {/* Header */}
         <div>
-          <div className="inline-flex items-center gap-2 bg-acid px-3 py-1 rounded-full border-2 border-charcoal font-mono text-xs font-black uppercase tracking-wider shadow-brutal-sm mb-3">
-            <Users className="w-4 h-4 text-charcoal" /> TEACHERS // {totalCount} AVAILABLE
+          <div className="inline-flex items-center gap-2 bg-terracotta text-softwhite px-3 py-1 rounded-full border-2 border-ink font-mono text-xs font-bold uppercase tracking-wider shadow-brutal-sm mb-3">
+            <Users className="w-4 h-4 text-softwhite" /> RESIDENT ARTISTS // {totalCount} INSTRUCTORS
           </div>
-          <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-charcoal tracking-tight">
-            Find Teachers
+          <h1 className="font-bungee text-3xl sm:text-5xl text-ink tracking-tight">
+            RESIDENT ARTISTS
           </h1>
-          <p className="font-mono text-xs sm:text-sm text-charcoal/70 mt-2">
-            Learn directly from {totalCount} verified instructors and specialists through 1-on-1 sessions, free demo classes, and courses.
+          <p className="font-sans text-xs sm:text-sm text-ink/80 mt-2 max-w-2xl leading-relaxed">
+            Learn directly from {totalCount} verified instructors and specialists through 1-on-1 sessions, free demo classes, and creative masterclasses.
           </p>
         </div>
 
         {/* Filter Toolbar */}
-        <div className="bg-gallery-canvas p-5 sm:p-6 rounded-2xl border-2 border-charcoal shadow-brutal space-y-4">
+        <div className="bg-softwhite p-5 sm:p-6 rounded-2xl border-2 border-ink shadow-brutal space-y-4">
           <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
             {/* Search */}
-            <div className="relative w-full md:w-96 flex items-center bg-white rounded-xl border-2 border-charcoal px-3 py-2.5 shadow-brutal-sm">
-              <Search className="w-4 h-4 text-forest mr-2.5 shrink-0" />
+            <div className="relative w-full md:w-96 flex items-center bg-cream rounded-xl border-2 border-ink px-3 py-2.5 shadow-brutal-sm">
+              <Search className="w-4 h-4 text-burgundy mr-2.5 shrink-0" />
               <input
                 type="text"
                 value={search}
@@ -102,7 +96,7 @@ export const TeachersDirectoryPage: React.FC = () => {
                   setPage(1);
                 }}
                 placeholder="Search teacher by name or skill..."
-                className="w-full font-mono text-xs text-charcoal placeholder-charcoal/50 bg-transparent outline-none"
+                className="w-full font-sans text-xs text-ink placeholder-ink/50 bg-transparent outline-none"
               />
             </div>
 

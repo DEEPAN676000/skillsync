@@ -69,29 +69,22 @@ export const LiveClassesPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gallery text-charcoal py-8 sm:py-12 relative overflow-hidden">
-      {/* Decorative graffiti watermark */}
-      <div className="absolute top-16 right-6 pointer-events-none opacity-10 select-none hidden lg:block">
-        <span className="font-graffiti text-9xl text-charcoal transform rotate-12 block">
-          ATELIERS
-        </span>
-      </div>
-
+    <div className="min-h-screen bg-cream text-ink py-8 sm:py-12 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
         {/* Page Header */}
         <div className="text-center max-w-3xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-acid text-charcoal border-2 border-charcoal font-mono text-xs font-black uppercase tracking-wider shadow-brutal-sm">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-burgundy text-softwhite border-2 border-ink font-mono text-xs font-bold uppercase tracking-wider shadow-brutal-sm">
             <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-tangerine opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-tangerine"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-terracotta opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-terracotta"></span>
             </span>
-            SYNCHRONOUS ATELIER SESSIONS • JITSI VIDEO
+            LIVE LEARNING SESSIONS • LIVE VIDEO
           </div>
-          <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-charcoal tracking-tight">
-            Live Masterclasses & Critique Ateliers
+          <h1 className="font-bungee text-3xl sm:text-5xl text-ink tracking-tight">
+            LIVE ATELIERS
           </h1>
-          <p className="font-mono text-xs sm:text-sm text-charcoal/70 leading-relaxed">
-            Pull up an easel in small-group master workshops with live audio-video feedback, real-time technique demos, and high-fidelity video conferencing.
+          <p className="font-sans text-xs sm:text-sm text-ink/80 leading-relaxed max-w-2xl mx-auto">
+            Join scheduled small-group masterclasses with real-time video feedback, interactive technique demonstrations, and direct teacher guidance.
           </p>
         </div>
 

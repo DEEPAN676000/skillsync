@@ -123,48 +123,41 @@ export const ShowcaseFeedPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gallery text-charcoal py-8 sm:py-12 relative overflow-hidden">
-      {/* Decorative graffiti accent stamps */}
-      <div className="absolute top-16 right-6 pointer-events-none opacity-10 select-none hidden lg:block">
-        <span className="font-graffiti text-9xl text-charcoal transform rotate-6 block">
-          STREET REELS
-        </span>
-      </div>
-
+    <div className="min-h-screen bg-cream text-ink py-8 sm:py-12 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 bg-acid px-3 py-1 rounded-full border-2 border-charcoal font-mono text-xs font-black uppercase tracking-wider shadow-brutal-sm mb-3">
-              <Flame className="w-4 h-4 text-tangerine" /> GRAFFITI WALL & REELS
+            <div className="inline-flex items-center gap-2 bg-mustard text-ink px-3 py-1 rounded-full border-2 border-ink font-mono text-xs font-bold uppercase tracking-wider shadow-brutal-sm mb-3">
+              <Sparkles className="w-4 h-4 text-burgundy" /> COMMUNITY GALLERY • REELS
             </div>
-            <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-charcoal tracking-tight">
-              Creative Process & Street Drops
+            <h1 className="font-bungee text-3xl sm:text-5xl text-ink tracking-tight">
+              GRAFFITI WALL
             </h1>
-            <p className="font-mono text-xs sm:text-sm text-charcoal/70 mt-2">
-              Raw atelier techniques, brushwork WIPs, live jams, and fast master tutorials directly from resident masters.
+            <p className="font-sans text-xs sm:text-sm text-ink/80 mt-2 max-w-2xl leading-relaxed">
+              Discover work-in-progress reels, craft demonstrations, master techniques, and student achievements from the community.
             </p>
           </div>
 
           {user && user.role === 'teacher' && (
             <button
               onClick={() => setShowUploadModal(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-mono font-bold text-xs text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-mono font-bold text-xs text-softwhite bg-terracotta hover:bg-terracotta-hover border-2 border-ink shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition"
             >
-              <Plus className="w-4 h-4 stroke-[3]" /> Drop Studio Reel
+              <Plus className="w-4 h-4 stroke-[3]" /> Share Atelier Reel
             </button>
           )}
         </div>
 
         {/* Category Filter Pills & Search */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-gallery-canvas p-4 rounded-2xl border-2 border-charcoal shadow-brutal">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-softwhite p-4 rounded-2xl border-2 border-ink shadow-brutal">
           <div className="flex items-center gap-2 overflow-x-auto w-full pb-2 sm:pb-0 scrollbar-none">
             <button
               onClick={() => setSelectedCategory('')}
               className={`px-4 py-2 rounded-xl font-mono text-xs font-bold shrink-0 transition-all ${
                 selectedCategory === ''
-                  ? 'bg-charcoal text-acid border-2 border-charcoal shadow-brutal-sm'
-                  : 'bg-white text-charcoal border-2 border-charcoal/20 hover:border-charcoal'
+                  ? 'bg-burgundy text-softwhite border-2 border-ink shadow-brutal-sm'
+                  : 'bg-cream text-ink border-2 border-ink/20 hover:border-ink'
               }`}
             >
               ALL REELS
@@ -175,8 +168,8 @@ export const ShowcaseFeedPage: React.FC = () => {
                 onClick={() => setSelectedCategory(c._id)}
                 className={`px-4 py-2 rounded-xl font-mono text-xs font-bold shrink-0 uppercase transition-all ${
                   selectedCategory === c._id
-                    ? 'bg-charcoal text-acid border-2 border-charcoal shadow-brutal-sm'
-                    : 'bg-white text-charcoal border-2 border-charcoal/20 hover:border-charcoal'
+                    ? 'bg-burgundy text-softwhite border-2 border-ink shadow-brutal-sm'
+                    : 'bg-cream text-ink border-2 border-ink/20 hover:border-ink'
                 }`}
               >
                 {c.name}
@@ -184,14 +177,14 @@ export const ShowcaseFeedPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="relative w-full sm:w-72 shrink-0">
-            <Search className="w-4 h-4 text-forest absolute left-3 top-3" />
+          <div className="relative w-full sm:w-64 shrink-0">
+            <Search className="w-4 h-4 text-ink/40 absolute left-3 top-2.5" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search studio drops..."
-              className="w-full font-mono text-xs rounded-xl bg-white border-2 border-charcoal pl-9 pr-3 py-2.5 outline-none shadow-brutal-sm"
+              placeholder="Search reels..."
+              className="w-full pl-9 pr-3 py-1.5 bg-cream rounded-xl border border-ink/30 font-sans text-xs text-ink placeholder-ink/40 outline-none"
             />
           </div>
         </div>

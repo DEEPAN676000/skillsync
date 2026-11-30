@@ -13,8 +13,9 @@ import {
   Phone,
   MapPin,
   Briefcase,
-  GraduationCap,
   AlertCircle,
+  BookOpen,
+  Target,
 } from 'lucide-react';
 
 export const LearnerRegisterPage: React.FC = () => {
@@ -38,14 +39,14 @@ export const LearnerRegisterPage: React.FC = () => {
     availableTimings: 'Morning (9 AM - 12 PM)',
   });
 
-  const [skillsSelected, setSkillsSelected] = useState<string[]>(['Violin Technique', 'Drawing']);
+  const [skillsSelected, setSkillsSelected] = useState<string[]>(['Violin Technique', 'Drawing and Painting']);
   const [customSkill, setCustomSkill] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [demoSuccessMsg, setDemoSuccessMsg] = useState('');
 
-  // One-Click Demo Autofill: Apprentice (David Miller)
-  const handleAutofillDavid = () => {
+  // One-Click Demo Pass Autofill for Learner
+  const handleAutofillLearner = () => {
     setFormData({
       name: 'David Miller',
       email: 'david@example.com',
@@ -63,12 +64,12 @@ export const LearnerRegisterPage: React.FC = () => {
     });
     setSkillsSelected(['Violin Technique', 'Drawing and Painting', 'Full-Stack TypeScript']);
     setErrorMsg('');
-    setDemoSuccessMsg('Populated with David Miller demo profile! All fields are editable.');
+    setDemoSuccessMsg('Sample learner details loaded! All fields are editable.');
   };
 
   useEffect(() => {
-    if (searchParams.get('demo') === 'david') {
-      handleAutofillDavid();
+    if (searchParams.get('demo') === 'david' || searchParams.get('autofill') === 'true') {
+      handleAutofillLearner();
     }
   }, [searchParams]);
 
@@ -80,7 +81,7 @@ export const LearnerRegisterPage: React.FC = () => {
     'Full-Stack TypeScript',
     'Photography & Lightroom',
     'Music Theory',
-    'Fitness & Calisthenics',
+    'Ceramics & Pottery',
   ];
 
   const toggleSkill = (skill: string) => {
@@ -138,305 +139,317 @@ export const LearnerRegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[88vh] bg-gallery py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden flex flex-col justify-center">
-      {/* Background Street Art Stamp */}
-      <div className="absolute top-10 right-10 pointer-events-none opacity-5 select-none hidden lg:block">
-        <span className="font-graffiti text-9xl text-charcoal rotate-12 block">
-          DISCOVER
-        </span>
-      </div>
-
-      <div className="max-w-2xl mx-auto w-full bg-gallery-canvas border-2 border-charcoal shadow-brutal-lg rounded-2xl p-6 sm:p-10 space-y-8 relative z-10">
-        {/* Header Placard */}
-        <div className="border-b-2 border-charcoal/10 pb-6 text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-0.5 bg-lavender border border-charcoal text-[10px] font-mono font-bold uppercase tracking-wider text-charcoal shadow-brutal-sm -rotate-1">
-            <Compass className="w-3.5 h-3.5 text-forest" />
-            LEARNER REGISTRATION
+    <div className="min-h-screen bg-cream py-10 sm:py-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden flex flex-col justify-center">
+      {/* Decorative Washi Tape / Paper Stamp Background */}
+      <div className="max-w-3xl mx-auto w-full bg-softwhite border-2 border-ink shadow-[6px_6px_0px_#A9B99C] rounded-2xl p-6 sm:p-10 space-y-8 relative z-10">
+        
+        {/* Header Section */}
+        <div className="border-b-2 border-ink/10 pb-6 text-center space-y-2.5">
+          <div className="inline-flex items-center gap-2 px-3 py-0.5 bg-sage border border-ink text-xs font-mono font-bold uppercase tracking-wider text-ink shadow-brutal-sm -rotate-1">
+            <Compass className="w-3.5 h-3.5 text-ink" />
+            LEARNER REGISTRATION • APPRENTICE
           </div>
-          <h1 className="text-2xl sm:text-4xl font-black font-display text-forest">
-            Create Your Account
+          <h1 className="font-bungee text-2xl sm:text-4xl text-ink tracking-tight">
+            TAKE A CLASS
           </h1>
-          <p className="font-body text-xs sm:text-sm text-charcoal/80 max-w-md mx-auto">
-            Sign up to book free demo classes, connect with teachers, and start learning new skills.
+          <p className="font-sans text-xs sm:text-sm text-ink/80 max-w-md mx-auto">
+            Create your account to book free live demo classes, connect directly with verified teachers, and learn new skills.
           </p>
         </div>
 
-        {errorMsg && (
-          <div className="p-4 bg-rose/40 border-2 border-charcoal rounded-xl font-mono text-xs text-charcoal flex items-center gap-3 shadow-brutal-sm">
-            <AlertCircle className="w-5 h-5 text-charcoal flex-shrink-0" />
-            <span>{errorMsg}</span>
+        {/* DEMO PASS AUTOFILL AT TOP - BEFORE FORM FIELDS */}
+        <div className="p-4 sm:p-5 rounded-xl bg-sage/20 border-2 border-ink space-y-2.5 shadow-brutal-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p className="font-mono text-xs font-bold uppercase flex items-center gap-1.5 text-ink">
+                <Sparkles className="w-4 h-4 text-burgundy" /> Quick Demo Registration:
+              </p>
+              <p className="font-sans text-xs text-ink/70">
+                Want to test the platform instantly? Populate all fields with sample learner details.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleAutofillLearner}
+              className="px-4 py-2 bg-mustard hover:bg-mustard-hover text-ink font-mono text-xs font-bold uppercase border-2 border-ink shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] transition shrink-0 flex items-center justify-center gap-2"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-burgundy" />
+              FILL SAMPLE LEARNER DETAILS
+            </button>
           </div>
-        )}
 
-        {/* Quick Demo Studio Passes Helper */}
-        <div className="p-4 rounded-xl bg-gallery-mat border-2 border-charcoal text-xs space-y-2.5 shadow-brutal-sm">
-          <p className="font-mono text-[11px] font-bold flex items-center gap-1.5 text-charcoal uppercase">
-            <Sparkles className="w-3.5 h-3.5 text-forest" /> Quick Demo Passes:
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={handleAutofillDavid}
-              className="px-3 py-1.5 rounded-lg bg-acid text-charcoal font-mono text-xs font-bold border-2 border-charcoal shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] transition flex items-center gap-1.5"
-            >
-              <Sparkles className="w-3 h-3 text-forest" />
-              <span>Apprentice (David)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/register/teacher?demo=elena')}
-              className="px-3 py-1.5 rounded-lg bg-white text-charcoal font-mono text-xs font-bold border border-charcoal hover:bg-tangerine hover:text-white transition shadow-brutal-sm flex items-center gap-1.5"
-            >
-              <span>Master (Elena)</span>
-            </button>
-          </div>
           {demoSuccessMsg && (
-            <div className="text-[11px] font-mono font-bold text-forest bg-acid/40 px-2.5 py-1 rounded border border-forest/30 flex items-center gap-1.5">
-              <CheckCircle className="w-3.5 h-3.5 text-forest shrink-0" />
+            <div className="text-xs font-mono font-bold text-ink bg-mustard/40 px-3 py-1.5 rounded border border-ink/30 flex items-center gap-2 mt-2">
+              <CheckCircle className="w-4 h-4 text-sage-dark shrink-0" />
               <span>{demoSuccessMsg}</span>
             </div>
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Section 1: Account Credentials */}
+        {errorMsg && (
+          <div className="p-4 bg-terracotta/20 border-2 border-ink rounded-xl font-mono text-xs text-ink flex items-center gap-3 shadow-brutal-sm">
+            <AlertCircle className="w-5 h-5 text-burgundy flex-shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-8">
+          {/* Section 1: Account Information */}
           <div className="space-y-4">
-            <span className="font-mono text-xs font-bold uppercase text-forest tracking-wider block">
-              1. Account Information
-            </span>
+            <div className="flex items-center gap-2 pb-2 border-b-2 border-sage/40">
+              <span className="w-6 h-6 rounded-full bg-sage text-ink border border-ink flex items-center justify-center font-mono text-xs font-bold">
+                1
+              </span>
+              <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
+                Account Information
+              </h2>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-mono text-xs font-bold uppercase text-charcoal mb-1">
+                <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                   Full Name *
                 </label>
                 <div className="relative">
-                  <User className="absolute left-3 top-3 w-4 h-4 text-charcoal/50" />
+                  <User className="absolute left-3 top-3 w-4 h-4 text-ink/40" />
                   <input
                     type="text"
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="e.g. David Miller"
-                    className="w-full pl-9 pr-3 py-2 bg-gallery-canvas border-2 border-charcoal font-mono text-xs focus:bg-white"
+                    className="w-full pl-9 pr-3 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-mono text-xs font-bold uppercase text-charcoal mb-1">
+                <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                   Email Address *
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3 w-4 h-4 text-charcoal/50" />
+                  <Mail className="absolute left-3 top-3 w-4 h-4 text-ink/40" />
                   <input
                     type="email"
                     required
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="david@example.com"
-                    className="w-full pl-9 pr-3 py-2 bg-gallery-canvas border-2 border-charcoal font-mono text-xs focus:bg-white"
+                    className="w-full pl-9 pr-3 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-mono text-xs font-bold uppercase text-charcoal mb-1">
+                <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                   Create Password *
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-3 w-4 h-4 text-charcoal/50" />
+                  <Lock className="absolute left-3 top-3 w-4 h-4 text-ink/40" />
                   <input
                     type="password"
                     required
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                     placeholder="Minimum 6 characters"
-                    className="w-full pl-9 pr-3 py-2 bg-gallery-canvas border-2 border-charcoal font-mono text-xs focus:bg-white"
+                    className="w-full pl-9 pr-3 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-mono text-xs font-bold uppercase text-charcoal mb-1">
+                <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                   Phone Number
                 </label>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-3 w-4 h-4 text-charcoal/50" />
+                  <Phone className="absolute left-3 top-3 w-4 h-4 text-ink/40" />
                   <input
                     type="tel"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="+91 98555 66778"
-                    className="w-full pl-9 pr-3 py-2 bg-gallery-canvas border-2 border-charcoal font-mono text-xs focus:bg-white"
+                    className="w-full pl-9 pr-3 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
                   />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Section 2: Background & Interests */}
-          <div className="space-y-4 pt-4 border-t-2 border-charcoal/10">
-            <span className="font-mono text-xs font-bold uppercase text-forest tracking-wider block">
-              2. Profile & Goals
-            </span>
+          {/* Section 2: Learning Background */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 pb-2 border-b-2 border-sage/40">
+              <span className="w-6 h-6 rounded-full bg-sage text-ink border border-ink flex items-center justify-center font-mono text-xs font-bold">
+                2
+              </span>
+              <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
+                Learning Background
+              </h2>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-mono text-xs font-bold uppercase text-charcoal mb-1">
+                <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                   Current Profession / Occupation
                 </label>
                 <div className="relative">
-                  <Briefcase className="absolute left-3 top-3 w-4 h-4 text-charcoal/50" />
+                  <Briefcase className="absolute left-3 top-3 w-4 h-4 text-ink/40" />
                   <input
                     type="text"
                     value={formData.currentProfession}
                     onChange={(e) => setFormData({ ...formData, currentProfession: e.target.value })}
                     placeholder="e.g. Software Engineer / Student"
-                    className="w-full pl-9 pr-3 py-2 bg-gallery-canvas border-2 border-charcoal font-mono text-xs focus:bg-white"
+                    className="w-full pl-9 pr-3 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-mono text-xs font-bold uppercase text-charcoal mb-1">
+                <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                   Location (City, Country)
                 </label>
                 <div className="relative">
-                  <MapPin className="absolute left-3 top-3 w-4 h-4 text-charcoal/50" />
+                  <MapPin className="absolute left-3 top-3 w-4 h-4 text-ink/40" />
                   <input
                     type="text"
                     value={formData.location}
                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                     placeholder="e.g. Bengaluru, India"
-                    className="w-full pl-9 pr-3 py-2 bg-gallery-canvas border-2 border-charcoal font-mono text-xs focus:bg-white"
+                    className="w-full pl-9 pr-3 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-mono text-xs font-bold uppercase text-charcoal mb-1">
+                <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                   Current Skill Level
                 </label>
                 <select
                   value={formData.currentSkillLevel}
                   onChange={(e) => setFormData({ ...formData, currentSkillLevel: e.target.value as any })}
-                  className="w-full px-3 py-2 bg-gallery-canvas border-2 border-charcoal font-mono text-xs focus:bg-white"
+                  className="w-full px-3 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
                 >
                   <option value="beginner">Beginner (Starting fresh)</option>
                   <option value="intermediate">Intermediate (Some background)</option>
-                  <option value="advanced">Advanced (Experienced)</option>
+                  <option value="advanced">Advanced (Experienced practitioner)</option>
                 </select>
               </div>
 
               <div>
-                <label className="block font-mono text-xs font-bold uppercase text-charcoal mb-1">
+                <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                   Preferred Learning Mode
                 </label>
                 <select
                   value={formData.preferredLearningMode}
                   onChange={(e) => setFormData({ ...formData, preferredLearningMode: e.target.value as any })}
-                  className="w-full px-3 py-2 bg-gallery-canvas border-2 border-charcoal font-mono text-xs focus:bg-white"
+                  className="w-full px-3 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
                 >
-                  <option value="online">Online (Live Video Classes)</option>
-                  <option value="hybrid">Hybrid (Self-paced + Live)</option>
-                  <option value="offline">In-person Sessions</option>
+                  <option value="online">Online (Live 1-on-1 Video Classes)</option>
+                  <option value="hybrid">Hybrid (Self-paced Projects + Live Reviews)</option>
+                  <option value="offline">In-person Studio Sessions</option>
                 </select>
-              </div>
-
-              <div className="sm:col-span-2">
-                <label className="block font-mono text-xs font-bold uppercase text-charcoal mb-1">
-                  What are your learning goals?
-                </label>
-                <textarea
-                  rows={2}
-                  value={formData.learningGoals}
-                  onChange={(e) => setFormData({ ...formData, learningGoals: e.target.value })}
-                  placeholder="e.g. Learn classical violin posture and vibrato..."
-                  className="w-full px-3 py-2 bg-gallery-canvas border-2 border-charcoal font-mono text-xs focus:bg-white"
-                />
               </div>
             </div>
           </div>
 
-          {/* Section 3: Skills Interested In */}
-          <div className="space-y-3 pt-4 border-t-2 border-charcoal/10">
-            <span className="font-mono text-xs font-bold uppercase text-forest tracking-wider block">
-              3. Skills You Want to Learn
-            </span>
-            <p className="font-body text-xs text-charcoal/70">
-              Select skills to get personalized course and free demo class recommendations.
-            </p>
-
-            <div className="flex flex-wrap gap-2">
-              {suggestedSkills.map((skill) => {
-                const isSelected = skillsSelected.includes(skill);
-                return (
-                  <button
-                    key={skill}
-                    type="button"
-                    onClick={() => toggleSkill(skill)}
-                    className={`px-3 py-1.5 font-mono text-xs font-bold uppercase rounded-lg border-2 border-charcoal transition ${
-                      isSelected
-                        ? 'bg-acid text-charcoal shadow-brutal-sm -rotate-1'
-                        : 'bg-gallery-mat/50 text-charcoal hover:bg-gallery-mat'
-                    }`}
-                  >
-                    {isSelected ? '✓ ' : '+ '}
-                    {skill}
-                  </button>
-                );
-              })}
+          {/* Section 3: Learning Goals */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 pb-2 border-b-2 border-sage/40">
+              <span className="w-6 h-6 rounded-full bg-sage text-ink border border-ink flex items-center justify-center font-mono text-xs font-bold">
+                3
+              </span>
+              <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
+                Learning Goals & Topics
+              </h2>
             </div>
 
-            <div className="flex gap-2 pt-2">
-              <input
-                type="text"
-                value={customSkill}
-                onChange={(e) => setCustomSkill(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addCustomSkill())}
-                placeholder="Add other skill (e.g. Calligraphy)"
-                className="flex-1 px-3 py-2 bg-gallery-canvas border-2 border-charcoal font-mono text-xs"
+            <div>
+              <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
+                What are your learning goals?
+              </label>
+              <textarea
+                rows={3}
+                value={formData.learningGoals}
+                onChange={(e) => setFormData({ ...formData, learningGoals: e.target.value })}
+                placeholder="What do you want to learn? e.g. Learn classical violin posture and vibrato, balance tech career with creative music..."
+                className="w-full p-3 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
               />
-              <button
-                type="button"
-                onClick={addCustomSkill}
-                className="px-4 py-2 bg-lavender font-mono text-xs font-bold uppercase border-2 border-charcoal shadow-brutal-sm"
-              >
-                Add Skill
-              </button>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block font-mono text-xs font-bold uppercase text-ink">
+                Skills & Topics of Interest
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {suggestedSkills.map((skill) => {
+                  const isSelected = skillsSelected.includes(skill);
+                  return (
+                    <button
+                      key={skill}
+                      type="button"
+                      onClick={() => toggleSkill(skill)}
+                      className={`px-3 py-1.5 font-mono text-xs font-bold uppercase rounded-lg border-2 border-ink transition ${
+                        isSelected
+                          ? 'bg-sage text-ink shadow-brutal-sm -rotate-1'
+                          : 'bg-cream text-ink hover:bg-cream-dark'
+                      }`}
+                    >
+                      {isSelected ? '✓ ' : '+ '}
+                      {skill}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <input
+                  type="text"
+                  value={customSkill}
+                  onChange={(e) => setCustomSkill(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addCustomSkill())}
+                  placeholder="Add custom topic (e.g. Calligraphy)"
+                  className="flex-1 px-3 py-2 bg-cream border-2 border-ink font-sans text-xs text-ink rounded-lg outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={addCustomSkill}
+                  className="px-4 py-2 bg-mustard text-ink font-mono text-xs font-bold uppercase border-2 border-ink shadow-brutal-sm hover:bg-mustard-hover transition rounded-lg"
+                >
+                  Add Topic
+                </button>
+              </div>
             </div>
           </div>
 
           {/* Submit CTA */}
-          <div className="pt-6 border-t-2 border-charcoal/10">
+          <div className="pt-4 border-t-2 border-ink/10">
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-forest text-acid border-2 border-charcoal shadow-brutal hover:shadow-brutal-lg transition font-mono text-sm font-black uppercase tracking-wider disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 bg-sage text-ink hover:bg-sage-hover border-2 border-ink shadow-brutal hover:shadow-brutal-lg transition font-mono text-sm font-bold uppercase tracking-wider disabled:opacity-50 rounded-xl"
             >
               {loading ? (
                 <>
-                  <Sparkles className="w-4 h-4 animate-spin text-acid" />
+                  <Sparkles className="w-4 h-4 animate-spin text-ink" />
                   <span>Creating Account...</span>
                 </>
               ) : (
                 <>
-                  <span>Create Account & Explore Classes</span>
-                  <ArrowRight className="w-4 h-4 text-acid" />
+                  <span>START LEARNING • CREATE ACCOUNT</span>
+                  <ArrowRight className="w-4 h-4 text-ink" />
                 </>
               )}
             </button>
           </div>
         </form>
 
-        <div className="text-center font-mono text-xs text-charcoal/70">
+        <div className="text-center font-mono text-xs text-ink-muted">
           Already have an account?{' '}
-          <Link to="/login" className="font-bold text-forest underline hover:text-tangerine">
-            Log In
+          <Link to="/login" className="font-bold text-burgundy underline hover:text-terracotta">
+            Enter Atelier (Log In)
           </Link>
         </div>
       </div>
     </div>
   );
 };
+export default LearnerRegisterPage;

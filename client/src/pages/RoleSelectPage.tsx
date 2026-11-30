@@ -33,14 +33,14 @@ import {
   MessageCircle,
 } from 'lucide-react';
 
-// --- CUSTOM HAND-DRAWN GRAFFITI DOODLE SVGs ---
+// --- CUSTOM HANDMADE & SCRAPBOOK SVGs ---
 
 const DoodleArrowLeft: React.FC<{ className?: string }> = ({ className = 'w-16 h-16' }) => (
   <svg viewBox="0 0 120 70" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
     <path
       d="M110 55 C80 65, 45 45, 15 25 M15 25 L35 15 M15 25 L30 40"
       stroke="currentColor"
-      strokeWidth="4"
+      strokeWidth="3.5"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -52,7 +52,7 @@ const DoodleArrowRight: React.FC<{ className?: string }> = ({ className = 'w-16 
     <path
       d="M10 55 C40 65, 75 45, 105 25 M105 25 L85 15 M105 25 L90 40"
       stroke="currentColor"
-      strokeWidth="4"
+      strokeWidth="3.5"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -64,23 +64,23 @@ const DoodleCrown: React.FC<{ className?: string }> = ({ className = 'w-10 h-7' 
     <path
       d="M8 42 L16 12 L38 32 L62 10 L72 42 Z"
       fill="currentColor"
-      stroke="#242424"
-      strokeWidth="3.5"
+      stroke="#292523"
+      strokeWidth="3"
       strokeLinejoin="round"
     />
-    <circle cx="16" cy="10" r="4" fill="#FF7547" stroke="#242424" strokeWidth="2.5" />
-    <circle cx="38" cy="28" r="4" fill="#D5F15D" stroke="#242424" strokeWidth="2.5" />
-    <circle cx="62" cy="8" r="4" fill="#B9A5D6" stroke="#242424" strokeWidth="2.5" />
+    <circle cx="16" cy="10" r="4" fill="#D98778" stroke="#292523" strokeWidth="2" />
+    <circle cx="38" cy="28" r="4" fill="#A9B99C" stroke="#292523" strokeWidth="2" />
+    <circle cx="62" cy="8" r="4" fill="#E9C66D" stroke="#292523" strokeWidth="2" />
   </svg>
 );
 
-const DoodleStar: React.FC<{ className?: string }> = ({ className = 'w-8 h-8' }) => (
+const DoodleStar: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
   <svg viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
     <path
       d="M25 4 L30 18 L45 20 L34 30 L38 45 L25 36 L12 45 L16 30 L5 20 L20 18 Z"
       fill="currentColor"
-      stroke="#242424"
-      strokeWidth="3"
+      stroke="#292523"
+      strokeWidth="2.5"
       strokeLinejoin="round"
     />
   </svg>
@@ -91,113 +91,106 @@ const DoodleScribble: React.FC<{ className?: string }> = ({ className = 'w-48 h-
     <path
       d="M5 20 Q 30 5, 55 22 T 105 18 T 155 24 T 195 10"
       stroke="currentColor"
-      strokeWidth="5"
+      strokeWidth="4"
       strokeLinecap="round"
     />
   </svg>
 );
 
-const DoodleSplatter: React.FC<{ className?: string }> = ({ className = 'w-24 h-24' }) => (
-  <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-    <circle cx="50" cy="50" r="18" fill="currentColor" opacity="0.9" />
-    <circle cx="28" cy="38" r="8" fill="currentColor" opacity="0.8" />
-    <circle cx="68" cy="32" r="10" fill="currentColor" opacity="0.85" />
-    <circle cx="74" cy="65" r="7" fill="currentColor" opacity="0.75" />
-    <circle cx="36" cy="68" r="9" fill="currentColor" opacity="0.8" />
-    <circle cx="18" cy="22" r="4" fill="currentColor" opacity="0.9" />
-    <circle cx="82" cy="18" r="5" fill="currentColor" opacity="0.8" />
-    <circle cx="85" cy="80" r="4.5" fill="currentColor" opacity="0.7" />
-    <circle cx="15" cy="75" r="3.5" fill="currentColor" opacity="0.85" />
-    <circle cx="50" cy="85" r="5" fill="currentColor" opacity="0.75" />
+// Botanical leaf doodle for scrapbook style
+const BotanicalLeaf: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+    <path
+      d="M5 35 Q 20 20, 35 5 Q 35 25, 20 30 Z"
+      fill="#A9B99C"
+      stroke="#292523"
+      strokeWidth="2"
+    />
+    <path d="M5 35 Q 18 22, 35 5" stroke="#292523" strokeWidth="2" />
   </svg>
 );
 
-// Artistic Learning SVG Illustration (Learner Option)
+// Unique Scrapbook Illustration: LEARNER (Sage Green & Mustard Motif)
 const LearningIllustration: React.FC = () => (
-  <div className="relative w-full h-44 sm:h-52 bg-lavender/30 border-2 border-charcoal rounded-xl overflow-hidden flex items-center justify-center p-4">
-    {/* Background splatter circles */}
-    <div className="absolute -top-4 -right-4 w-28 h-28 bg-acid/40 rounded-full blur-xl pointer-events-none" />
-    <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-tangerine/30 rounded-full blur-xl pointer-events-none" />
-
-    {/* Floating Elements */}
-    <div className="absolute top-3 left-4 bg-acid text-charcoal border-2 border-charcoal font-mono text-[10px] font-black px-2 py-0.5 shadow-brutal-sm -rotate-6">
-      EXPLORE & GROW
+  <div className="relative w-full h-44 sm:h-52 bg-gingham-sage border-2 border-ink rounded-xl overflow-hidden flex items-center justify-center p-4">
+    {/* Floating Washi Stamps */}
+    <div className="absolute top-3 left-4 bg-sage text-ink border border-ink font-mono text-[10px] font-bold px-2 py-0.5 shadow-brutal-sm -rotate-3 flex items-center gap-1">
+      <BotanicalLeaf className="w-3 h-3 text-ink" /> APPRENTICE NOTEBOOK
     </div>
-    <div className="absolute bottom-3 right-4 bg-white text-forest border-2 border-charcoal font-mono text-[10px] font-black px-2 py-0.5 shadow-brutal-sm rotate-3 flex items-center gap-1">
-      <Sparkles className="w-3 h-3 text-tangerine" /> 100% HANDS-ON
+    <div className="absolute bottom-3 right-4 bg-mustard text-ink border border-ink font-mono text-[10px] font-bold px-2 py-0.5 shadow-brutal-sm rotate-2 flex items-center gap-1">
+      <Sparkles className="w-3 h-3 text-burgundy" /> FREE DEMO INCLUDED
     </div>
 
-    {/* Center Art Graphic */}
+    {/* Center Scrapbook Composition */}
     <div className="relative z-10 flex items-center gap-4">
-      {/* Sketchbook / Canvas */}
-      <div className="w-24 h-28 sm:w-28 sm:h-32 bg-gallery-canvas border-2 border-charcoal rounded-lg shadow-brutal p-2 flex flex-col justify-between -rotate-3 hover:rotate-0 transition">
-        <div className="flex justify-between items-center border-b border-charcoal/20 pb-1">
-          <span className="w-2 h-2 rounded-full bg-tangerine inline-block" />
-          <span className="w-2 h-2 rounded-full bg-acid inline-block" />
-          <span className="w-2 h-2 rounded-full bg-lavender inline-block" />
+      {/* Journal with ruled paper lines */}
+      <div className="w-26 h-30 sm:w-30 sm:h-34 bg-softwhite border-2 border-ink rounded-lg shadow-brutal p-3 flex flex-col justify-between -rotate-2 hover:rotate-0 transition-transform">
+        <div className="flex items-center justify-between border-b border-ink/20 pb-1.5">
+          <span className="font-mono text-[9px] uppercase font-bold text-ink-muted">STUDY NOTES</span>
+          <div className="flex gap-1">
+            <span className="w-2 h-2 rounded-full bg-sage inline-block" />
+            <span className="w-2 h-2 rounded-full bg-mustard inline-block" />
+          </div>
         </div>
         <div className="space-y-1.5 py-1">
-          <div className="h-2 w-3/4 bg-forest/20 rounded" />
-          <div className="h-2 w-full bg-tangerine/30 rounded" />
-          <div className="h-2 w-1/2 bg-acid/60 rounded" />
+          <div className="h-1.5 w-4/5 bg-sage/40 rounded" />
+          <div className="h-1.5 w-full bg-ink/15 rounded" />
+          <div className="h-1.5 w-3/5 bg-mustard/60 rounded" />
+          <div className="h-1.5 w-2/3 bg-ink/15 rounded" />
         </div>
-        <div className="bg-forest text-acid font-mono text-[9px] font-bold text-center py-1 rounded border border-charcoal">
-          SKETCHPAD
+        <div className="bg-sage text-ink font-mono text-[9px] font-bold text-center py-1 rounded border border-ink">
+          PRACTICE & LEARN
         </div>
       </div>
 
-      {/* Creative Orbit Graphic */}
-      <div className="flex flex-col gap-2">
-        <div className="w-12 h-12 rounded-xl bg-acid border-2 border-charcoal shadow-brutal-sm flex items-center justify-center rotate-6">
-          <Palette className="w-6 h-6 text-forest" />
+      {/* Accompanying icons */}
+      <div className="flex flex-col gap-2.5">
+        <div className="w-11 h-11 rounded-lg bg-mustard border-2 border-ink shadow-brutal-sm flex items-center justify-center rotate-3">
+          <Palette className="w-5 h-5 text-ink" />
         </div>
-        <div className="w-12 h-12 rounded-xl bg-tangerine border-2 border-charcoal shadow-brutal-sm flex items-center justify-center -rotate-6 text-white">
-          <Music className="w-6 h-6" />
+        <div className="w-11 h-11 rounded-lg bg-softwhite border-2 border-ink shadow-brutal-sm flex items-center justify-center -rotate-3 text-burgundy">
+          <Music className="w-5 h-5 text-burgundy" />
         </div>
       </div>
     </div>
   </div>
 );
 
-// Artistic Teaching SVG Illustration (Teacher Option)
+// Unique Scrapbook Illustration: TEACHER (Terracotta & Burgundy Motif)
 const TeachingIllustration: React.FC = () => (
-  <div className="relative w-full h-44 sm:h-52 bg-acid/25 border-2 border-charcoal rounded-xl overflow-hidden flex items-center justify-center p-4">
-    {/* Background splatter circles */}
-    <div className="absolute -top-4 -left-4 w-28 h-28 bg-tangerine/30 rounded-full blur-xl pointer-events-none" />
-    <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-forest/20 rounded-full blur-xl pointer-events-none" />
-
+  <div className="relative w-full h-44 sm:h-52 bg-gingham-terracotta border-2 border-ink rounded-xl overflow-hidden flex items-center justify-center p-4">
     {/* Floating Elements */}
-    <div className="absolute top-3 right-4 bg-tangerine text-white border-2 border-charcoal font-mono text-[10px] font-black px-2 py-0.5 shadow-brutal-sm rotate-6">
+    <div className="absolute top-3 right-4 bg-terracotta text-softwhite border border-ink font-mono text-[10px] font-bold px-2 py-0.5 shadow-brutal-sm rotate-2">
       MASTER ATELIER
     </div>
-    <div className="absolute bottom-3 left-4 bg-forest text-acid border-2 border-charcoal font-mono text-[10px] font-black px-2 py-0.5 shadow-brutal-sm -rotate-2 flex items-center gap-1">
-      <Award className="w-3 h-3 text-acid" /> MONETIZE CRAFT
+    <div className="absolute bottom-3 left-4 bg-burgundy text-softwhite border border-ink font-mono text-[10px] font-bold px-2 py-0.5 shadow-brutal-sm -rotate-2 flex items-center gap-1">
+      <Award className="w-3 h-3 text-mustard" /> VERIFIED STUDIO
     </div>
 
     {/* Center Art Graphic */}
     <div className="relative z-10 flex items-center gap-4">
-      {/* Artist Easel / Stage Monitor */}
-      <div className="w-24 h-28 sm:w-28 sm:h-32 bg-forest text-gallery-canvas border-2 border-charcoal rounded-lg shadow-brutal p-2 flex flex-col justify-between rotate-3 hover:rotate-0 transition">
-        <div className="flex items-center justify-between border-b border-white/20 pb-1">
-          <span className="font-mono text-[8px] text-acid font-bold">LIVE STUDIO</span>
-          <span className="w-2 h-2 rounded-full bg-acid animate-ping inline-block" />
+      {/* Artist Easel / Monograph Frame */}
+      <div className="w-26 h-30 sm:w-30 sm:h-34 bg-burgundy text-softwhite border-2 border-ink rounded-lg shadow-brutal p-3 flex flex-col justify-between rotate-2 hover:rotate-0 transition-transform">
+        <div className="flex items-center justify-between border-b border-softwhite/20 pb-1.5">
+          <span className="font-mono text-[9px] text-mustard font-bold uppercase">LIVE SESSION</span>
+          <span className="w-2 h-2 rounded-full bg-mustard animate-pulse inline-block" />
         </div>
-        <div className="flex flex-col items-center justify-center py-2 space-y-1">
-          <GraduationCap className="w-8 h-8 text-acid" />
-          <span className="font-graffiti text-xs text-white">MENTOR</span>
+        <div className="flex flex-col items-center justify-center py-1 space-y-1">
+          <GraduationCap className="w-7 h-7 text-mustard" />
+          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-softwhite">INSTRUCTOR</span>
         </div>
-        <div className="bg-acid text-charcoal font-mono text-[9px] font-black text-center py-0.5 rounded border border-charcoal">
-          ₹ EARN & INSPIRE
+        <div className="bg-terracotta text-softwhite font-mono text-[9px] font-bold text-center py-1 rounded border border-ink">
+          SHARE YOUR TALENT
         </div>
       </div>
 
-      {/* Orbit Graphic */}
-      <div className="flex flex-col gap-2">
-        <div className="w-12 h-12 rounded-xl bg-forest border-2 border-charcoal shadow-brutal-sm flex items-center justify-center -rotate-6 text-acid">
-          <Video className="w-6 h-6" />
+      {/* Tool icons */}
+      <div className="flex flex-col gap-2.5">
+        <div className="w-11 h-11 rounded-lg bg-terracotta border-2 border-ink shadow-brutal-sm flex items-center justify-center -rotate-3 text-softwhite">
+          <Video className="w-5 h-5 text-softwhite" />
         </div>
-        <div className="w-12 h-12 rounded-xl bg-rose border-2 border-charcoal shadow-brutal-sm flex items-center justify-center rotate-6 text-charcoal">
-          <Sparkles className="w-6 h-6 text-forest" />
+        <div className="w-11 h-11 rounded-lg bg-softwhite border-2 border-ink shadow-brutal-sm flex items-center justify-center rotate-3 text-burgundy">
+          <Paintbrush className="w-5 h-5 text-burgundy" />
         </div>
       </div>
     </div>
@@ -212,10 +205,6 @@ export const RoleSelectPage: React.FC = () => {
   const [teachers, setTeachers] = useState<TeacherProfile[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Note: We deliberately do NOT auto-redirect logged-in users away from /join,
-  // so users and instructors can freely view and explore both pathways anytime.
-
-  // Fetch live courses & teachers for creative exhibits
   useEffect(() => {
     const fetchExhibits = async () => {
       try {
@@ -234,102 +223,69 @@ export const RoleSelectPage: React.FC = () => {
     fetchExhibits();
   }, []);
 
-  // Popular skills exhibit tags
+  // Popular skills with controlled fixed palette pills
   const popularSkills = [
-    { name: 'Street Mural & Spray Art', tag: 'Art', icon: Paintbrush, bg: 'bg-acid' },
-    { name: 'Classical Violin', tag: 'Music', icon: Music, bg: 'bg-tangerine text-white' },
-    { name: 'Full-Stack Web Development', tag: 'Coding', icon: Code, bg: 'bg-lavender' },
-    { name: 'Artisan Baking & Cooking', tag: 'Cooking', icon: Utensils, bg: 'bg-rose' },
-    { name: 'Contemporary Dance', tag: 'Dance', icon: Activity, bg: 'bg-acid' },
-    { name: 'Watercolor & Sketching', tag: 'Art', icon: Palette, bg: 'bg-gallery-canvas' },
-    { name: 'Portrait Photography', tag: 'Photo', icon: Camera, bg: 'bg-tangerine text-white' },
-    { name: 'Pottery & Ceramics', tag: 'Craft', icon: Flame, bg: 'bg-lavender' },
+    { name: 'Classical Violin & Bowing', tag: 'Music', icon: Music, color: 'bg-sage text-ink' },
+    { name: 'Watercolor & Gouache Painting', tag: 'Art', icon: Palette, color: 'bg-terracotta text-softwhite' },
+    { name: 'Full-Stack Web Development', tag: 'Coding', icon: Code, color: 'bg-mustard text-ink' },
+    { name: 'Artisan Baking & Sourdough', tag: 'Cooking', icon: Utensils, color: 'bg-cream-dark text-ink' },
+    { name: 'Contemporary & Jazz Dance', tag: 'Dance', icon: Activity, color: 'bg-sage text-ink' },
+    { name: 'Street Art & Mural Lettering', tag: 'Art', icon: Paintbrush, color: 'bg-burgundy text-softwhite' },
+    { name: 'Studio Portrait Photography', tag: 'Photo', icon: Camera, color: 'bg-terracotta text-softwhite' },
+    { name: 'Ceramics & Pottery Throwing', tag: 'Craft', icon: Flame, color: 'bg-mustard text-ink' },
   ];
 
-  // Studio Achievement metrics (with clear demo badge per instruction)
+  // Studio Achievement metrics with fixed palette
   const achievements = [
-    { count: '450+', label: 'Skills Shared', sub: 'Across 9 categories', color: 'text-forest', badgeBg: 'bg-acid' },
-    { count: '1,280+', label: 'Classes Completed', sub: 'Live hands-on sessions', color: 'text-tangerine', badgeBg: 'bg-tangerine text-white' },
-    { count: '8,500+', label: 'Active Learners', sub: 'Students and teachers', color: 'text-forest', badgeBg: 'bg-lavender' },
-    { count: '180+', label: 'Verified Teachers', sub: 'Experienced instructors', color: 'text-forest', badgeBg: 'bg-rose' },
-    { count: '95+', label: 'Skills Discovered', sub: 'From music to coding', color: 'text-tangerine', badgeBg: 'bg-acid' },
+    { count: '450+', label: 'Skills Shared', sub: 'Across 9 categories', badgeBg: 'bg-mustard text-ink' },
+    { count: '1,280+', label: 'Classes Completed', sub: 'Hands-on sessions', badgeBg: 'bg-terracotta text-softwhite' },
+    { count: '8,500+', label: 'Active Learners', sub: 'Students & apprentices', badgeBg: 'bg-sage text-ink' },
+    { count: '180+', label: 'Verified Teachers', sub: 'Experienced instructors', badgeBg: 'bg-burgundy text-softwhite' },
+    { count: '95+', label: 'Specialist Topics', sub: 'Music, code & art', badgeBg: 'bg-mustard text-ink' },
   ];
 
-  // Creative Community Quotes (Postcard Wall)
+  // Community Quotes
   const communityQuotes = [
     {
       author: 'Maya Lin',
-      role: 'Art Student',
-      quote: 'The free demo class gave me confidence before paying anything. SkillSync makes learning simple and enjoyable.',
-      tag: 'Student Review',
-      rating: 5,
-      bg: 'bg-gallery-canvas',
-      rotation: '-rotate-1',
-    },
-    {
-      author: 'Marcus Chen',
-      role: 'Coding Instructor',
-      quote: 'Teaching on SkillSync connects me directly with motivated learners. Setting up my instructor profile was easy and fast.',
-      tag: 'Teacher Review',
-      rating: 5,
-      bg: 'bg-gallery-canvas',
-      rotation: 'rotate-1',
-    },
-    {
-      author: 'Arjun Sen',
       role: 'Violin Learner',
-      quote: 'Elena helped me fix my bow technique in our first demo session. Booking classes with real teachers has made all the difference.',
+      quote: 'The free demo class gave me the confidence to start learning again. The 1-on-1 feedback was friendly, clear and thorough.',
+      tag: 'Learner Experience',
+    },
+    {
+      author: 'Elena Rostova',
+      role: 'Master Violinist & Instructor',
+      quote: 'SkillSync gives me the freedom to mentor passionate students from anywhere in the world while setting my own atelier schedule.',
+      tag: 'Teacher Perspective',
+    },
+    {
+      author: 'Kiran Patel',
+      role: 'Full-Stack Student',
+      quote: 'Direct mentorship with working professionals helped me build my portfolio faster than any standard online tutorial course.',
       tag: 'Student Review',
-      rating: 5,
-      bg: 'bg-gallery-canvas',
-      rotation: '-rotate-2',
     },
   ];
 
   return (
-    <div className="min-h-screen bg-gallery text-charcoal relative overflow-x-hidden selection:bg-acid selection:text-charcoal">
+    <div className="min-h-screen bg-cream text-ink relative overflow-hidden">
       {/* ------------------------------------------------------------- */}
-      {/* BACKGROUND STREET ART GRAFFITI & SPRAY-PAINT TEXTURES        */}
+      {/* 1. CENTRAL HERO & ROLE SELECTION SECTION                      */}
       {/* ------------------------------------------------------------- */}
-      <div className="absolute top-10 left-6 pointer-events-none select-none opacity-10 hidden xl:block z-0">
-        <span className="font-graffiti text-9xl text-charcoal -rotate-12 block tracking-widest">
-          STUDIO
-        </span>
-      </div>
-      <div className="absolute top-96 right-8 pointer-events-none select-none opacity-10 hidden xl:block z-0">
-        <span className="font-graffiti text-9xl text-tangerine rotate-6 block tracking-widest">
-          EXPRESS
-        </span>
-      </div>
-      <div className="absolute bottom-40 left-10 pointer-events-none select-none opacity-10 hidden xl:block z-0">
-        <span className="font-graffiti text-8xl text-forest rotate-3 block tracking-widest">
-          COMMUNITY
-        </span>
-      </div>
-
-      {/* Ambient Spray Paint Discs */}
-      <div className="absolute top-20 left-1/4 w-96 h-96 bg-acid/20 rounded-full blur-3xl pointer-events-none -z-0" />
-      <div className="absolute top-64 right-1/4 w-80 h-80 bg-tangerine/15 rounded-full blur-3xl pointer-events-none -z-0" />
-      <div className="absolute bottom-80 left-1/3 w-96 h-96 bg-lavender/25 rounded-full blur-3xl pointer-events-none -z-0" />
-
-      {/* ------------------------------------------------------------- */}
-      {/* 1. CENTRAL HERO & SELECTION SECTION                           */}
-      {/* ------------------------------------------------------------- */}
-      <section className="relative z-10 pt-12 pb-16 sm:pt-16 sm:pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        {/* Floating Stickers & Artistic Stamps in Header Area */}
+      <section className="relative z-10 pt-12 pb-16 sm:pt-16 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        {/* Top Placard & Status Badges */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-gallery-canvas border-2 border-charcoal shadow-brutal-sm font-mono text-xs font-bold uppercase tracking-wider text-charcoal -rotate-1">
-            <Sparkles className="w-4 h-4 text-tangerine" />
-            <span>LEARN & TEACH MARKETPLACE</span>
-            <span className="text-charcoal/40">/</span>
-            <span className="text-forest font-black">CHOOSE YOUR PATH</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-softwhite border-2 border-ink shadow-brutal-sm font-mono text-xs font-bold uppercase tracking-wider text-ink -rotate-1">
+            <Sparkles className="w-4 h-4 text-burgundy" />
+            <span>CREATIVE LEARNING STUDIO</span>
+            <span className="text-ink/40">/</span>
+            <span className="text-burgundy font-black">CHOOSE YOUR PATH</span>
           </div>
 
           <div className="hidden sm:flex items-center gap-3">
-            <span className="px-3 py-1 bg-acid text-charcoal border-2 border-charcoal shadow-brutal-sm font-graffiti text-xs rotate-2 flex items-center gap-1">
-              <DoodleCrown className="w-5 h-4 text-forest inline" /> EXPERT TEACHERS
+            <span className="px-3 py-1 bg-sage text-ink border-2 border-ink shadow-brutal-sm font-mono text-xs font-bold rotate-1 flex items-center gap-1.5">
+              <DoodleCrown className="w-4 h-4 text-ink inline" /> VERIFIED TEACHERS
             </span>
-            <span className="px-3 py-1 bg-tangerine text-white border-2 border-charcoal shadow-brutal-sm font-mono text-xs font-bold -rotate-2">
+            <span className="px-3 py-1 bg-mustard text-ink border-2 border-ink shadow-brutal-sm font-mono text-xs font-bold -rotate-1">
               ★ FREE DEMO CLASSES
             </span>
           </div>
@@ -338,23 +294,24 @@ export const RoleSelectPage: React.FC = () => {
         {/* Hero Title & Sub-Manifesto */}
         <div className="text-center max-w-3xl mx-auto space-y-4 mb-12 sm:mb-16">
           <div className="inline-block relative">
-            <h1 className="text-4xl sm:text-6xl md:text-7xl font-black font-display text-forest tracking-tighter leading-tight">
-              JOIN <br className="sm:hidden" />
-              <span className="relative inline-block text-charcoal px-2">
-                <span className="relative z-10">SKILLSYNC</span>
-                <span className="absolute inset-x-0 bottom-2 h-5 bg-acid -rotate-1 -z-0" />
+            <div className="flex flex-col items-center justify-center gap-2">
+              <span className="font-mono text-xs font-bold uppercase tracking-widest text-burgundy bg-mustard px-3 py-0.5 border border-ink shadow-brutal-sm -rotate-1">
+                SKILLSYNC ATELIER
               </span>
-            </h1>
-            <DoodleCrown className="absolute -top-6 -right-6 sm:-top-8 sm:-right-8 w-12 h-9 text-tangerine rotate-12 hidden xs:block" />
+              <h1 className="font-bungee text-4xl sm:text-6xl md:text-7xl text-ink tracking-tight leading-tight">
+                SKILLSYNC
+              </h1>
+            </div>
+            <DoodleCrown className="absolute -top-6 -right-6 sm:-top-8 sm:-right-8 w-12 h-9 text-mustard rotate-12 hidden xs:block" />
           </div>
 
-          <p className="font-body text-base sm:text-lg text-charcoal/80 max-w-2xl mx-auto font-medium leading-relaxed">
-            Choose how you want to use SkillSync. Start learning from experienced teachers, or start teaching and sharing what you know.
+          <p className="font-sans text-base sm:text-lg text-ink/80 max-w-2xl mx-auto font-medium leading-relaxed">
+            A creative studio platform connecting curious learners with experienced teachers. Learn hands-on skills or share your craft with our community.
           </p>
 
           {/* Hand-drawn scribble underline */}
           <div className="flex justify-center pt-1">
-            <DoodleScribble className="text-tangerine w-48 sm:w-64" />
+            <DoodleScribble className="text-terracotta w-48 sm:w-64" />
           </div>
         </div>
 
@@ -362,29 +319,34 @@ export const RoleSelectPage: React.FC = () => {
         {/* THE TWO CENTRAL INTERACTIVE OPTIONS                         */}
         {/* ----------------------------------------------------------- */}
         <div className="relative max-w-5xl mx-auto">
-          {/* Decorative Graffiti Doodles pointing to each option */}
-          <div className="hidden lg:block absolute -left-20 top-1/4 pointer-events-none text-charcoal/70">
-            <DoodleArrowRight className="w-20 h-16 text-tangerine -rotate-12" />
-            <span className="font-graffiti text-xs text-charcoal block -rotate-6 ml-2">LEARN HERE!</span>
+          {/* Decorative Doodles pointing to each option */}
+          <div className="hidden lg:block absolute -left-20 top-1/4 pointer-events-none text-ink/70">
+            <DoodleArrowRight className="w-16 h-14 text-sage -rotate-12" />
+            <span className="font-handwriting text-base font-bold text-ink block -rotate-6 ml-2">
+              Start learning!
+            </span>
           </div>
-          <div className="hidden lg:block absolute -right-20 top-1/4 pointer-events-none text-charcoal/70">
-            <DoodleArrowLeft className="w-20 h-16 text-forest rotate-12" />
-            <span className="font-graffiti text-xs text-charcoal block rotate-6 mr-2 text-right">TEACH HERE!</span>
+          <div className="hidden lg:block absolute -right-20 top-1/4 pointer-events-none text-ink/70">
+            <DoodleArrowLeft className="w-16 h-14 text-terracotta rotate-12" />
+            <span className="font-handwriting text-base font-bold text-ink block rotate-6 mr-2 text-right">
+              Start teaching!
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10 items-stretch">
             {/* ======================================================== */}
             {/* OPTION 1: TAKE A CLASS (LEARNER PATHWAY)                 */}
+            {/* SAGE GREEN COLOR IDENTITY                                */}
             {/* ======================================================== */}
-            <div className="bg-gallery-canvas border-4 border-charcoal shadow-brutal-xl rounded-2xl p-6 sm:p-8 flex flex-col justify-between hover:translate-x-[-3px] hover:translate-y-[-3px] hover:shadow-[10px_10px_0px_#263D32] transition duration-200 relative group -rotate-0.5 hover:rotate-0">
+            <div className="bg-softwhite border-2 border-ink shadow-[6px_6px_0px_#A9B99C] rounded-2xl p-6 sm:p-8 flex flex-col justify-between hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[8px_8px_0px_#A9B99C] transition duration-200 relative group -rotate-0.5 hover:rotate-0">
               {/* Tilted Tape Strip Stamp */}
-              <div className="absolute -top-4 left-8 bg-acid text-charcoal px-4 py-1 border-2 border-charcoal font-mono text-xs font-black tracking-widest uppercase shadow-brutal-sm -rotate-2 flex items-center gap-1.5">
-                <Compass className="w-3.5 h-3.5 text-forest" />
+              <div className="absolute -top-4 left-8 bg-sage text-ink px-4 py-1 border-2 border-ink font-mono text-xs font-bold tracking-widest uppercase shadow-brutal-sm -rotate-2 flex items-center gap-1.5">
+                <Compass className="w-3.5 h-3.5 text-ink" />
                 <span>OPTION 01 : LEARNER</span>
               </div>
 
               {/* Floating Free Demo Badge */}
-              <div className="absolute -top-3.5 right-6 bg-lavender text-charcoal px-3 py-0.5 border-2 border-charcoal font-mono text-[11px] font-black uppercase shadow-brutal-sm rotate-3">
+              <div className="absolute -top-3.5 right-6 bg-mustard text-ink px-3 py-0.5 border-2 border-ink font-mono text-[11px] font-bold uppercase shadow-brutal-sm rotate-3">
                 FREE DEMO
               </div>
 
@@ -392,35 +354,35 @@ export const RoleSelectPage: React.FC = () => {
                 {/* Visual Sketch Illustration */}
                 <LearningIllustration />
 
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-black text-forest bg-forest/10 px-2.5 py-0.5 border border-forest/30 uppercase">
+                    <span className="font-mono text-xs font-bold text-ink bg-sage/30 px-2.5 py-0.5 border border-sage uppercase">
                       ROLE: LEARN
                     </span>
-                    <span className="font-mono text-xs font-bold text-charcoal/60 uppercase">STUDENT</span>
+                    <span className="font-mono text-xs font-semibold text-ink-muted uppercase">STUDENT</span>
                   </div>
 
-                  <h2 className="text-3xl sm:text-4xl font-black font-display text-forest tracking-tight">
+                  <h2 className="font-bungee text-3xl sm:text-4xl text-ink tracking-tight">
                     TAKE A CLASS
                   </h2>
 
-                  <p className="font-body text-charcoal/80 text-sm sm:text-base leading-relaxed font-medium">
-                    Discover new skills. Learn from people who know their craft.
+                  <p className="font-sans text-ink/80 text-sm sm:text-base leading-relaxed">
+                    Learn something new from people who know their craft.
                   </p>
                 </div>
 
                 {/* Highlights List */}
-                <div className="space-y-2.5 pt-3 border-t-2 border-charcoal/10 font-mono text-xs text-charcoal/90">
+                <div className="space-y-2.5 pt-3 border-t-2 border-ink/10 font-mono text-xs text-ink">
                   <div className="flex items-center gap-2.5">
-                    <Zap className="w-4 h-4 text-tangerine flex-shrink-0" />
+                    <Zap className="w-4 h-4 text-mustard-dark flex-shrink-0" />
                     <span>Free live demo class before payment</span>
                   </div>
                   <div className="flex items-center gap-2.5">
-                    <CheckCircle className="w-4 h-4 text-forest flex-shrink-0" />
-                    <span>1-on-1 classes and practical feedback</span>
+                    <CheckCircle className="w-4 h-4 text-sage-dark flex-shrink-0" />
+                    <span>1-on-1 practical classes and friendly feedback</span>
                   </div>
                   <div className="flex items-center gap-2.5">
-                    <ShieldCheck className="w-4 h-4 text-forest flex-shrink-0" />
+                    <ShieldCheck className="w-4 h-4 text-sage-dark flex-shrink-0" />
                     <span>Pay only if you are satisfied with your demo</span>
                   </div>
                 </div>
@@ -430,13 +392,13 @@ export const RoleSelectPage: React.FC = () => {
               <div className="pt-8">
                 <Link
                   to="/register/learner"
-                  className="w-full inline-flex items-center justify-center gap-3 px-6 py-4 bg-forest text-acid hover:bg-forest-light border-2 border-charcoal shadow-brutal hover:shadow-brutal-lg hover:translate-x-[-2px] hover:translate-y-[-2px] transition font-mono font-black text-sm uppercase tracking-wider group/btn"
+                  className="w-full inline-flex items-center justify-center gap-3 px-6 py-4 bg-sage text-ink hover:bg-sage-hover border-2 border-ink shadow-brutal hover:shadow-brutal-lg hover:translate-x-[-2px] hover:translate-y-[-2px] transition font-mono font-bold text-sm uppercase tracking-wider group/btn"
                 >
                   <span>START LEARNING</span>
-                  <ArrowRight className="w-5 h-5 text-acid group-hover/btn:translate-x-1.5 transition" />
+                  <ArrowRight className="w-5 h-5 text-ink group-hover/btn:translate-x-1.5 transition-transform" />
                 </Link>
                 <div className="text-center mt-2.5">
-                  <span className="font-mono text-[11px] text-charcoal/60 uppercase">
+                  <span className="font-mono text-[11px] text-ink-muted uppercase">
                     No upfront fees • Free demo included
                   </span>
                 </div>
@@ -445,16 +407,17 @@ export const RoleSelectPage: React.FC = () => {
 
             {/* ======================================================== */}
             {/* OPTION 2: TEACH A CLASS (INSTRUCTOR PATHWAY)             */}
+            {/* TERRACOTTA COLOR IDENTITY                                */}
             {/* ======================================================== */}
-            <div className="bg-gallery-canvas border-4 border-charcoal shadow-brutal-xl rounded-2xl p-6 sm:p-8 flex flex-col justify-between hover:translate-x-[-3px] hover:translate-y-[-3px] hover:shadow-[10px_10px_0px_#FF7547] transition duration-200 relative group rotate-0.5 hover:rotate-0">
+            <div className="bg-softwhite border-2 border-ink shadow-[6px_6px_0px_#D98778] rounded-2xl p-6 sm:p-8 flex flex-col justify-between hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[8px_8px_0px_#D98778] transition duration-200 relative group rotate-0.5 hover:rotate-0">
               {/* Tilted Tape Strip Stamp */}
-              <div className="absolute -top-4 left-8 bg-tangerine text-white px-4 py-1 border-2 border-charcoal font-mono text-xs font-black tracking-widest uppercase shadow-brutal-sm rotate-2 flex items-center gap-1.5">
-                <GraduationCap className="w-3.5 h-3.5 text-white" />
+              <div className="absolute -top-4 left-8 bg-terracotta text-softwhite px-4 py-1 border-2 border-ink font-mono text-xs font-bold tracking-widest uppercase shadow-brutal-sm rotate-2 flex items-center gap-1.5">
+                <GraduationCap className="w-3.5 h-3.5 text-softwhite" />
                 <span>OPTION 02 : TEACHER</span>
               </div>
 
               {/* Floating Verified Badge */}
-              <div className="absolute -top-3.5 right-6 bg-acid text-charcoal px-3 py-0.5 border-2 border-charcoal font-mono text-[11px] font-black uppercase shadow-brutal-sm -rotate-3">
+              <div className="absolute -top-3.5 right-6 bg-burgundy text-softwhite px-3 py-0.5 border-2 border-ink font-mono text-[11px] font-bold uppercase shadow-brutal-sm -rotate-3">
                 VERIFIED TEACHER
               </div>
 
@@ -462,35 +425,35 @@ export const RoleSelectPage: React.FC = () => {
                 {/* Visual Sketch Illustration */}
                 <TeachingIllustration />
 
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-black text-tangerine bg-tangerine/10 px-2.5 py-0.5 border border-tangerine/30 uppercase">
+                    <span className="font-mono text-xs font-bold text-softwhite bg-terracotta px-2.5 py-0.5 border border-ink uppercase">
                       ROLE: TEACH
                     </span>
-                    <span className="font-mono text-xs font-bold text-charcoal/60 uppercase">INSTRUCTOR</span>
+                    <span className="font-mono text-xs font-semibold text-ink-muted uppercase">INSTRUCTOR</span>
                   </div>
 
-                  <h2 className="text-3xl sm:text-4xl font-black font-display text-forest tracking-tight">
+                  <h2 className="font-bungee text-3xl sm:text-4xl text-ink tracking-tight">
                     TEACH A CLASS
                   </h2>
 
-                  <p className="font-body text-charcoal/80 text-sm sm:text-base leading-relaxed font-medium">
-                    Share your knowledge. Turn your experience into opportunities.
+                  <p className="font-sans text-ink/80 text-sm sm:text-base leading-relaxed">
+                    Share your skills and teach others.
                   </p>
                 </div>
 
                 {/* Highlights List */}
-                <div className="space-y-2.5 pt-3 border-t-2 border-charcoal/10 font-mono text-xs text-charcoal/90">
+                <div className="space-y-2.5 pt-3 border-t-2 border-ink/10 font-mono text-xs text-ink">
                   <div className="flex items-center gap-2.5">
-                    <CheckCircle className="w-4 h-4 text-forest flex-shrink-0" />
-                    <span>Create your verified teacher profile</span>
+                    <CheckCircle className="w-4 h-4 text-terracotta-dark flex-shrink-0" />
+                    <span>Create your verified teacher atelier profile</span>
                   </div>
                   <div className="flex items-center gap-2.5">
-                    <Video className="w-4 h-4 text-forest flex-shrink-0" />
-                    <span>Host free demos and live video classes</span>
+                    <Video className="w-4 h-4 text-terracotta-dark flex-shrink-0" />
+                    <span>Host free demos and live video learning sessions</span>
                   </div>
                   <div className="flex items-center gap-2.5">
-                    <ShieldCheck className="w-4 h-4 text-forest flex-shrink-0" />
+                    <ShieldCheck className="w-4 h-4 text-terracotta-dark flex-shrink-0" />
                     <span>Set your own rate and receive direct payouts</span>
                   </div>
                 </div>
@@ -500,13 +463,13 @@ export const RoleSelectPage: React.FC = () => {
               <div className="pt-8">
                 <Link
                   to="/register/teacher"
-                  className="w-full inline-flex items-center justify-center gap-3 px-6 py-4 bg-acid text-charcoal hover:bg-acid-hover border-2 border-charcoal shadow-brutal hover:shadow-brutal-lg hover:translate-x-[-2px] hover:translate-y-[-2px] transition font-mono font-black text-sm uppercase tracking-wider group/btn"
+                  className="w-full inline-flex items-center justify-center gap-3 px-6 py-4 bg-terracotta text-softwhite hover:bg-terracotta-hover border-2 border-ink shadow-brutal hover:shadow-brutal-lg hover:translate-x-[-2px] hover:translate-y-[-2px] transition font-mono font-bold text-sm uppercase tracking-wider group/btn"
                 >
                   <span>START TEACHING</span>
-                  <ArrowRight className="w-5 h-5 text-forest group-hover/btn:translate-x-1.5 transition" />
+                  <ArrowRight className="w-5 h-5 text-softwhite group-hover/btn:translate-x-1.5 transition-transform" />
                 </Link>
                 <div className="text-center mt-2.5">
-                  <span className="font-mono text-[11px] text-charcoal/60 uppercase">
+                  <span className="font-mono text-[11px] text-ink-muted uppercase">
                     Set your own rates • Reach learners worldwide
                   </span>
                 </div>
@@ -518,45 +481,40 @@ export const RoleSelectPage: React.FC = () => {
         {/* ----------------------------------------------------------- */}
         {/* RETURNING MEMBER LOGIN CARD                                 */}
         {/* ----------------------------------------------------------- */}
-        <div className="mt-12 bg-gallery-canvas border-2 border-dashed border-charcoal/50 rounded-xl p-5 text-center max-w-xl mx-auto shadow-brutal-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-12 bg-softwhite border-2 border-dashed border-ink/40 rounded-xl p-5 text-center max-w-xl mx-auto shadow-brutal-sm flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-left space-y-0.5">
-            <p className="text-xs font-mono uppercase tracking-widest text-charcoal font-black flex items-center gap-1.5">
-              <LogIn className="w-3.5 h-3.5 text-forest" />
-              ALREADY HAVE AN ACCOUNT?
+            <p className="text-xs font-mono uppercase tracking-widest text-ink font-bold flex items-center gap-1.5">
+              <LogIn className="w-3.5 h-3.5 text-burgundy" />
+              ALREADY REGISTERED?
             </p>
-            <p className="text-xs font-body text-charcoal/70">
-              Sign in to access your classes and dashboard.
+            <p className="text-xs font-sans text-ink/70">
+              Sign in to enter your atelier and continue your classes.
             </p>
           </div>
           <Link
             to="/login"
-            className="px-5 py-2.5 bg-gallery-mat text-charcoal border-2 border-charcoal shadow-brutal-sm hover:shadow-brutal hover:bg-acid transition font-mono text-xs font-bold uppercase tracking-wider flex-shrink-0"
+            className="px-5 py-2.5 bg-cream border-2 border-ink font-mono text-xs font-bold uppercase text-ink hover:bg-mustard shadow-brutal-sm transition shrink-0"
           >
-            Log In →
+            Enter Atelier →
           </Link>
         </div>
       </section>
 
       {/* ------------------------------------------------------------- */}
-      {/* 2. SKILLSYNC ACHIEVEMENTS SECTION (DEMO METRICS)              */}
+      {/* 2. SKILLSYNC ACHIEVEMENTS SECTION                             */}
       {/* ------------------------------------------------------------- */}
-      <section className="py-14 bg-forest text-gallery-canvas border-y-4 border-charcoal relative overflow-hidden">
-        {/* Background Graf Splatter */}
-        <div className="absolute top-0 right-10 text-acid opacity-10 pointer-events-none">
-          <DoodleSplatter className="w-64 h-64" />
-        </div>
-
+      <section className="py-14 bg-burgundy text-softwhite border-y-2 border-ink relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b-2 border-white/20 pb-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b-2 border-softwhite/20 pb-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-acid text-charcoal font-mono text-[10px] font-black uppercase tracking-widest border border-charcoal shadow-brutal-sm mb-2">
-                <Flame className="w-3.5 h-3.5 text-tangerine" /> OUR NUMBERS
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-mustard text-ink font-mono text-[10px] font-bold uppercase tracking-widest border border-ink shadow-brutal-sm mb-2">
+                <Flame className="w-3.5 h-3.5 text-burgundy" /> OUR NUMBERS
               </div>
-              <h3 className="text-2xl sm:text-4xl font-black font-display text-white tracking-tight">
+              <h3 className="font-bungee text-2xl sm:text-4xl text-softwhite tracking-tight">
                 SKILLSYNC ACHIEVEMENTS
               </h3>
             </div>
-            <div className="font-mono text-xs text-acid bg-forest-dark px-3 py-1 border border-acid/40 rounded">
+            <div className="font-mono text-xs text-mustard bg-burgundy-dark px-3 py-1 border border-mustard/40 rounded">
               COMMUNITY STATS
             </div>
           </div>
@@ -565,20 +523,20 @@ export const RoleSelectPage: React.FC = () => {
             {achievements.map((item, idx) => (
               <div
                 key={idx}
-                className="bg-gallery-canvas text-charcoal border-2 border-charcoal p-5 shadow-brutal-sm hover:shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] transition flex flex-col justify-between"
+                className="bg-softwhite text-ink border-2 border-ink p-5 shadow-brutal-sm hover:shadow-brutal hover:translate-x-[-1px] hover:translate-y-[-1px] transition flex flex-col justify-between"
               >
                 <div className="space-y-1">
-                  <span className={`inline-block px-2 py-0.5 ${item.badgeBg} border border-charcoal font-mono text-[10px] font-bold uppercase shadow-brutal-sm mb-2`}>
+                  <span className={`inline-block px-2 py-0.5 ${item.badgeBg} border border-ink font-mono text-[10px] font-bold uppercase shadow-brutal-sm mb-2`}>
                     #{idx + 1}
                   </span>
-                  <div className="text-3xl sm:text-4xl font-black font-display tracking-tight text-forest">
+                  <div className="text-3xl sm:text-4xl font-bungee tracking-tight text-burgundy">
                     {item.count}
                   </div>
-                  <div className="font-mono text-xs font-black uppercase tracking-wider text-charcoal">
+                  <div className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
                     {item.label}
                   </div>
                 </div>
-                <div className="mt-3 pt-2 border-t border-charcoal/10 text-[11px] font-body text-charcoal/70">
+                <div className="mt-3 pt-2 border-t border-ink/10 text-[11px] font-sans text-ink-muted">
                   {item.sub}
                 </div>
               </div>
@@ -592,15 +550,15 @@ export const RoleSelectPage: React.FC = () => {
       {/* ------------------------------------------------------------- */}
       <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
         <div className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-acid border-2 border-charcoal shadow-brutal-sm font-mono text-xs font-bold uppercase tracking-wider text-charcoal">
-            <TrendingUp className="w-4 h-4 text-forest" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-sage text-ink border-2 border-ink shadow-brutal-sm font-mono text-xs font-bold uppercase tracking-wider">
+            <TrendingUp className="w-4 h-4 text-ink" />
             POPULAR SUBJECTS
           </div>
-          <h2 className="text-3xl sm:text-5xl font-black font-display text-forest tracking-tight">
-            Popular Skills to Learn
+          <h2 className="font-bungee text-3xl sm:text-5xl text-ink tracking-tight">
+            POPULAR SKILLS
           </h2>
-          <p className="font-body text-charcoal/80 text-sm sm:text-base">
-            Explore top skills taught by experienced instructors on SkillSync.
+          <p className="font-sans text-ink/80 text-sm sm:text-base">
+            Explore hands-on crafts and techniques taught by verified instructors.
           </p>
         </div>
 
@@ -611,34 +569,25 @@ export const RoleSelectPage: React.FC = () => {
             return (
               <div
                 key={index}
-                className="bg-gallery-canvas border-2 border-charcoal shadow-brutal p-4 hover:shadow-brutal-lg hover:translate-x-[-2px] hover:translate-y-[-2px] transition group relative flex flex-col justify-between"
+                className="bg-softwhite border-2 border-ink shadow-brutal-sm hover:shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] transition p-5 rounded-xl flex flex-col justify-between group"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className={`w-10 h-10 rounded-lg ${skill.bg} border-2 border-charcoal shadow-brutal-sm flex items-center justify-center`}>
-                    <Icon className="w-5 h-5" />
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className={`px-2 py-0.5 text-[10px] font-mono font-bold uppercase border border-ink ${skill.color}`}>
+                      {skill.tag}
+                    </span>
+                    <span className="font-mono text-xs text-ink/40">#{index + 1}</span>
                   </div>
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider bg-gallery-mat px-2 py-0.5 border border-charcoal">
-                    {skill.tag}
-                  </span>
-                </div>
-
-                <div className="mt-4 space-y-1">
-                  <h4 className="font-display font-black text-base text-forest group-hover:text-tangerine transition">
+                  <div className="w-10 h-10 rounded-lg bg-cream border-2 border-ink flex items-center justify-center text-ink group-hover:scale-105 transition-transform">
+                    <Icon className="w-5 h-5 text-burgundy" />
+                  </div>
+                  <h4 className="font-sans font-bold text-base text-ink group-hover:text-terracotta transition-colors">
                     {skill.name}
                   </h4>
-                  <p className="font-mono text-[11px] text-charcoal/60">
-                    Live 1-on-1 • Free Demo Available
-                  </p>
                 </div>
-
-                <div className="mt-4 pt-3 border-t border-charcoal/10 flex items-center justify-between">
-                  <Link
-                    to="/explore"
-                    className="font-mono text-xs font-bold text-forest hover:text-tangerine inline-flex items-center gap-1 group-hover:underline"
-                  >
-                    View Classes <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                  <span className="font-mono text-[10px] font-bold text-charcoal/40">★ 4.9</span>
+                <div className="mt-4 pt-3 border-t border-ink/10 flex items-center justify-between text-xs font-mono text-ink/70">
+                  <span>Free demo available</span>
+                  <span className="text-burgundy font-bold">→</span>
                 </div>
               </div>
             );
@@ -647,188 +596,159 @@ export const RoleSelectPage: React.FC = () => {
       </section>
 
       {/* ------------------------------------------------------------- */}
-      {/* 4. FEATURED INSTRUCTORS & TRENDING MASTERCLASSES EXHIBIT     */}
+      {/* 4. FEATURED TEACHERS & CLASSES                                */}
       {/* ------------------------------------------------------------- */}
-      <section className="py-16 bg-gallery-canvas border-y-2 border-charcoal">
+      <section className="py-16 bg-cream-dark/50 border-y-2 border-ink">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-tangerine text-white font-mono text-xs font-bold uppercase tracking-widest border-2 border-charcoal shadow-brutal-sm">
-                <Award className="w-3.5 h-3.5 text-acid" /> EXPERT TEACHERS
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-terracotta text-softwhite font-mono text-xs font-bold uppercase tracking-widest border-2 border-ink shadow-brutal-sm">
+                <Award className="w-3.5 h-3.5 text-mustard" /> RESIDENT ARTISTS
               </div>
-              <h2 className="text-3xl sm:text-5xl font-black font-display text-forest tracking-tight">
-                Featured Teachers & Classes
+              <h2 className="font-bungee text-3xl sm:text-5xl text-ink tracking-tight">
+                FEATURED TEACHERS
               </h2>
             </div>
             <Link
               to="/explore"
-              className="font-mono text-xs font-bold uppercase tracking-wider text-charcoal hover:text-tangerine inline-flex items-center gap-1.5 underline decoration-2 underline-offset-4"
+              className="font-mono text-xs font-bold uppercase tracking-wider text-ink hover:text-terracotta inline-flex items-center gap-1.5 underline decoration-2 underline-offset-4"
             >
-              Browse All Courses →
+              Browse All Classes →
             </Link>
           </div>
 
-          {/* Grid of Exhibit Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Instructor / Class Card 1 */}
-            <div className="bg-gallery border-2 border-charcoal shadow-brutal-lg rounded-xl overflow-hidden flex flex-col justify-between group hover:shadow-brutal-xl hover:translate-x-[-2px] hover:translate-y-[-2px] transition">
-              <div className="relative h-48 bg-charcoal overflow-hidden border-b-2 border-charcoal">
-                <img
-                  src="https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&q=80&w=600"
-                  alt="Violin Masterclass"
-                  className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                />
-                <span className="absolute top-3 left-3 bg-acid text-charcoal px-2.5 py-0.5 border-2 border-charcoal font-mono text-[10px] font-black uppercase shadow-brutal-sm">
-                  FREE DEMO PASS
-                </span>
-                <span className="absolute bottom-3 right-3 bg-forest text-acid px-2.5 py-0.5 border border-charcoal font-mono text-xs font-bold shadow-brutal-sm">
-                  ₹1,499
-                </span>
-              </div>
-              <div className="p-5 space-y-4">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-[10px] font-bold bg-tangerine/10 text-tangerine px-2 py-0.5 border border-tangerine/30 uppercase">
-                    MUSIC ATELIER
-                  </span>
-                  <span className="font-mono text-[10px] font-bold text-charcoal/60">4.9 ★ (42 Reviews)</span>
-                </div>
-                <h3 className="font-display font-black text-lg text-forest group-hover:text-tangerine transition">
-                  Mastering the Violin: From First Note to Expressive Vibrato
-                </h3>
-                <p className="font-body text-xs text-charcoal/70 line-clamp-2">
-                  Taught by concert violinist Elena Rostova. Comprehensive posture, sound resonance, and bow dynamics.
-                </p>
-                <div className="pt-3 border-t border-charcoal/10 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
+          {/* Exhibition Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+            {courses.length > 0 ? (
+              courses.slice(0, 3).map((course, idx) => (
+                <div
+                  key={course._id || idx}
+                  className="bg-softwhite border-2 border-ink shadow-brutal rounded-xl overflow-hidden flex flex-col justify-between group hover:shadow-brutal-lg transition"
+                >
+                  <div className="relative aspect-[16/10] bg-cream border-b-2 border-ink overflow-hidden">
                     <img
-                      src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150"
-                      alt="Elena Rostova"
-                      className="w-7 h-7 rounded-full border border-charcoal object-cover"
+                      src={course.thumbnail}
+                      alt={course.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
-                    <span className="font-mono text-xs font-bold text-charcoal">Elena Rostova</span>
+                    <div className="absolute top-3 left-3 bg-mustard text-ink border border-ink font-mono text-[10px] font-bold px-2 py-0.5 shadow-brutal-sm uppercase">
+                      {course.category?.name || 'Class'}
+                    </div>
+                    {(course as any).hasDemo && (
+                      <div className="absolute top-3 right-3 bg-sage text-ink border border-ink font-mono text-[10px] font-bold px-2 py-0.5 shadow-brutal-sm uppercase">
+                        Free Demo
+                      </div>
+                    )}
                   </div>
-                  <Link
-                    to="/courses/crs_violin"
-                    className="font-mono text-xs font-black text-forest hover:text-tangerine inline-flex items-center gap-1"
-                  >
-                    Details <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            </div>
 
-            {/* Instructor / Class Card 2 */}
-            <div className="bg-gallery border-2 border-charcoal shadow-brutal-lg rounded-xl overflow-hidden flex flex-col justify-between group hover:shadow-brutal-xl hover:translate-x-[-2px] hover:translate-y-[-2px] transition">
-              <div className="relative h-48 bg-charcoal overflow-hidden border-b-2 border-charcoal">
-                <img
-                  src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=600"
-                  alt="Production TypeScript"
-                  className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                />
-                <span className="absolute top-3 left-3 bg-acid text-charcoal px-2.5 py-0.5 border-2 border-charcoal font-mono text-[10px] font-black uppercase shadow-brutal-sm">
-                  FREE DEMO PASS
-                </span>
-                <span className="absolute bottom-3 right-3 bg-forest text-acid px-2.5 py-0.5 border border-charcoal font-mono text-xs font-bold shadow-brutal-sm">
-                  ₹1,999
-                </span>
-              </div>
-              <div className="p-5 space-y-4">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-[10px] font-bold bg-lavender/30 text-charcoal px-2 py-0.5 border border-charcoal/30 uppercase">
-                    SOFTWARE ATELIER
-                  </span>
-                  <span className="font-mono text-[10px] font-bold text-charcoal/60">5.0 ★ (29 Reviews)</span>
-                </div>
-                <h3 className="font-display font-black text-lg text-forest group-hover:text-tangerine transition">
-                  Production Full-Stack TypeScript with React 18 & Node.js
-                </h3>
-                <p className="font-body text-xs text-charcoal/70 line-clamp-2">
-                  Taught by Senior Architect Marcus Chen. Enterprise type safety, state management, and modern micro-services.
-                </p>
-                <div className="pt-3 border-t border-charcoal/10 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <img
-                      src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150"
-                      alt="Marcus Chen"
-                      className="w-7 h-7 rounded-full border border-charcoal object-cover"
-                    />
-                    <span className="font-mono text-xs font-bold text-charcoal">Marcus Chen</span>
-                  </div>
-                  <Link
-                    to="/courses/crs_ts"
-                    className="font-mono text-xs font-black text-forest hover:text-tangerine inline-flex items-center gap-1"
-                  >
-                    Details <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            </div>
+                  <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h3 className="font-sans font-bold text-lg text-ink group-hover:text-terracotta transition-colors line-clamp-2">
+                        {course.title}
+                      </h3>
+                      <p className="font-sans text-xs text-ink/70 mt-1 line-clamp-2">
+                        {course.description}
+                      </p>
+                    </div>
 
-            {/* Instructor / Class Card 3 */}
-            <div className="bg-gallery border-2 border-charcoal shadow-brutal-lg rounded-xl overflow-hidden flex flex-col justify-between group hover:shadow-brutal-xl hover:translate-x-[-2px] hover:translate-y-[-2px] transition">
-              <div className="relative h-48 bg-charcoal overflow-hidden border-b-2 border-charcoal">
-                <img
-                  src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&q=80&w=600"
-                  alt="Authentic Italian Pasta"
-                  className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                />
-                <span className="absolute top-3 left-3 bg-acid text-charcoal px-2.5 py-0.5 border-2 border-charcoal font-mono text-[10px] font-black uppercase shadow-brutal-sm">
-                  FREE DEMO PASS
-                </span>
-                <span className="absolute bottom-3 right-3 bg-forest text-acid px-2.5 py-0.5 border border-charcoal font-mono text-xs font-bold shadow-brutal-sm">
-                  ₹1,299
-                </span>
-              </div>
-              <div className="p-5 space-y-4">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-[10px] font-bold bg-rose text-charcoal px-2 py-0.5 border border-charcoal/30 uppercase">
-                    CULINARY ATELIER
-                  </span>
-                  <span className="font-mono text-[10px] font-bold text-charcoal/60">4.9 ★ (31 Reviews)</span>
-                </div>
-                <h3 className="font-display font-black text-lg text-forest group-hover:text-tangerine transition">
-                  Authentic Italian Pasta & Sourdough: Florence Techniques
-                </h3>
-                <p className="font-body text-xs text-charcoal/70 line-clamp-2">
-                  Taught by Chef Antonio Ricci. Learn traditional egg dough, regional fillings, and Mediterranean sauces.
-                </p>
-                <div className="pt-3 border-t border-charcoal/10 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <img
-                      src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=150"
-                      alt="Antonio Ricci"
-                      className="w-7 h-7 rounded-full border border-charcoal object-cover"
-                    />
-                    <span className="font-mono text-xs font-bold text-charcoal">Antonio Ricci</span>
+                    <div className="pt-3 border-t border-ink/10 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <img
+                          src={course.teacher?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}
+                          alt={course.teacher?.name || 'Instructor'}
+                          className="w-7 h-7 rounded-full border border-ink object-cover"
+                        />
+                        <span className="font-mono text-xs font-bold text-ink truncate max-w-[120px]">
+                          {course.teacher?.name || 'Verified Teacher'}
+                        </span>
+                      </div>
+                      <Link
+                        to={`/courses/${course._id}`}
+                        className="px-3 py-1 bg-cream hover:bg-mustard border border-ink font-mono text-xs font-bold uppercase transition"
+                      >
+                        View Class
+                      </Link>
+                    </div>
                   </div>
+                </div>
+              ))
+            ) : (
+              // Resilient Fallback Exhibition Cards
+              <>
+                <div className="bg-softwhite border-2 border-ink shadow-brutal rounded-xl p-6 space-y-4">
+                  <div className="h-40 bg-gingham-sage border-2 border-ink rounded-lg flex items-center justify-center p-4">
+                    <Music className="w-12 h-12 text-sage-dark" />
+                  </div>
+                  <h3 className="font-sans font-bold text-lg text-ink">
+                    Classical Violin: Posture, Intonation & Vibrato
+                  </h3>
+                  <p className="font-sans text-xs text-ink/70">
+                    Learn expressive phrasing and acoustic technique through personalized 1-on-1 ateliers.
+                  </p>
                   <Link
-                    to="/courses/crs_pasta"
-                    className="font-mono text-xs font-black text-forest hover:text-tangerine inline-flex items-center gap-1"
+                    to="/explore"
+                    className="block text-center py-2 bg-sage text-ink border-2 border-ink font-mono text-xs font-bold uppercase shadow-brutal-sm hover:bg-sage-hover transition"
                   >
-                    Details <ArrowRight className="w-3.5 h-3.5" />
+                    Explore Atelier
                   </Link>
                 </div>
-              </div>
-            </div>
+
+                <div className="bg-softwhite border-2 border-ink shadow-brutal rounded-xl p-6 space-y-4">
+                  <div className="h-40 bg-gingham-terracotta border-2 border-ink rounded-lg flex items-center justify-center p-4">
+                    <Code className="w-12 h-12 text-terracotta" />
+                  </div>
+                  <h3 className="font-sans font-bold text-lg text-ink">
+                    Full-Stack TypeScript & React Architecture
+                  </h3>
+                  <p className="font-sans text-xs text-ink/70">
+                    Master clean production code and API design with practical weekly project critiques.
+                  </p>
+                  <Link
+                    to="/explore"
+                    className="block text-center py-2 bg-terracotta text-softwhite border-2 border-ink font-mono text-xs font-bold uppercase shadow-brutal-sm hover:bg-terracotta-hover transition"
+                  >
+                    Explore Atelier
+                  </Link>
+                </div>
+
+                <div className="bg-softwhite border-2 border-ink shadow-brutal rounded-xl p-6 space-y-4">
+                  <div className="h-40 bg-gingham-mustard border-2 border-ink rounded-lg flex items-center justify-center p-4">
+                    <Utensils className="w-12 h-12 text-burgundy" />
+                  </div>
+                  <h3 className="font-sans font-bold text-lg text-ink">
+                    Artisan Sourdough & Fresh Pasta Workshop
+                  </h3>
+                  <p className="font-sans text-xs text-ink/70">
+                    From wild starter fermentation to hand-extruded tagliatelle with traditional methods.
+                  </p>
+                  <Link
+                    to="/explore"
+                    className="block text-center py-2 bg-mustard text-ink border-2 border-ink font-mono text-xs font-bold uppercase shadow-brutal-sm hover:bg-mustard-hover transition"
+                  >
+                    Explore Atelier
+                  </Link>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </section>
 
       {/* ------------------------------------------------------------- */}
-      {/* 5. COMMUNITY HIGHLIGHTS (THE ATELIER POSTCARD WALL)           */}
+      {/* 5. COMMUNITY HIGHLIGHTS (POSTCARD SCRAPBOOK WALL)             */}
       {/* ------------------------------------------------------------- */}
       <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
         <div className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-lavender border-2 border-charcoal shadow-brutal-sm font-mono text-xs font-bold uppercase tracking-wider text-charcoal">
-            <MessageCircle className="w-4 h-4 text-forest" />
-            COMMUNITY REVIEWS
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-mustard text-ink border-2 border-ink shadow-brutal-sm font-mono text-xs font-bold uppercase tracking-wider">
+            <MessageCircle className="w-4 h-4 text-burgundy" />
+            COMMUNITY VOICES
           </div>
-          <h2 className="text-3xl sm:text-5xl font-black font-display text-forest tracking-tight">
-            What Our Students & Teachers Say
+          <h2 className="font-bungee text-3xl sm:text-5xl text-ink tracking-tight">
+            COMMUNITY VOICES
           </h2>
-          <p className="font-body text-charcoal/80 text-sm sm:text-base">
-            Read genuine feedback from learners discovering new skills and teachers sharing what they know.
+          <p className="font-sans text-ink/80 text-sm sm:text-base">
+            Read genuine reflections from learners discovering new skills and teachers sharing their craft.
           </p>
         </div>
 
@@ -836,34 +756,36 @@ export const RoleSelectPage: React.FC = () => {
           {communityQuotes.map((item, index) => (
             <div
               key={index}
-              className={`${item.bg} border-2 border-charcoal shadow-brutal-lg p-6 rounded-xl flex flex-col justify-between relative ${item.rotation} hover:rotate-0 hover:translate-x-[-2px] hover:translate-y-[-2px] transition duration-200`}
+              className="bg-softwhite border-2 border-ink rounded-2xl p-6 shadow-brutal flex flex-col justify-between relative group hover:translate-y-[-2px] transition"
             >
-              {/* Tape Strip Accent */}
-              <div className="absolute -top-3 left-1/3 w-20 h-5 bg-acid/80 border-l border-r border-charcoal/40 -rotate-3" />
+              {/* Decorative paper tape */}
+              <div className={`absolute -top-3 left-8 px-3 py-0.5 border border-ink font-mono text-[10px] font-bold uppercase tracking-wider shadow-brutal-sm -rotate-2 ${
+                index % 3 === 0 ? 'bg-sage text-ink' : index % 3 === 1 ? 'bg-terracotta text-softwhite' : 'bg-mustard text-ink'
+              }`}>
+                {item.tag}
+              </div>
 
-              <div className="space-y-4">
+              <div className="space-y-4 pt-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider bg-forest text-acid px-2 py-0.5 border border-charcoal">
-                    {item.tag}
-                  </span>
-                  <div className="flex text-tangerine">
-                    {[...Array(item.rating)].map((_, i) => (
+                  <span className="font-handwriting text-2xl text-burgundy font-bold">“</span>
+                  <div className="flex items-center text-mustard-dark">
+                    {[...Array(5)].map((_, i) => (
                       <Star key={i} className="w-3.5 h-3.5 fill-current" />
                     ))}
                   </div>
                 </div>
 
-                <p className="font-body text-charcoal/90 text-sm sm:text-base leading-relaxed italic">
+                <p className="font-sans text-ink/90 text-sm sm:text-base leading-relaxed italic">
                   "{item.quote}"
                 </p>
               </div>
 
-              <div className="mt-6 pt-4 border-t-2 border-charcoal/10 flex items-center justify-between">
+              <div className="mt-6 pt-4 border-t-2 border-ink/10 flex items-center justify-between">
                 <div>
-                  <h4 className="font-display font-black text-sm text-forest">{item.author}</h4>
-                  <p className="font-mono text-[11px] text-charcoal/60">{item.role}</p>
+                  <h4 className="font-sans font-bold text-sm text-ink">{item.author}</h4>
+                  <p className="font-mono text-[11px] text-ink-muted">{item.role}</p>
                 </div>
-                <div className="w-8 h-8 rounded-full bg-gallery-mat border border-charcoal flex items-center justify-center font-graffiti text-xs">
+                <div className="w-8 h-8 rounded-full bg-cream border border-ink flex items-center justify-center font-mono text-xs font-bold text-burgundy">
                   ✓
                 </div>
               </div>
@@ -873,50 +795,41 @@ export const RoleSelectPage: React.FC = () => {
       </section>
 
       {/* ------------------------------------------------------------- */}
-      {/* 6. MOTIVATIONAL GRAFFITI MANIFESTO BANNER                     */}
+      {/* 6. CALL TO ACTION BANNER                                      */}
       {/* ------------------------------------------------------------- */}
-      <section className="py-20 sm:py-24 bg-forest text-gallery-canvas text-center relative overflow-hidden border-t-4 border-charcoal">
-        {/* Spray paint blur backdrops */}
-        <div className="absolute top-0 left-0 w-96 h-96 bg-acid/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-tangerine/20 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10 space-y-8">
-          <div className="w-16 h-16 bg-acid border-2 border-charcoal shadow-brutal flex items-center justify-center mx-auto text-charcoal rotate-6">
-            <Paintbrush className="w-8 h-8 text-forest" />
+      <section className="py-20 sm:py-24 bg-burgundy text-softwhite text-center relative overflow-hidden border-t-2 border-ink">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10 space-y-6">
+          <div className="w-14 h-14 bg-mustard border-2 border-ink shadow-brutal flex items-center justify-center mx-auto text-ink rotate-3">
+            <Paintbrush className="w-7 h-7 text-burgundy" />
           </div>
 
-          <div className="inline-flex items-center gap-2 px-4 py-1 bg-gallery-canvas text-charcoal font-mono text-xs font-bold uppercase tracking-widest border border-charcoal shadow-brutal-sm">
-            <Flame className="w-4 h-4 text-tangerine" /> GET STARTED TODAY
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-softwhite text-ink font-mono text-xs font-bold uppercase tracking-widest border border-ink shadow-brutal-sm">
+            <Flame className="w-4 h-4 text-terracotta" /> GET STARTED TODAY
           </div>
 
-          {/* THE MANIFESTO */}
           <div className="space-y-3">
-            <h2 className="text-3xl sm:text-5xl md:text-6xl font-black font-display text-white tracking-tight leading-tight">
-              “LEARN SOMETHING NEW. <br />
-              <span className="font-graffiti text-acid tracking-normal inline-block transform hover:scale-105 transition -rotate-1">
-                TEACH SOMETHING GREAT.”
-              </span>
+            <h2 className="font-bungee text-3xl sm:text-5xl text-softwhite tracking-tight leading-tight">
+              JOIN THE SKILLSYNC ATELIER
             </h2>
           </div>
 
-          <p className="font-sans text-gallery-canvas/80 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-            Every teacher started as a beginner. Choose your path and start your journey today.
+          <p className="font-sans text-softwhite/80 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+            Every skilled teacher was once a beginner. Choose your role and start your journey today.
           </p>
 
-          {/* Dual CTAs in Manifesto */}
           <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
             <Link
               to="/register/learner"
-              className="px-8 py-4 font-mono text-xs font-bold uppercase tracking-wider text-charcoal bg-acid hover:bg-acid-hover border-2 border-charcoal shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-brutal-lg transition flex items-center gap-2"
+              className="px-8 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-ink bg-sage hover:bg-sage-hover border-2 border-ink shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] transition flex items-center gap-2"
             >
-              <span>Start Learning</span>
+              <span>Take a Class</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               to="/register/teacher"
-              className="px-8 py-4 font-mono text-xs font-bold uppercase tracking-wider text-white bg-tangerine hover:bg-tangerine-hover border-2 border-charcoal shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-brutal-lg transition flex items-center gap-2"
+              className="px-8 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-softwhite bg-terracotta hover:bg-terracotta-hover border-2 border-ink shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] transition flex items-center gap-2"
             >
-              <span>Start Teaching</span>
+              <span>Teach a Class</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -925,3 +838,4 @@ export const RoleSelectPage: React.FC = () => {
     </div>
   );
 };
+export default RoleSelectPage;

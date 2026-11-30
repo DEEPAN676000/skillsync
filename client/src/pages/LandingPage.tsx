@@ -47,39 +47,36 @@ export const LandingPage: React.FC = () => {
       <HowItWorks />
       <Testimonials />
 
-      {/* Bottom Gallery Entrance & Manifesto Banner */}
-      <section className="py-20 bg-forest text-gallery-canvas text-center relative overflow-hidden border-b-4 border-charcoal">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-acid/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-tangerine/15 rounded-full blur-3xl pointer-events-none" />
-
+      {/* Bottom Atelier Entrance Banner */}
+      <section className="py-20 bg-burgundy text-softwhite text-center relative overflow-hidden border-b-2 border-ink">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10 space-y-6">
-          <div className="w-14 h-14 bg-acid border-2 border-charcoal shadow-brutal flex items-center justify-center mx-auto text-charcoal rotate-3">
-            <Paintbrush className="w-7 h-7 text-forest" />
+          <div className="w-14 h-14 bg-mustard border-2 border-ink shadow-brutal flex items-center justify-center mx-auto text-ink rotate-3">
+            <Paintbrush className="w-7 h-7 text-burgundy" />
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-gallery-canvas text-charcoal font-mono text-xs font-bold uppercase tracking-widest border border-charcoal shadow-brutal-sm">
-            <Flame className="w-3.5 h-3.5 text-tangerine" /> JOIN THE CONTEMPORARY COLLECTIVE
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-softwhite text-ink font-mono text-xs font-bold uppercase tracking-widest border border-ink shadow-brutal-sm">
+            <Flame className="w-3.5 h-3.5 text-terracotta" /> JOIN THE CREATIVE ATELIER
           </div>
 
-          <h2 className="text-3xl sm:text-5xl md:text-6xl font-black font-display text-white tracking-tight leading-tight">
-            CLAIM YOUR PASS TO THE CREATIVE ATELIER
+          <h2 className="font-bungee text-3xl sm:text-5xl text-softwhite tracking-tight leading-tight">
+            CLAIM YOUR PASS TO SKILLSYNC
           </h2>
-          <p className="font-sans text-gallery-canvas/80 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+          <p className="font-sans text-softwhite/80 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
             Join thousands of master craftsmen, musicians, and eager apprentices. Learn without limits, monetize your unique talent, and make your mark.
           </p>
 
           <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
             <Link
-              to="/register"
-              className="px-8 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-charcoal bg-acid hover:bg-acid-hover border-2 border-charcoal shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-brutal-lg transition"
+              to="/register/learner"
+              className="px-8 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-ink bg-sage hover:bg-sage-hover border-2 border-ink shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] transition"
             >
-              Get Studio Pass Now →
+              Take a Class →
             </Link>
             <Link
-              to="/register?role=teacher"
-              className="px-8 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-white bg-tangerine hover:bg-tangerine-hover border-2 border-charcoal shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-brutal-lg transition"
+              to="/register/teacher"
+              className="px-8 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-softwhite bg-terracotta hover:bg-terracotta-hover border-2 border-ink shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] transition"
             >
-              Exhibit Your Craft
+              Start Teaching →
             </Link>
           </div>
         </div>
