@@ -17,10 +17,10 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
       <div className="px-3.5 py-1.5 bg-gallery-mat border-b-2 border-charcoal flex items-center justify-between font-mono text-[10px] uppercase font-bold text-charcoal">
         <div className="flex items-center gap-1.5">
           <span className="w-2 h-2 bg-tangerine rounded-full"></span>
-          <span>EXHIBIT #{exhibitId}</span>
+          <span>COURSE #{exhibitId}</span>
         </div>
         <span className="text-forest font-black">
-          {course.category?.name || 'STUDIO PIECE'}
+          {course.category?.name || 'COURSE'}
         </span>
       </div>
 
@@ -32,25 +32,25 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
 
-        {/* Difficulty Medium Tag */}
+        {/* Difficulty Tag */}
         <div className="absolute top-2.5 left-2.5">
           <span className="px-2 py-0.5 font-mono text-[10px] font-bold uppercase bg-gallery-canvas border border-charcoal text-charcoal shadow-brutal-sm">
             {course.difficulty?.replace('_', ' ') || 'ALL LEVELS'}
           </span>
         </div>
 
-        {/* Studio Pass Price Tag */}
+        {/* Price Tag */}
         <div className="absolute bottom-2.5 right-2.5">
           <span className="px-2.5 py-1 font-mono text-xs font-black uppercase bg-acid text-charcoal border-2 border-charcoal shadow-brutal-sm">
-            {course.price === 0 ? 'FREE ENTRY' : `₹${course.price}`}
+            {course.price === 0 ? 'FREE' : `₹${course.price}`}
           </span>
         </div>
       </div>
 
-      {/* Exhibition Body */}
+      {/* Course Body */}
       <div className="p-4 flex-1 flex flex-col justify-between space-y-3 bg-gallery-canvas">
         <div>
-          {/* Artist Signature & Profile */}
+          {/* Teacher Signature & Profile */}
           <div className="flex items-center gap-2 mb-2">
             <img
               src={
@@ -61,7 +61,7 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
               className="w-6 h-6 rounded-none border border-charcoal object-cover"
             />
             <span className="font-mono text-xs font-bold text-forest truncate uppercase tracking-wider">
-              {course.teacher?.name || 'Resident Artist'}
+              {course.teacher?.name || 'Teacher'}
             </span>
           </div>
 
@@ -78,7 +78,7 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
           </div>
         </div>
 
-        {/* Gallery Placard Footer */}
+        {/* Card Footer */}
         <div className="pt-3 border-t-2 border-charcoal/15 flex items-center justify-between font-mono text-[10px] uppercase font-bold text-charcoal/75">
           <div className="flex items-center gap-1">
             <BookOpen className="w-3.5 h-3.5 text-forest" />
@@ -92,7 +92,7 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
             to={`/courses/${course.slug || course._id}`}
             className="flex items-center gap-0.5 text-forest hover:text-tangerine font-black"
           >
-            PASS <ArrowUpRight className="w-3 h-3" />
+            VIEW <ArrowUpRight className="w-3 h-3" />
           </Link>
         </div>
       </div>

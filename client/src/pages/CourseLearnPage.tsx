@@ -151,7 +151,7 @@ export const CourseLearnPage: React.FC = () => {
           to="/explore"
           className="mt-4 inline-block px-4 py-2 rounded-xl bg-forest text-acid font-mono text-xs font-bold border-2 border-charcoal shadow-brutal-sm"
         >
-          Return to Gallery Wall
+          Return to Courses
         </Link>
       </div>
     );
@@ -169,14 +169,14 @@ export const CourseLearnPage: React.FC = () => {
           <Link
             to={`/courses/${course.slug || course._id}`}
             className="p-2 rounded-xl bg-white border-2 border-charcoal text-charcoal hover:bg-acid shadow-brutal-sm transition"
-            title="Back to Exhibition Details"
+            title="Back to Course Details"
           >
             <ChevronLeft className="w-4 h-4 stroke-[3]" />
           </Link>
           <div className="min-w-0">
             <h2 className="font-display font-bold text-sm text-charcoal truncate max-w-md">{course.title}</h2>
             <div className="flex items-center gap-2 font-mono text-[11px] text-charcoal/70">
-              <span>{completedLessonIds.length} of {lessons.length} lessons mastered</span>
+              <span>{completedLessonIds.length} of {lessons.length} lessons completed</span>
               <span>•</span>
               <span className="text-forest font-bold">{progressPercentage}% Complete</span>
             </div>
@@ -197,7 +197,7 @@ export const CourseLearnPage: React.FC = () => {
             className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-gallery-mat text-charcoal border-2 border-charcoal font-mono text-xs font-bold shadow-brutal-sm transition flex items-center gap-1.5"
           >
             <Star className="w-3.5 h-3.5 fill-tangerine text-tangerine" />
-            <span>Critique Exhibition</span>
+            <span>Review Course</span>
           </button>
         </div>
       </header>
@@ -221,9 +221,9 @@ export const CourseLearnPage: React.FC = () => {
             ) : (
               <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center space-y-3 bg-charcoal text-gallery-canvas">
                 <FileText className="w-12 h-12 text-acid" />
-                <h4 className="font-display font-bold text-base text-white">Studio Sketchbook & Text Module</h4>
+                <h4 className="font-display font-bold text-base text-white">Text Lesson & Notes</h4>
                 <p className="font-mono text-xs text-gallery-mat/70 max-w-sm">
-                  This masterclass unit focuses on reference notes, high-res plates, and studio downloads.
+                  This lesson focuses on reference notes, code snippets, and practice materials.
                 </p>
               </div>
             )}
@@ -233,11 +233,11 @@ export const CourseLearnPage: React.FC = () => {
           <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b-2 border-charcoal/10">
             <div>
               <div className="inline-block px-2.5 py-0.5 rounded bg-acid border border-charcoal font-mono text-[10px] font-bold uppercase mb-1">
-                CURRENT MODULE
+                CURRENT LESSON
               </div>
               <h1 className="text-xl sm:text-2xl font-display font-extrabold text-charcoal">{activeLesson?.title}</h1>
               <p className="font-mono text-xs text-charcoal/60 mt-1">
-                Duration: {activeLesson?.durationMinutes} minutes • Master: {course.teacher?.name}
+                Duration: {activeLesson?.durationMinutes} minutes • Instructor: {course.teacher?.name}
               </p>
             </div>
 
@@ -251,10 +251,10 @@ export const CourseLearnPage: React.FC = () => {
             >
               <CheckCircle className="w-4 h-4 stroke-[2.5]" />
               {completing
-                ? 'RECORDING...'
+                ? 'UPDATING...'
                 : isCurrentLessonComplete
-                  ? 'MASTERED ✓ (CLICK TO RE-RECORD)'
-                  : 'MARK LESSON AS MASTERED'}
+                  ? 'COMPLETED ✓'
+                  : 'MARK AS COMPLETED'}
             </button>
           </div>
 
@@ -262,10 +262,10 @@ export const CourseLearnPage: React.FC = () => {
           <div className="py-6 space-y-6">
             <div>
               <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-forest mb-2">
-                STUDIO NOTES & PEDAGOGICAL BREAKDOWN
+                LESSON NOTES & INSTRUCTIONS
               </h3>
               <p className="font-sans text-xs sm:text-sm text-charcoal/80 leading-relaxed whitespace-pre-line bg-gallery-canvas p-5 rounded-2xl border-2 border-charcoal shadow-brutal-sm">
-                {activeLesson?.content || activeLesson?.description || 'No additional studio notes provided for this lesson.'}
+                {activeLesson?.content || activeLesson?.description || 'No additional notes provided for this lesson.'}
               </p>
             </div>
 

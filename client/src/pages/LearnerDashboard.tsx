@@ -59,7 +59,7 @@ export const LearnerDashboard: React.FC = () => {
       <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-3 bg-gallery">
         <div className="w-12 h-12 border-4 border-charcoal border-t-acid animate-spin"></div>
         <p className="font-mono text-xs uppercase font-bold text-charcoal tracking-wider">
-          OPENING YOUR ATELIER SKETCHBOOK...
+          LOADING DASHBOARD...
         </p>
       </div>
     );
@@ -98,7 +98,7 @@ export const LearnerDashboard: React.FC = () => {
   return (
     <div className="min-h-screen bg-gallery py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Welcome Banner: Artist Apprenticeship Desk */}
+        {/* Welcome Banner */}
         <div className="bg-forest text-gallery-canvas p-6 sm:p-8 border-2 border-charcoal shadow-brutal-xl relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex items-center gap-5 relative z-10">
             <img
@@ -108,13 +108,13 @@ export const LearnerDashboard: React.FC = () => {
             />
             <div>
               <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-acid text-charcoal font-mono text-[10px] font-bold uppercase tracking-wider mb-1 border border-charcoal">
-                <Paintbrush className="w-3 h-3 text-forest" /> APPRENTICE STUDIO PASS // 2026
+                <Paintbrush className="w-3 h-3 text-forest" /> LEARNER DASHBOARD
               </div>
               <h1 className="text-2xl sm:text-4xl font-black font-display text-white tracking-tight">
                 WELCOME BACK, {user?.name?.toUpperCase()}
               </h1>
               <p className="font-mono text-xs text-gallery-canvas/80 mt-1 uppercase tracking-wider">
-                Your creative sketchbook, enrolled master ateliers, and live studio critiques.
+                Track your courses, upcoming classes, and free demo sessions.
               </p>
             </div>
           </div>
@@ -124,7 +124,7 @@ export const LearnerDashboard: React.FC = () => {
               to="/explore"
               className="px-5 py-2.5 bg-acid hover:bg-acid-hover text-charcoal font-mono text-xs font-bold uppercase border-2 border-charcoal shadow-brutal hover:translate-x-[-1px] hover:translate-y-[-1px] transition flex items-center gap-1.5"
             >
-              <Palette className="w-4 h-4 text-forest" /> Explore More Ateliers
+              <Palette className="w-4 h-4 text-forest" /> Browse Courses
             </Link>
           </div>
         </div>
@@ -137,7 +137,7 @@ export const LearnerDashboard: React.FC = () => {
             </div>
             <div>
               <span className="font-mono text-[9px] sm:text-[10px] text-charcoal/70 font-bold block uppercase tracking-widest">
-                Enrolled Pieces
+                Enrolled Courses
               </span>
               <span className="font-display font-black text-2xl sm:text-3xl text-forest">{stats.totalEnrolled}</span>
             </div>
@@ -163,7 +163,7 @@ export const LearnerDashboard: React.FC = () => {
             </div>
             <div>
               <span className="font-mono text-[9px] sm:text-[10px] text-charcoal/70 font-bold block uppercase tracking-widest">
-                Mastered Exhibits
+                Completed Courses
               </span>
               <span className="font-display font-black text-2xl sm:text-3xl text-forest">{stats.completedCourses}</span>
             </div>
@@ -175,7 +175,7 @@ export const LearnerDashboard: React.FC = () => {
             </div>
             <div>
               <span className="font-mono text-[9px] sm:text-[10px] text-charcoal/70 font-bold block uppercase tracking-widest">
-                Live Studio Critiques
+                Live Classes
               </span>
               <span className="font-display font-black text-2xl sm:text-3xl text-forest">{stats.upcomingClassesCount}</span>
             </div>
@@ -185,12 +185,12 @@ export const LearnerDashboard: React.FC = () => {
         {/* Dashboard Navigation Tabs */}
         <div className="flex items-center gap-2 border-b-2 border-charcoal/20 pb-2 overflow-x-auto">
           {[
-            { id: 'courses', label: 'My Enrolled Courses', count: enrolledCourses.length },
-            { id: 'demos', label: 'My Demo Classes', count: demoBookings.length },
-            { id: 'classes', label: 'Live Masterclasses', count: upcomingLiveClasses.length },
-            { id: 'bookings', label: 'Studio Pass History', count: bookings.length },
-            { id: 'saved', label: 'Saved Pieces & Artists', count: savedCourses.length + savedTeachers.length },
-            { id: 'payments', label: 'Acquisition Receipts', count: payments.length },
+            { id: 'courses', label: 'Enrolled Courses', count: enrolledCourses.length },
+            { id: 'demos', label: 'Demo Classes', count: demoBookings.length },
+            { id: 'classes', label: 'Live Classes', count: upcomingLiveClasses.length },
+            { id: 'bookings', label: 'Bookings', count: bookings.length },
+            { id: 'saved', label: 'Saved Courses', count: savedCourses.length + savedTeachers.length },
+            { id: 'payments', label: 'Payments', count: payments.length },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -211,21 +211,21 @@ export const LearnerDashboard: React.FC = () => {
           ))}
         </div>
 
-        {/* Tab 1: My Courses with Artistic Progress Tracker */}
+        {/* Tab 1: My Courses */}
         {activeTab === 'courses' && (
           <div className="space-y-6">
             {enrolledCourses.length === 0 ? (
               <div className="p-12 text-center bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-3">
                 <Palette className="w-12 h-12 text-tangerine mx-auto" />
-                <h3 className="font-display font-black text-lg text-forest">YOUR ATELIER IS CURRENTLY EMPTY</h3>
+                <h3 className="font-display font-black text-lg text-forest">NO ENROLLED COURSES YET</h3>
                 <p className="font-mono text-xs text-charcoal/70 uppercase">
-                  Discover masterclasses and claim your pass to start practicing.
+                  Explore courses to start learning new skills.
                 </p>
                 <Link
                   to="/explore"
                   className="inline-block mt-2 px-6 py-2.5 bg-acid text-charcoal font-mono text-xs font-bold uppercase border-2 border-charcoal shadow-brutal hover:translate-x-[-1px] hover:translate-y-[-1px]"
                 >
-                  Explore The Gallery Wall →
+                  Explore Courses →
                 </Link>
               </div>
             ) : (
@@ -250,23 +250,23 @@ export const LearnerDashboard: React.FC = () => {
                                 : 'bg-tangerine text-white'
                             }`}
                           >
-                            {item.status === 'completed' ? 'MASTERED 🎉' : 'STUDIO IN PROGRESS'}
+                            {item.status === 'completed' ? 'COMPLETED' : 'IN PROGRESS'}
                           </span>
                         </div>
                       </div>
 
                       <div className="p-5 space-y-3">
                         <span className="font-mono text-[10px] font-bold text-forest uppercase">
-                          MEDIUM // {item.course?.category?.name || 'STUDIO PIECE'}
+                          {item.course?.category?.name || 'COURSE'}
                         </span>
                         <h3 className="font-display font-black text-forest text-base line-clamp-2 leading-snug">
                           {item.course?.title}
                         </h3>
 
-                        {/* Progress Bar with Neo-Brutalist Frame */}
+                        {/* Progress Bar */}
                         <div className="space-y-1.5 pt-2">
                           <div className="flex items-center justify-between font-mono text-xs font-bold text-charcoal">
-                            <span>PROGRESSION</span>
+                            <span>PROGRESS</span>
                             <span className="text-forest">
                               {item.progress?.percentage || 0}%
                             </span>
@@ -286,7 +286,7 @@ export const LearnerDashboard: React.FC = () => {
                         to={`/learn/${item.course?._id}`}
                         className="w-full py-2.5 bg-forest hover:bg-forest-light text-acid font-mono text-xs font-bold uppercase transition flex items-center justify-center gap-1.5 border border-charcoal shadow-brutal-sm"
                       >
-                        <span>{item.progress?.percentage > 0 ? 'Resume Studio Session' : 'Enter Atelier'}</span>
+                        <span>{item.progress?.percentage > 0 ? 'Continue Course' : 'Start Course'}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>
@@ -303,17 +303,17 @@ export const LearnerDashboard: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-acid/30 border-2 border-charcoal rounded-xl">
               <div>
                 <h3 className="font-display font-black text-lg text-forest">
-                  Free Demo Class Hub
+                  Free Demo Classes
                 </h3>
                 <p className="font-mono text-xs text-charcoal/80 mt-0.5">
-                  Attend interactive 1-on-1 demo sessions with instructors before any financial commitment. 100% free with zero charges.
+                  Attend 1-on-1 demo sessions with instructors before paying. 100% free with no charges.
                 </p>
               </div>
               <Link
                 to="/explore"
                 className="px-4 py-2 bg-acid text-charcoal font-mono text-xs font-bold uppercase border-2 border-charcoal shadow-brutal-sm hover:shadow-brutal transition shrink-0"
               >
-                + Book Another Demo
+                + Book A Demo
               </Link>
             </div>
 
@@ -322,7 +322,7 @@ export const LearnerDashboard: React.FC = () => {
                 <Zap className="w-12 h-12 text-tangerine mx-auto" />
                 <h3 className="font-display font-black text-lg text-forest">NO DEMO SESSIONS BOOKED YET</h3>
                 <p className="font-mono text-xs text-charcoal/70 uppercase">
-                  Explore instructor courses and click "BOOK FREE DEMO" to schedule your first trial class.
+                  Browse courses and click "BOOK FREE DEMO" to schedule your trial class.
                 </p>
                 <Link
                   to="/explore"
@@ -494,7 +494,7 @@ export const LearnerDashboard: React.FC = () => {
                                     onClick={() => handleFeedback(demo._id || demo.id || '', 'enrolled', courseId)}
                                     className="py-2 px-2 bg-acid text-charcoal border-2 border-charcoal shadow-brutal-sm font-mono text-[10px] font-bold uppercase hover:bg-forest hover:text-acid transition"
                                   >
-                                    ENROL IN COURSE
+                                    ENROLL IN COURSE
                                   </button>
                                   <button
                                     disabled={feedbackSubmittingId === (demo._id || demo.id)}
@@ -523,13 +523,13 @@ export const LearnerDashboard: React.FC = () => {
             {upcomingLiveClasses.length === 0 ? (
               <div className="p-12 text-center bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-2">
                 <Video className="w-10 h-10 text-tangerine mx-auto" />
-                <h3 className="font-display font-black text-base text-forest">NO UPCOMING LIVE CRITIQUES SCHEDULED</h3>
-                <p className="font-mono text-xs text-charcoal/70 uppercase">Explore live studio masterclasses to join real-time critique sessions.</p>
+                <h3 className="font-display font-black text-base text-forest">NO UPCOMING LIVE CLASSES</h3>
+                <p className="font-mono text-xs text-charcoal/70 uppercase">Explore live classes to join interactive online sessions.</p>
                 <Link
                   to="/live"
                   className="inline-block mt-2 px-5 py-2 font-mono text-xs font-bold uppercase bg-acid text-charcoal border border-charcoal shadow-brutal-sm"
                 >
-                  Browse Live Masterclasses
+                  Browse Live Classes
                 </Link>
               </div>
             ) : (
@@ -542,7 +542,7 @@ export const LearnerDashboard: React.FC = () => {
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <span className="font-mono text-[10px] uppercase font-bold text-tangerine">
-                          LIVE ATELIER // {liveClass.durationMinutes || 60} MIN
+                          LIVE CLASS // {liveClass.durationMinutes || 60} MIN
                         </span>
                         <span className="px-2 py-0.5 font-mono text-[9px] font-bold uppercase bg-acid border border-charcoal">
                           CONFIRMED
@@ -562,14 +562,14 @@ export const LearnerDashboard: React.FC = () => {
 
                     <div className="mt-6 pt-4 border-t-2 border-charcoal/15 flex items-center justify-between">
                       <span className="font-mono text-xs font-bold text-forest">
-                        HOST // {liveClass.teacher?.name}
+                        TEACHER // {liveClass.teacher?.name}
                       </span>
                       <button
                         onClick={() => setActiveMeetingClass(liveClass)}
                         className="px-4 py-2 font-mono text-xs font-bold uppercase bg-tangerine text-white border border-charcoal shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] flex items-center gap-1.5"
                       >
                         <Video className="w-3.5 h-3.5" />
-                        Enter Jitsi Room
+                        Join Live Class
                       </button>
                     </div>
                   </div>
@@ -583,11 +583,11 @@ export const LearnerDashboard: React.FC = () => {
         {activeTab === 'bookings' && (
           <div className="bg-gallery-canvas border-2 border-charcoal shadow-brutal overflow-hidden">
             <div className="p-4 bg-gallery-mat border-b-2 border-charcoal font-mono text-xs font-bold uppercase text-charcoal">
-              ACQUISITIONS & STUDIO BOOKING RECORD
+              BOOKING HISTORY
             </div>
             {bookings.length === 0 ? (
               <div className="p-8 text-center font-mono text-xs uppercase text-charcoal/60">
-                NO BOOKING TRANSACTIONS FOUND
+                NO BOOKINGS FOUND
               </div>
             ) : (
               <div className="divide-y-2 border-charcoal/20">
@@ -598,7 +598,7 @@ export const LearnerDashboard: React.FC = () => {
                         ID: {b._id.slice(-6).toUpperCase()}
                       </span>
                       <h4 className="font-display font-black text-forest text-sm">
-                        {b.course?.title || b.liveClass?.title || 'Studio Session Pass'}
+                        {b.course?.title || b.liveClass?.title || 'Class Booking'}
                       </h4>
                       <p className="font-mono text-[10px] text-charcoal/60">
                         {new Date(b.createdAt).toLocaleDateString()} • {b.bookingType?.toUpperCase()}
@@ -620,7 +620,7 @@ export const LearnerDashboard: React.FC = () => {
         {/* Tab 4: Saved Courses */}
         {activeTab === 'saved' && (
           <div className="space-y-6">
-            <h3 className="font-display font-black text-xl text-forest">BOOKMARKED ARTWORKS & SAVED RESIDENTS</h3>
+            <h3 className="font-display font-black text-xl text-forest">SAVED COURSES & TEACHERS</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {savedCourses.map((course: Course) => (
                 <div key={course._id} className="p-4 bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-2">
@@ -630,7 +630,7 @@ export const LearnerDashboard: React.FC = () => {
                     to={`/courses/${course.slug || course._id}`}
                     className="inline-block mt-2 font-mono text-xs font-bold uppercase text-forest hover:text-tangerine"
                   >
-                    View Studio Exhibit →
+                    View Course →
                   </Link>
                 </div>
               ))}
@@ -642,7 +642,7 @@ export const LearnerDashboard: React.FC = () => {
         {activeTab === 'payments' && (
           <div className="bg-gallery-canvas border-2 border-charcoal shadow-brutal overflow-hidden">
             <div className="p-4 bg-gallery-mat border-b-2 border-charcoal font-mono text-xs font-bold uppercase text-charcoal">
-              OFFICIAL PAYMENT RECEIPTS & RAZORPAY VERIFICATIONS
+              PAYMENT RECEIPTS
             </div>
             {payments.length === 0 ? (
               <div className="p-8 text-center font-mono text-xs uppercase text-charcoal/60">

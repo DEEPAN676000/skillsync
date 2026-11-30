@@ -56,7 +56,7 @@ export const CourseDetailPage: React.FC = () => {
         setIsEnrolled(res.data.isEnrolled);
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Exhibition not found');
+      setError(err.response?.data?.message || 'Course not found');
     } finally {
       setLoading(false);
     }
@@ -120,7 +120,7 @@ export const CourseDetailPage: React.FC = () => {
       <div className="min-h-[70vh] flex flex-col items-center justify-center bg-gallery">
         <div className="w-12 h-12 border-4 border-charcoal border-t-acid rounded-full animate-spin"></div>
         <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal/70">
-          Mounting Exhibition Placard...
+          Loading Course Details...
         </p>
       </div>
     );
@@ -131,15 +131,15 @@ export const CourseDetailPage: React.FC = () => {
       <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-6 bg-gallery">
         <div className="p-8 bg-gallery-canvas rounded-2xl border-2 border-charcoal shadow-brutal max-w-md">
           <AlertCircle className="w-12 h-12 text-tangerine mx-auto mb-3" />
-          <h2 className="text-xl font-display font-bold text-charcoal">{error || 'Exhibition not found'}</h2>
+          <h2 className="text-xl font-display font-bold text-charcoal">{error || 'Course not found'}</h2>
           <p className="font-mono text-xs text-charcoal/70 mt-2">
-            This artwork collection or curriculum does not appear to be mounted.
+            This course could not be found or has not been published yet.
           </p>
           <Link
             to="/explore"
             className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-forest text-acid font-mono text-xs font-bold border-2 border-charcoal shadow-brutal-sm"
           >
-            <ArrowLeft className="w-4 h-4" /> Return to Gallery Wall
+            <ArrowLeft className="w-4 h-4" /> Return to Courses
           </Link>
         </div>
       </div>
@@ -161,21 +161,21 @@ export const CourseDetailPage: React.FC = () => {
           to="/explore"
           className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-charcoal hover:text-forest transition"
         >
-          <ArrowLeft className="w-4 h-4" /> ← Back to Gallery Wall
+          <ArrowLeft className="w-4 h-4" /> ← Back to Courses
         </Link>
 
         {/* Course Header Banner */}
         <div className="bg-forest text-gallery-canvas rounded-2xl border-2 border-charcoal p-6 sm:p-10 shadow-brutal-lg relative overflow-hidden">
           {/* Tape strip top decoration */}
           <div className="absolute -top-3 left-10 bg-acid px-3 py-0.5 border border-charcoal font-mono text-[10px] font-bold tracking-widest text-charcoal uppercase shadow-brutal-sm rotate-[-1deg]">
-            EXHIBITION MONOGRAPH • CURATED CURRICULUM
+            COURSE OVERVIEW
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
             <div className="lg:col-span-2 space-y-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="px-3 py-1 rounded-full bg-acid text-charcoal font-mono text-xs font-black uppercase tracking-wider border border-charcoal shadow-brutal-sm">
-                  {course.category?.name || 'STUDIO WING'}
+                  {course.category?.name || 'COURSE'}
                 </span>
                 <span className="capitalize px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs font-bold border border-white/20">
                   {course.difficulty?.replace('_', ' ')}
@@ -194,7 +194,7 @@ export const CourseDetailPage: React.FC = () => {
                 <StarRating rating={course.rating || 5.0} reviewsCount={course.numReviews} size="md" />
                 <div className="flex items-center gap-1.5">
                   <Users className="w-4 h-4 text-acid" />
-                  <span>{course.enrolledCount || 0} apprentices enrolled</span>
+                  <span>{course.enrolledCount || 0} students enrolled</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Clock className="w-4 h-4 text-acid" />
@@ -210,7 +210,7 @@ export const CourseDetailPage: React.FC = () => {
                   className="w-11 h-11 rounded-lg object-cover border-2 border-acid shadow-brutal-sm"
                 />
                 <div>
-                  <p className="font-mono text-[10px] uppercase text-acid font-bold tracking-wider">Curated by Resident Artist</p>
+                  <p className="font-mono text-[10px] uppercase text-acid font-bold tracking-wider">Instructor</p>
                   <Link
                     to={`/teachers/${course.teacher?._id}`}
                     className="font-display font-bold text-base text-white hover:text-acid transition"
@@ -252,7 +252,7 @@ export const CourseDetailPage: React.FC = () => {
             {course.whatYouWillLearn && course.whatYouWillLearn.length > 0 && (
               <div className="p-6 sm:p-8 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-4">
                 <h3 className="font-display font-bold text-lg text-charcoal flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-tangerine" /> Technical Competencies & Outcomes
+                  <Sparkles className="w-5 h-5 text-tangerine" /> What You Will Learn
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {course.whatYouWillLearn.map((item, idx) => (
@@ -270,10 +270,10 @@ export const CourseDetailPage: React.FC = () => {
               <div className="flex items-center justify-between border-b border-charcoal/10 pb-4">
                 <div>
                   <h3 className="font-display font-bold text-lg text-charcoal flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 text-forest" /> Exhibition Syllabus & Lessons
+                    <BookOpen className="w-5 h-5 text-forest" /> Course Curriculum
                   </h3>
                   <p className="font-mono text-xs text-charcoal/60 mt-0.5">
-                    {lessons.length} studio lessons • Studio notes & source files included
+                    {lessons.length} lessons • Reference notes included
                   </p>
                 </div>
               </div>
@@ -291,7 +291,7 @@ export const CourseDetailPage: React.FC = () => {
                       <div>
                         <h4 className="font-display font-bold text-sm text-charcoal">{lesson.title}</h4>
                         <p className="font-mono text-xs text-charcoal/60 line-clamp-1 mt-0.5">
-                          {lesson.description || 'Studio video walkthrough with reference materials.'}
+                          {lesson.description || 'Video lesson and practice resources.'}
                         </p>
                       </div>
                     </div>
@@ -375,12 +375,12 @@ export const CourseDetailPage: React.FC = () => {
             {/* Student Reviews */}
             <div className="p-6 sm:p-8 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-4">
               <h3 className="font-display font-bold text-lg text-charcoal">
-                Peer Critiques & Student Reviews ({reviews.length})
+                Student Reviews ({reviews.length})
               </h3>
 
               {reviews.length === 0 ? (
                 <p className="font-mono text-xs text-charcoal/60 italic py-4">
-                  No peer critiques recorded yet. Be the first apprentice to review this exhibition!
+                  No reviews yet. Be the first student to review this course!
                 </p>
               ) : (
                 <div className="space-y-4 divide-y divide-charcoal/10">
@@ -396,7 +396,7 @@ export const CourseDetailPage: React.FC = () => {
                           <span className="font-display font-bold text-xs text-charcoal">{rev.user?.name}</span>
                           {rev.isVerifiedLearner && (
                             <span className="font-mono text-[9px] font-bold text-charcoal bg-acid px-2 py-0.5 rounded border border-charcoal">
-                              VERIFIED APPRENTICE
+                              VERIFIED STUDENT
                             </span>
                           )}
                         </div>
@@ -420,10 +420,10 @@ export const CourseDetailPage: React.FC = () => {
             <div className="sticky top-28 bg-gallery-canvas p-6 sm:p-8 rounded-2xl border-2 border-charcoal shadow-brutal space-y-6">
               <div className="flex items-baseline justify-between border-b border-charcoal/10 pb-4">
                 <span className="font-mono text-xs font-bold text-charcoal/60 uppercase tracking-wider">
-                  Exhibition Pass
+                  Course Fee
                 </span>
                 <span className="font-display font-extrabold text-3xl text-charcoal">
-                  {course.price === 0 ? 'FREE PASS' : `₹${course.price}`}
+                  {course.price === 0 ? 'FREE' : `₹${course.price}`}
                 </span>
               </div>
 
@@ -431,13 +431,13 @@ export const CourseDetailPage: React.FC = () => {
                 <div className="space-y-3">
                   <div className="p-3.5 rounded-xl bg-acid/40 border-2 border-charcoal text-charcoal font-mono text-xs font-bold flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-forest shrink-0" />
-                    <span>You hold an active Studio Pass!</span>
+                    <span>You are enrolled in this course!</span>
                   </div>
                   <Link
                     to={`/learn/${course._id}`}
                     className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-mono font-bold text-xs text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition"
                   >
-                    ENTER STUDIO CLASSROOM <ArrowRight className="w-4 h-4 stroke-[3]" />
+                    GO TO CLASSROOM <ArrowRight className="w-4 h-4 stroke-[3]" />
                   </Link>
                 </div>
               ) : (
@@ -456,10 +456,10 @@ export const CourseDetailPage: React.FC = () => {
                         <div className="p-3 bg-gallery-mat/50 border border-charcoal/30 rounded-xl space-y-1">
                           <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-charcoal uppercase">
                             <Lock className="w-3.5 h-3.5 text-forest" />
-                            <span>Free Demo Required Before Enrolment</span>
+                            <span>Free Demo Required Before Enrollment</span>
                           </div>
                           <p className="font-mono text-[10px] text-charcoal/70">
-                            Experience the instructor's teaching live before paying. 100% free, zero commitment.
+                            Experience the instructor's class before paying. 100% free with zero commitment.
                           </p>
                         </div>
                       ) : (
@@ -467,7 +467,7 @@ export const CourseDetailPage: React.FC = () => {
                           onClick={handleEnrollClick}
                           className="w-full py-3.5 rounded-xl font-mono font-bold text-xs text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition flex items-center justify-center gap-2"
                         >
-                          CLAIM FREE PASS
+                          ENROLL FOR FREE
                         </button>
                       )}
                     </div>
@@ -485,7 +485,7 @@ export const CourseDetailPage: React.FC = () => {
                     <div className="p-4 bg-lavender border-2 border-charcoal rounded-xl space-y-3 shadow-brutal-sm">
                       <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-charcoal">
                         <CheckCircle2 className="w-4 h-4 text-forest" />
-                        <span>Demo Class Confirmed! 🎉</span>
+                        <span>Demo Class Confirmed!</span>
                       </div>
                       <p className="font-mono text-xs text-charcoal/90">
                         Scheduled: <strong>{demoBooking.scheduledDate} • {demoBooking.timeSlot}</strong>
@@ -498,7 +498,7 @@ export const CourseDetailPage: React.FC = () => {
                           className="w-full py-2.5 px-3 bg-forest text-acid border-2 border-charcoal font-mono text-xs font-bold uppercase flex items-center justify-center gap-2 shadow-brutal-sm hover:bg-tangerine hover:text-white transition"
                         >
                           <Video className="w-4 h-4" />
-                          Join Demo Class (Jitsi Meet)
+                          Join Demo Class
                         </a>
                       )}
                     </div>
@@ -518,13 +518,13 @@ export const CourseDetailPage: React.FC = () => {
                         <div className="space-y-3">
                           <div className="p-2.5 bg-acid border border-charcoal rounded font-mono text-xs text-charcoal font-bold flex items-center gap-1.5">
                             <Check className="w-4 h-4 text-forest" />
-                            <span>Demo Completed! Ready to enrol.</span>
+                            <span>Demo Completed! Ready to enroll.</span>
                           </div>
                           <button
                             onClick={handleEnrollClick}
                             className="w-full py-3.5 rounded-xl font-mono font-bold text-xs text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 transition flex items-center justify-center gap-2"
                           >
-                            ENROL IN COURSE • ₹{course.price}
+                            ENROLL IN COURSE • ₹{course.price}
                           </button>
                         </div>
                       ) : (
@@ -534,7 +534,7 @@ export const CourseDetailPage: React.FC = () => {
                             onClick={() => handleFeedbackSubmit('enrolled')}
                             className="py-2.5 px-2 bg-acid text-charcoal border-2 border-charcoal shadow-brutal-sm font-mono text-[11px] font-bold uppercase hover:bg-forest hover:text-acid transition"
                           >
-                            ENROL IN COURSE
+                            ENROLL IN COURSE
                           </button>
                           <button
                             disabled={feedbackLoading}
@@ -549,7 +549,7 @@ export const CourseDetailPage: React.FC = () => {
                   ) : null}
 
                   <p className="font-mono text-[10px] text-center text-charcoal/60">
-                    100% Free Demo • Verified Instructors • Zero Hidden Charges
+                    100% Free Demo • Verified Teachers • No Hidden Fees
                   </p>
                 </div>
               )}

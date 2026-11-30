@@ -165,7 +165,7 @@ export const InstructorRegisterPage: React.FC = () => {
     ]);
     setDeclarationAgreed(true);
     setErrorMsg('');
-    setDemoSuccessMsg('Populated with Master (Elena Rostova) demo credentials across all 6 steps! All fields editable.');
+    setDemoSuccessMsg('Populated with Elena Rostova demo credentials across all 6 steps! All fields are editable.');
   };
 
   useEffect(() => {
@@ -396,10 +396,10 @@ export const InstructorRegisterPage: React.FC = () => {
           <div className="flex items-center justify-between pb-6 border-b-2 border-charcoal/10">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-0.5 bg-acid border border-charcoal text-[11px] font-mono font-bold uppercase tracking-wider text-charcoal mb-2 shadow-brutal-sm">
-                Application Dossier #SS-TCH
+                Application #SS-TCH
               </div>
               <h1 className="text-3xl font-black font-display text-forest">
-                Instructor Verification Status
+                Instructor Application Status
               </h1>
             </div>
             <div className="w-12 h-12 rounded-xl bg-forest border-2 border-charcoal flex items-center justify-center text-acid shadow-brutal-sm">
@@ -410,7 +410,7 @@ export const InstructorRegisterPage: React.FC = () => {
           {/* Quick Demo Studio Passes Helper */}
           <div className="p-4 rounded-xl bg-gallery-mat border-2 border-charcoal text-xs space-y-2.5 shadow-brutal-sm">
             <p className="font-mono text-[11px] font-bold flex items-center gap-1.5 text-charcoal uppercase">
-              <Sparkles className="w-3.5 h-3.5 text-forest" /> Quick Demo Studio Passes:
+              <Sparkles className="w-3.5 h-3.5 text-forest" /> Quick Demo Passes:
             </p>
             <div className="flex flex-wrap gap-2">
               <button
@@ -426,7 +426,7 @@ export const InstructorRegisterPage: React.FC = () => {
                 className="px-3 py-1.5 rounded-lg bg-acid text-charcoal font-mono text-xs font-bold border-2 border-charcoal shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] transition flex items-center gap-1.5"
               >
                 <Sparkles className="w-3 h-3 text-forest" />
-                <span>Master (Elena) – Edit 6-Step Dossier</span>
+                <span>Master (Elena) – Edit 6 Steps</span>
               </button>
             </div>
             {demoSuccessMsg && (
@@ -591,17 +591,17 @@ export const InstructorRegisterPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b-2 border-charcoal/10">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-0.5 bg-acid border border-charcoal text-[10px] font-mono font-bold uppercase tracking-wider text-charcoal mb-2 shadow-brutal-sm rotate-[-1deg]">
-                INSTRUCTOR ACCREDITATION PROGRAM
+                INSTRUCTOR REGISTRATION
               </div>
               <h1 className="text-2xl sm:text-4xl font-black font-display text-forest">
-                Instructor Registration & Dossier
+                Instructor Registration
               </h1>
               <p className="font-body text-sm text-charcoal/80 mt-1">
-                Complete your professional credentials to publish paid courses and host free demo sessions.
+                Complete your details to start teaching, publish courses, and offer free demo classes.
               </p>
             </div>
             <div className="font-mono text-xs text-charcoal bg-lavender border-2 border-charcoal p-3 rounded-xl shadow-brutal-sm text-center">
-              <span className="block text-[10px] uppercase font-bold text-charcoal/70">Step Progress</span>
+              <span className="block text-[10px] uppercase font-bold text-charcoal/70">Progress</span>
               <span className="text-xl font-black text-forest">{currentStep} of 6</span>
             </div>
           </div>
@@ -609,7 +609,7 @@ export const InstructorRegisterPage: React.FC = () => {
           {/* Quick Demo Studio Passes Helper */}
           <div className="mt-6 p-4 rounded-xl bg-gallery-mat border-2 border-charcoal text-xs space-y-2.5 shadow-brutal-sm">
             <p className="font-mono text-[11px] font-bold flex items-center gap-1.5 text-charcoal uppercase">
-              <Sparkles className="w-3.5 h-3.5 text-forest" /> Quick Demo Studio Passes:
+              <Sparkles className="w-3.5 h-3.5 text-forest" /> Quick Demo Passes:
             </p>
             <div className="flex flex-wrap gap-2">
               <button
@@ -688,14 +688,14 @@ export const InstructorRegisterPage: React.FC = () => {
               <div className="border-b-2 border-charcoal/10 pb-4">
                 <h2 className="text-xl font-black font-display text-forest">1. Personal Information</h2>
                 <p className="font-body text-xs text-charcoal/70">
-                  Introduce yourself to the SkillSync curator board and your prospective learners.
+                  Enter your personal details and contact information.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="space-y-1.5">
                   <label className="block font-mono text-xs font-bold uppercase text-charcoal">
-                    Full Legal Name *
+                    Full Name *
                   </label>
                   <input
                     type="text"
@@ -826,7 +826,7 @@ export const InstructorRegisterPage: React.FC = () => {
                 <div>
                   <h2 className="text-xl font-black font-display text-forest">2. Educational Background</h2>
                   <p className="font-body text-xs text-charcoal/70">
-                    List your academic degrees, conservatory training, or accredited diplomas.
+                    List your degrees, diplomas, or relevant qualifications.
                   </p>
                 </div>
                 <button
@@ -940,7 +940,7 @@ export const InstructorRegisterPage: React.FC = () => {
               <div className="border-b-2 border-charcoal/10 pb-4">
                 <h2 className="text-xl font-black font-display text-forest">3. Professional Experience</h2>
                 <p className="font-body text-xs text-charcoal/70">
-                  Highlight your industry tenure, current position, and pedagogical background.
+                  Describe your work history and industry experience.
                 </p>
               </div>
 
@@ -1010,7 +1010,7 @@ export const InstructorRegisterPage: React.FC = () => {
               <div className="border-b-2 border-charcoal/10 pb-4">
                 <h2 className="text-xl font-black font-display text-forest">4. Teaching Information</h2>
                 <p className="font-body text-xs text-charcoal/70">
-                  Outline the skills you teach, your sample course concept, and availability.
+                  Outline what you teach, your sample course concept, and availability.
                 </p>
               </div>
 
@@ -1180,9 +1180,9 @@ export const InstructorRegisterPage: React.FC = () => {
           {currentStep === 5 && (
             <div className="space-y-6">
               <div className="border-b-2 border-charcoal/10 pb-4">
-                <h2 className="text-xl font-black font-display text-forest">5. Document Upload & Validation</h2>
+                <h2 className="text-xl font-black font-display text-forest">5. Document Uploads</h2>
                 <p className="font-body text-xs text-charcoal/70">
-                  Upload your CV, educational diplomas, and teaching certificates for verification. (Accepted formats: PDF, JPG, PNG).
+                  Upload your CV, degrees, or experience certificates for verification. (Accepted: PDF, JPG, PNG).
                 </p>
               </div>
 
@@ -1276,9 +1276,9 @@ export const InstructorRegisterPage: React.FC = () => {
           {currentStep === 6 && (
             <div className="space-y-6">
               <div className="border-b-2 border-charcoal/10 pb-4">
-                <h2 className="text-xl font-black font-display text-forest">6. Final Review & Submission</h2>
+                <h2 className="text-xl font-black font-display text-forest">6. Review & Submit</h2>
                 <p className="font-body text-xs text-charcoal/70">
-                  Carefully verify your dossier before submitting to the administrator accreditation queue.
+                  Review your information carefully before submitting your application.
                 </p>
               </div>
 
@@ -1364,7 +1364,7 @@ export const InstructorRegisterPage: React.FC = () => {
                 onClick={handleNext}
                 className="inline-flex items-center gap-1.5 px-6 py-2.5 bg-acid text-charcoal border-2 border-charcoal shadow-brutal hover:shadow-brutal-lg transition font-mono text-xs font-bold uppercase tracking-wider"
               >
-                Continue to Step {currentStep + 1}
+                Next Step
                 <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
@@ -1382,7 +1382,7 @@ export const InstructorRegisterPage: React.FC = () => {
                 ) : (
                   <>
                     <ShieldCheck className="w-5 h-5 text-acid" />
-                    <span>Submit Instructor Application</span>
+                    <span>Submit Application</span>
                   </>
                 )}
               </button>

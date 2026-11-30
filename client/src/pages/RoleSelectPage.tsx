@@ -236,50 +236,50 @@ export const RoleSelectPage: React.FC = () => {
 
   // Popular skills exhibit tags
   const popularSkills = [
-    { name: 'Street Mural & Spray Art', tag: 'Street Art', icon: Paintbrush, bg: 'bg-acid' },
-    { name: 'Expressive Classical Violin', tag: 'Music', icon: Music, bg: 'bg-tangerine text-white' },
-    { name: 'Full-Stack TypeScript & Node', tag: 'Coding', icon: Code, bg: 'bg-lavender' },
-    { name: 'Artisanal Sourdough & Pasta', tag: 'Culinary', icon: Utensils, bg: 'bg-rose' },
-    { name: 'Contemporary Flow & Floorwork', tag: 'Dance', icon: Activity, bg: 'bg-acid' },
-    { name: 'Character Sketch & Watercolor', tag: 'Visual Art', icon: Palette, bg: 'bg-gallery-canvas' },
-    { name: 'Cinematic Portrait Photography', tag: 'Photo', icon: Camera, bg: 'bg-tangerine text-white' },
-    { name: 'Ceramic Pottery & Clay Modeling', tag: 'Craft', icon: Flame, bg: 'bg-lavender' },
+    { name: 'Street Mural & Spray Art', tag: 'Art', icon: Paintbrush, bg: 'bg-acid' },
+    { name: 'Classical Violin', tag: 'Music', icon: Music, bg: 'bg-tangerine text-white' },
+    { name: 'Full-Stack Web Development', tag: 'Coding', icon: Code, bg: 'bg-lavender' },
+    { name: 'Artisan Baking & Cooking', tag: 'Cooking', icon: Utensils, bg: 'bg-rose' },
+    { name: 'Contemporary Dance', tag: 'Dance', icon: Activity, bg: 'bg-acid' },
+    { name: 'Watercolor & Sketching', tag: 'Art', icon: Palette, bg: 'bg-gallery-canvas' },
+    { name: 'Portrait Photography', tag: 'Photo', icon: Camera, bg: 'bg-tangerine text-white' },
+    { name: 'Pottery & Ceramics', tag: 'Craft', icon: Flame, bg: 'bg-lavender' },
   ];
 
   // Studio Achievement metrics (with clear demo badge per instruction)
   const achievements = [
-    { count: '450+', label: 'Skills Shared', sub: 'Across 9 creative disciplines', color: 'text-forest', badgeBg: 'bg-acid' },
-    { count: '1,280+', label: 'Classes Completed', sub: 'Hands-on live atelier workshops', color: 'text-tangerine', badgeBg: 'bg-tangerine text-white' },
-    { count: '8,500+', label: 'Learning Community', sub: 'Makers, artists & apprentices', color: 'text-forest', badgeBg: 'bg-lavender' },
-    { count: '180+', label: 'Expert Instructors', sub: '100% verified master mentors', color: 'text-forest', badgeBg: 'bg-rose' },
-    { count: '95+', label: 'Skills Discovered', sub: 'From music to street graffiti', color: 'text-tangerine', badgeBg: 'bg-acid' },
+    { count: '450+', label: 'Skills Shared', sub: 'Across 9 categories', color: 'text-forest', badgeBg: 'bg-acid' },
+    { count: '1,280+', label: 'Classes Completed', sub: 'Live hands-on sessions', color: 'text-tangerine', badgeBg: 'bg-tangerine text-white' },
+    { count: '8,500+', label: 'Active Learners', sub: 'Students and teachers', color: 'text-forest', badgeBg: 'bg-lavender' },
+    { count: '180+', label: 'Verified Teachers', sub: 'Experienced instructors', color: 'text-forest', badgeBg: 'bg-rose' },
+    { count: '95+', label: 'Skills Discovered', sub: 'From music to coding', color: 'text-tangerine', badgeBg: 'bg-acid' },
   ];
 
   // Creative Community Quotes (Postcard Wall)
   const communityQuotes = [
     {
       author: 'Maya Lin',
-      role: 'Apprentice Painter',
-      quote: 'The Free Demo class gave me immediate confidence before paying a single rupee. SkillSync feels like an open graffiti studio, not a stale classroom.',
-      tag: 'Learner Experience',
+      role: 'Art Student',
+      quote: 'The free demo class gave me confidence before paying anything. SkillSync makes learning simple and enjoyable.',
+      tag: 'Student Review',
       rating: 5,
       bg: 'bg-gallery-canvas',
       rotation: '-rotate-1',
     },
     {
       author: 'Marcus Chen',
-      role: 'Full-Stack Instructor',
-      quote: 'Teaching here gives me genuine direct connection with ambitious builders. The verified instructor onboarding was smooth and truly professional.',
-      tag: 'Instructor Feedback',
+      role: 'Coding Instructor',
+      quote: 'Teaching on SkillSync connects me directly with motivated learners. Setting up my instructor profile was easy and fast.',
+      tag: 'Teacher Review',
       rating: 5,
       bg: 'bg-gallery-canvas',
       rotation: 'rotate-1',
     },
     {
       author: 'Arjun Sen',
-      role: 'Violin Enthusiast',
-      quote: 'Elena showed me bow-hold nuances in 20 minutes that six months of YouTube tutorials failed to explain. Pure artistic magic.',
-      tag: 'Masterclass Student',
+      role: 'Violin Learner',
+      quote: 'Elena helped me fix my bow technique in our first demo session. Booking classes with real teachers has made all the difference.',
+      tag: 'Student Review',
       rating: 5,
       bg: 'bg-gallery-canvas',
       rotation: '-rotate-2',
@@ -320,17 +320,17 @@ export const RoleSelectPage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-gallery-canvas border-2 border-charcoal shadow-brutal-sm font-mono text-xs font-bold uppercase tracking-wider text-charcoal -rotate-1">
             <Sparkles className="w-4 h-4 text-tangerine" />
-            <span>TWO-SIDED CREATIVE ATELIER</span>
+            <span>LEARN & TEACH MARKETPLACE</span>
             <span className="text-charcoal/40">/</span>
-            <span className="text-forest font-black">CHOOSE YOUR ROLE</span>
+            <span className="text-forest font-black">CHOOSE YOUR PATH</span>
           </div>
 
           <div className="hidden sm:flex items-center gap-3">
             <span className="px-3 py-1 bg-acid text-charcoal border-2 border-charcoal shadow-brutal-sm font-graffiti text-xs rotate-2 flex items-center gap-1">
-              <DoodleCrown className="w-5 h-4 text-forest inline" /> 100% ARTISANAL
+              <DoodleCrown className="w-5 h-4 text-forest inline" /> EXPERT TEACHERS
             </span>
             <span className="px-3 py-1 bg-tangerine text-white border-2 border-charcoal shadow-brutal-sm font-mono text-xs font-bold -rotate-2">
-              ★ ZERO BORING LECTURES
+              ★ FREE DEMO CLASSES
             </span>
           </div>
         </div>
@@ -339,9 +339,9 @@ export const RoleSelectPage: React.FC = () => {
         <div className="text-center max-w-3xl mx-auto space-y-4 mb-12 sm:mb-16">
           <div className="inline-block relative">
             <h1 className="text-4xl sm:text-6xl md:text-7xl font-black font-display text-forest tracking-tighter leading-tight">
-              JOIN THE <br className="sm:hidden" />
+              JOIN <br className="sm:hidden" />
               <span className="relative inline-block text-charcoal px-2">
-                <span className="relative z-10">COLLECTIVE</span>
+                <span className="relative z-10">SKILLSYNC</span>
                 <span className="absolute inset-x-0 bottom-2 h-5 bg-acid -rotate-1 -z-0" />
               </span>
             </h1>
@@ -349,7 +349,7 @@ export const RoleSelectPage: React.FC = () => {
           </div>
 
           <p className="font-body text-base sm:text-lg text-charcoal/80 max-w-2xl mx-auto font-medium leading-relaxed">
-            Step into our street-art inspired learning marketplace. Whether you want to master a new discipline or inspire the next generation of creators, your path begins right here.
+            Choose how you want to use SkillSync. Start learning from experienced teachers, or start teaching and sharing what you know.
           </p>
 
           {/* Hand-drawn scribble underline */}
@@ -380,12 +380,12 @@ export const RoleSelectPage: React.FC = () => {
               {/* Tilted Tape Strip Stamp */}
               <div className="absolute -top-4 left-8 bg-acid text-charcoal px-4 py-1 border-2 border-charcoal font-mono text-xs font-black tracking-widest uppercase shadow-brutal-sm -rotate-2 flex items-center gap-1.5">
                 <Compass className="w-3.5 h-3.5 text-forest" />
-                <span>OPTION 01 : APPRENTICE</span>
+                <span>OPTION 01 : LEARNER</span>
               </div>
 
               {/* Floating Free Demo Badge */}
               <div className="absolute -top-3.5 right-6 bg-lavender text-charcoal px-3 py-0.5 border-2 border-charcoal font-mono text-[11px] font-black uppercase shadow-brutal-sm rotate-3">
-                FREE DEMO PASS
+                FREE DEMO
               </div>
 
               <div className="space-y-6 pt-2">
@@ -397,7 +397,7 @@ export const RoleSelectPage: React.FC = () => {
                     <span className="font-mono text-xs font-black text-forest bg-forest/10 px-2.5 py-0.5 border border-forest/30 uppercase">
                       ROLE: LEARN
                     </span>
-                    <span className="font-mono text-xs font-bold text-charcoal/60 uppercase">STUDENT TRACK</span>
+                    <span className="font-mono text-xs font-bold text-charcoal/60 uppercase">STUDENT</span>
                   </div>
 
                   <h2 className="text-3xl sm:text-4xl font-black font-display text-forest tracking-tight">
@@ -413,15 +413,15 @@ export const RoleSelectPage: React.FC = () => {
                 <div className="space-y-2.5 pt-3 border-t-2 border-charcoal/10 font-mono text-xs text-charcoal/90">
                   <div className="flex items-center gap-2.5">
                     <Zap className="w-4 h-4 text-tangerine flex-shrink-0" />
-                    <span>Free live demo class before any payment</span>
+                    <span>Free live demo class before payment</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <CheckCircle className="w-4 h-4 text-forest flex-shrink-0" />
-                    <span>1-on-1 critiques and personalized practice plans</span>
+                    <span>1-on-1 classes and practical feedback</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <ShieldCheck className="w-4 h-4 text-forest flex-shrink-0" />
-                    <span>Pay only when satisfied after your demo</span>
+                    <span>Pay only if you are satisfied with your demo</span>
                   </div>
                 </div>
               </div>
@@ -437,7 +437,7 @@ export const RoleSelectPage: React.FC = () => {
                 </Link>
                 <div className="text-center mt-2.5">
                   <span className="font-mono text-[11px] text-charcoal/60 uppercase">
-                    Zero upfront fees • Free trial booking available
+                    No upfront fees • Free demo included
                   </span>
                 </div>
               </div>
@@ -450,12 +450,12 @@ export const RoleSelectPage: React.FC = () => {
               {/* Tilted Tape Strip Stamp */}
               <div className="absolute -top-4 left-8 bg-tangerine text-white px-4 py-1 border-2 border-charcoal font-mono text-xs font-black tracking-widest uppercase shadow-brutal-sm rotate-2 flex items-center gap-1.5">
                 <GraduationCap className="w-3.5 h-3.5 text-white" />
-                <span>OPTION 02 : MENTOR</span>
+                <span>OPTION 02 : TEACHER</span>
               </div>
 
               {/* Floating Verified Badge */}
               <div className="absolute -top-3.5 right-6 bg-acid text-charcoal px-3 py-0.5 border-2 border-charcoal font-mono text-[11px] font-black uppercase shadow-brutal-sm -rotate-3">
-                VERIFIED STATUS
+                VERIFIED TEACHER
               </div>
 
               <div className="space-y-6 pt-2">
@@ -467,7 +467,7 @@ export const RoleSelectPage: React.FC = () => {
                     <span className="font-mono text-xs font-black text-tangerine bg-tangerine/10 px-2.5 py-0.5 border border-tangerine/30 uppercase">
                       ROLE: TEACH
                     </span>
-                    <span className="font-mono text-xs font-bold text-charcoal/60 uppercase">EXHIBITOR TRACK</span>
+                    <span className="font-mono text-xs font-bold text-charcoal/60 uppercase">INSTRUCTOR</span>
                   </div>
 
                   <h2 className="text-3xl sm:text-4xl font-black font-display text-forest tracking-tight">
@@ -483,15 +483,15 @@ export const RoleSelectPage: React.FC = () => {
                 <div className="space-y-2.5 pt-3 border-t-2 border-charcoal/10 font-mono text-xs text-charcoal/90">
                   <div className="flex items-center gap-2.5">
                     <CheckCircle className="w-4 h-4 text-forest flex-shrink-0" />
-                    <span>6-step verified instructor profile & portfolio dossier</span>
+                    <span>Create your verified teacher profile</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Video className="w-4 h-4 text-forest flex-shrink-0" />
-                    <span>Host Free Demos & interactive Jitsi video clinics</span>
+                    <span>Host free demos and live video classes</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <ShieldCheck className="w-4 h-4 text-forest flex-shrink-0" />
-                    <span>Keep up to 90% revenue with instant automated payouts</span>
+                    <span>Set your own rate and receive direct payouts</span>
                   </div>
                 </div>
               </div>
@@ -507,7 +507,7 @@ export const RoleSelectPage: React.FC = () => {
                 </Link>
                 <div className="text-center mt-2.5">
                   <span className="font-mono text-[11px] text-charcoal/60 uppercase">
-                    Set your own hourly rate • Global apprentice reach
+                    Set your own rates • Reach learners worldwide
                   </span>
                 </div>
               </div>
@@ -516,23 +516,23 @@ export const RoleSelectPage: React.FC = () => {
         </div>
 
         {/* ----------------------------------------------------------- */}
-        {/* RETURNING STUDIO MEMBER LOGIN CARD                          */}
+        {/* RETURNING MEMBER LOGIN CARD                                 */}
         {/* ----------------------------------------------------------- */}
         <div className="mt-12 bg-gallery-canvas border-2 border-dashed border-charcoal/50 rounded-xl p-5 text-center max-w-xl mx-auto shadow-brutal-sm flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-left space-y-0.5">
             <p className="text-xs font-mono uppercase tracking-widest text-charcoal font-black flex items-center gap-1.5">
               <LogIn className="w-3.5 h-3.5 text-forest" />
-              ALREADY AN ACTIVE STUDIO MEMBER?
+              ALREADY HAVE AN ACCOUNT?
             </p>
             <p className="text-xs font-body text-charcoal/70">
-              Returning instructors and learners log in directly to their dashboards.
+              Sign in to access your classes and dashboard.
             </p>
           </div>
           <Link
             to="/login"
             className="px-5 py-2.5 bg-gallery-mat text-charcoal border-2 border-charcoal shadow-brutal-sm hover:shadow-brutal hover:bg-acid transition font-mono text-xs font-bold uppercase tracking-wider flex-shrink-0"
           >
-            Log In to Studio →
+            Log In →
           </Link>
         </div>
       </section>
@@ -550,14 +550,14 @@ export const RoleSelectPage: React.FC = () => {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b-2 border-white/20 pb-4">
             <div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-acid text-charcoal font-mono text-[10px] font-black uppercase tracking-widest border border-charcoal shadow-brutal-sm mb-2">
-                <Flame className="w-3.5 h-3.5 text-tangerine" /> COLLECTIVE IMPACT
+                <Flame className="w-3.5 h-3.5 text-tangerine" /> OUR NUMBERS
               </div>
               <h3 className="text-2xl sm:text-4xl font-black font-display text-white tracking-tight">
-                SKILLSYNC ATELIER ACHIEVEMENTS
+                SKILLSYNC ACHIEVEMENTS
               </h3>
             </div>
             <div className="font-mono text-xs text-acid bg-forest-dark px-3 py-1 border border-acid/40 rounded">
-              * DEMO STUDIO METRICS • EDITABLE PLACEHOLDER VALUES
+              COMMUNITY STATS
             </div>
           </div>
 
@@ -594,13 +594,13 @@ export const RoleSelectPage: React.FC = () => {
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-acid border-2 border-charcoal shadow-brutal-sm font-mono text-xs font-bold uppercase tracking-wider text-charcoal">
             <TrendingUp className="w-4 h-4 text-forest" />
-            IN-DEMAND DISCIPLINES
+            POPULAR SUBJECTS
           </div>
           <h2 className="text-3xl sm:text-5xl font-black font-display text-forest tracking-tight">
-            Popular Skills People Are Learning
+            Popular Skills to Learn
           </h2>
           <p className="font-body text-charcoal/80 text-sm sm:text-base">
-            From urban street murals to high-performance code and classical violin, discover what fellow creators are mastering right now.
+            Explore top skills taught by experienced instructors on SkillSync.
           </p>
         </div>
 
@@ -655,17 +655,17 @@ export const RoleSelectPage: React.FC = () => {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-tangerine text-white font-mono text-xs font-bold uppercase tracking-widest border-2 border-charcoal shadow-brutal-sm">
-                <Award className="w-3.5 h-3.5 text-acid" /> MASTER ARTISANS & TEACHERS
+                <Award className="w-3.5 h-3.5 text-acid" /> EXPERT TEACHERS
               </div>
               <h2 className="text-3xl sm:text-5xl font-black font-display text-forest tracking-tight">
-                Featured Instructors & Trending Classes
+                Featured Teachers & Classes
               </h2>
             </div>
             <Link
               to="/explore"
               className="font-mono text-xs font-bold uppercase tracking-wider text-charcoal hover:text-tangerine inline-flex items-center gap-1.5 underline decoration-2 underline-offset-4"
             >
-              Browse Complete Gallery Catalog →
+              Browse All Courses →
             </Link>
           </div>
 
@@ -822,13 +822,13 @@ export const RoleSelectPage: React.FC = () => {
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-lavender border-2 border-charcoal shadow-brutal-sm font-mono text-xs font-bold uppercase tracking-wider text-charcoal">
             <MessageCircle className="w-4 h-4 text-forest" />
-            COMMUNITY HIGHLIGHTS
+            COMMUNITY REVIEWS
           </div>
           <h2 className="text-3xl sm:text-5xl font-black font-display text-forest tracking-tight">
-            Notes From The Atelier Wall
+            What Our Students & Teachers Say
           </h2>
           <p className="font-body text-charcoal/80 text-sm sm:text-base">
-            Honest reflections from learners who discovered new crafts and mentors who turned passions into thriving studios.
+            Read genuine feedback from learners discovering new skills and teachers sharing what they know.
           </p>
         </div>
 
@@ -886,10 +886,10 @@ export const RoleSelectPage: React.FC = () => {
           </div>
 
           <div className="inline-flex items-center gap-2 px-4 py-1 bg-gallery-canvas text-charcoal font-mono text-xs font-bold uppercase tracking-widest border border-charcoal shadow-brutal-sm">
-            <Flame className="w-4 h-4 text-tangerine" /> SKILLSYNC CREATIVE MANIFESTO
+            <Flame className="w-4 h-4 text-tangerine" /> GET STARTED TODAY
           </div>
 
-          {/* THE REQUESTED QUOTE */}
+          {/* THE MANIFESTO */}
           <div className="space-y-3">
             <h2 className="text-3xl sm:text-5xl md:text-6xl font-black font-display text-white tracking-tight leading-tight">
               “LEARN SOMETHING NEW. <br />
@@ -900,7 +900,7 @@ export const RoleSelectPage: React.FC = () => {
           </div>
 
           <p className="font-sans text-gallery-canvas/80 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-            Every master was once an apprentice. Every skilled craftsman has an experience worth sharing. Choose your pathway and make your mark in the studio today.
+            Every teacher started as a beginner. Choose your path and start your journey today.
           </p>
 
           {/* Dual CTAs in Manifesto */}
@@ -909,14 +909,14 @@ export const RoleSelectPage: React.FC = () => {
               to="/register/learner"
               className="px-8 py-4 font-mono text-xs font-bold uppercase tracking-wider text-charcoal bg-acid hover:bg-acid-hover border-2 border-charcoal shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-brutal-lg transition flex items-center gap-2"
             >
-              <span>Take A Class Now</span>
+              <span>Start Learning</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               to="/register/teacher"
               className="px-8 py-4 font-mono text-xs font-bold uppercase tracking-wider text-white bg-tangerine hover:bg-tangerine-hover border-2 border-charcoal shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-brutal-lg transition flex items-center gap-2"
             >
-              <span>Teach A Class Now</span>
+              <span>Start Teaching</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

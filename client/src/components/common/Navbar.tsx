@@ -64,12 +64,12 @@ export const Navbar: React.FC = () => {
                 </span>
               </div>
               <span className="text-[10px] font-mono tracking-widest uppercase text-charcoal/70">
-                Gallery & Street Art Studio
+                Learn & Teach Skills
               </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation Links (Gallery Wings) */}
+          {/* Desktop Navigation Links */}
           <nav className="hidden md:flex items-center gap-1 lg:gap-2 font-mono text-xs uppercase tracking-wider font-bold">
             <Link
               to="/explore"
@@ -80,7 +80,7 @@ export const Navbar: React.FC = () => {
               }`}
             >
               <Palette className="w-3.5 h-3.5" />
-              The Gallery
+              Courses
             </Link>
             <Link
               to="/teachers"
@@ -91,7 +91,7 @@ export const Navbar: React.FC = () => {
               }`}
             >
               <Users className="w-3.5 h-3.5" />
-              Resident Artists
+              Teachers
             </Link>
             <Link
               to="/showcase"
@@ -102,7 +102,7 @@ export const Navbar: React.FC = () => {
               }`}
             >
               <Video className="w-3.5 h-3.5 text-forest" />
-              Graffiti Wall
+              Showcase
             </Link>
             <Link
               to="/live"
@@ -116,7 +116,7 @@ export const Navbar: React.FC = () => {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-tangerine opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-tangerine"></span>
               </span>
-              Live Ateliers
+              Live Classes
             </Link>
           </nav>
 
@@ -131,7 +131,7 @@ export const Navbar: React.FC = () => {
                   className="inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-charcoal bg-acid border-2 border-charcoal shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-brutal transition"
                 >
                   <LayoutDashboard className="w-4 h-4 text-forest" />
-                  Studio Console
+                  Dashboard
                 </Link>
 
                 {/* User Dropdown */}
@@ -156,7 +156,7 @@ export const Navbar: React.FC = () => {
                       <div className="px-4 pb-2.5">
                         <div className="flex items-center justify-between mb-1">
                           <span className="text-[10px] font-mono uppercase tracking-widest text-charcoal/60">
-                            Exhibitor Pass
+                            Account
                           </span>
                           <span className="px-1.5 py-0.2 font-mono text-[9px] font-bold uppercase bg-acid border border-charcoal">
                             {user.role}
@@ -173,7 +173,7 @@ export const Navbar: React.FC = () => {
                           className="flex items-center gap-2.5 px-4 py-1.5 font-mono text-xs font-bold text-charcoal hover:bg-acid transition"
                         >
                           <LayoutDashboard className="w-4 h-4 text-forest" />
-                          My Studio & Dashboard
+                          Dashboard
                         </Link>
                         {user.role === 'teacher' && (
                           <Link
@@ -182,7 +182,7 @@ export const Navbar: React.FC = () => {
                             className="flex items-center gap-2.5 px-4 py-1.5 font-mono text-xs font-bold text-charcoal hover:bg-tangerine hover:text-white transition"
                           >
                             <UserIcon className="w-4 h-4" />
-                            Public Artist Portfolio
+                            My Profile
                           </Link>
                         )}
                       </div>
@@ -193,7 +193,7 @@ export const Navbar: React.FC = () => {
                           className="w-full flex items-center justify-center gap-2 py-1.5 font-mono text-xs font-bold text-white bg-charcoal hover:bg-tangerine transition border border-charcoal"
                         >
                           <LogOut className="w-3.5 h-3.5" />
-                          Sign Out of Gallery
+                          Log Out
                         </button>
                       </div>
                     </div>
@@ -206,19 +206,19 @@ export const Navbar: React.FC = () => {
                   to="/login"
                   className="px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-charcoal hover:text-forest hover:bg-gallery-mat border border-charcoal/40 transition"
                 >
-                  Enter Atelier
+                  Log In
                 </Link>
                 <Link
                   to="/register/teacher"
                   className="hidden lg:inline-flex px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-charcoal bg-lavender border-2 border-charcoal shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-brutal transition"
                 >
-                  Start Teaching
+                  Teach
                 </Link>
                 <Link
                   to="/join"
                   className="px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-charcoal bg-acid border-2 border-charcoal shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-brutal-lg transition"
                 >
-                  Join Atelier
+                  Sign Up
                 </Link>
               </div>
             )}
@@ -245,28 +245,28 @@ export const Navbar: React.FC = () => {
             onClick={() => setMobileMenuOpen(false)}
             className="block px-3 py-2.5 font-mono text-xs uppercase font-bold text-charcoal hover:bg-acid border border-charcoal/30 bg-gallery-canvas"
           >
-            🎨 The Gallery (Explore Skills)
+            🎨 Courses
           </Link>
           <Link
             to="/teachers"
             onClick={() => setMobileMenuOpen(false)}
             className="block px-3 py-2.5 font-mono text-xs uppercase font-bold text-charcoal hover:bg-tangerine hover:text-white border border-charcoal/30 bg-gallery-canvas"
           >
-            🧑‍🎨 Resident Artists & Masters
+            🧑‍🎨 Teachers
           </Link>
           <Link
             to="/showcase"
             onClick={() => setMobileMenuOpen(false)}
             className="block px-3 py-2.5 font-mono text-xs uppercase font-bold text-charcoal hover:bg-lavender border border-charcoal/30 bg-gallery-canvas"
           >
-            📼 Graffiti Wall & Showcase
+            📼 Showcase
           </Link>
           <Link
             to="/live"
             onClick={() => setMobileMenuOpen(false)}
             className="block px-3 py-2.5 font-mono text-xs uppercase font-bold text-charcoal hover:bg-rose border border-charcoal/30 bg-gallery-canvas"
           >
-            🔴 Live Studio Masterclasses
+            🔴 Live Classes
           </Link>
 
           {user ? (
@@ -276,13 +276,13 @@ export const Navbar: React.FC = () => {
                 onClick={() => setMobileMenuOpen(false)}
                 className="block text-center py-2.5 bg-acid text-charcoal font-mono text-xs font-bold uppercase border-2 border-charcoal shadow-brutal-sm"
               >
-                Go to Studio Console
+                Dashboard
               </Link>
               <button
                 onClick={handleLogout}
                 className="w-full text-center py-2 bg-charcoal text-white font-mono text-xs font-bold uppercase"
               >
-                Sign Out
+                Log Out
               </button>
             </div>
           ) : (
@@ -295,11 +295,11 @@ export const Navbar: React.FC = () => {
                 Log In
               </Link>
               <Link
-                to="/register"
+                to="/join"
                 onClick={() => setMobileMenuOpen(false)}
                 className="text-center py-2.5 bg-acid text-charcoal font-mono text-xs font-bold uppercase border-2 border-charcoal shadow-brutal-sm"
               >
-                Get Artist Pass
+                Sign Up
               </Link>
             </div>
           )}

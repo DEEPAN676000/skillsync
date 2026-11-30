@@ -98,7 +98,7 @@ export const DemoBookingModal: React.FC<DemoBookingModalProps> = ({
               {course.title}
             </p>
             <p className="font-mono text-xs text-white/80">
-              Instructor: {course.teacher?.name || 'Verified Artist'}
+              Instructor: {course.teacher?.name || 'Verified Teacher'}
             </p>
           </div>
           <button
@@ -187,7 +187,7 @@ export const DemoBookingModal: React.FC<DemoBookingModalProps> = ({
           {/* Video Platform Note */}
           <div className="flex items-center gap-2 p-2.5 bg-lavender/30 border border-charcoal rounded-lg font-mono text-[11px] text-charcoal">
             <Video className="w-4 h-4 text-forest flex-shrink-0" />
-            <span>Interactive live video class will take place via integrated Jitsi conference room upon instructor acceptance.</span>
+            <span>Live video class takes place online via Jitsi Meet once the instructor accepts.</span>
           </div>
 
           {/* Action Buttons */}

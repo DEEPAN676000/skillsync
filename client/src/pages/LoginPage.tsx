@@ -52,7 +52,7 @@ export const LoginPage: React.FC = () => {
       <div className="max-w-md w-full space-y-6 bg-gallery-canvas p-8 sm:p-10 rounded-2xl border-2 border-charcoal shadow-brutal-lg relative z-10">
         {/* Tape strip top decoration */}
         <div className="absolute -top-3 left-10 bg-acid px-3 py-0.5 border border-charcoal font-mono text-[10px] font-bold tracking-widest text-charcoal uppercase shadow-brutal-sm rotate-[-1deg]">
-          ATELIER ACCESS PASS • SIGN IN
+          SIGN IN TO SKILLSYNC
         </div>
 
         <div className="text-center space-y-2">
@@ -64,9 +64,9 @@ export const LoginPage: React.FC = () => {
               SKILL<span className="text-forest underline decoration-acid decoration-4">SYNC</span>
             </span>
           </Link>
-          <h2 className="text-2xl font-display font-extrabold text-charcoal tracking-tight">Studio Gate Check</h2>
+          <h2 className="text-2xl font-display font-extrabold text-charcoal tracking-tight">Sign In</h2>
           <p className="font-mono text-xs text-charcoal/70">
-            Sign in to unlock your atelier dashboard, active exhibitions, and critiques.
+            Enter your email and password to access your account.
           </p>
         </div>
 
@@ -80,7 +80,7 @@ export const LoginPage: React.FC = () => {
         {/* Demo Credentials Helper Pill */}
         <div className="p-4 rounded-xl bg-gallery-mat border-2 border-charcoal text-xs space-y-2 shadow-brutal-sm">
           <p className="font-mono text-[11px] font-bold flex items-center gap-1.5 text-charcoal uppercase">
-            <Sparkles className="w-3.5 h-3.5 text-forest" /> Quick Demo Studio Passes:
+            <Sparkles className="w-3.5 h-3.5 text-forest" /> Quick Demo Passes:
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -91,7 +91,7 @@ export const LoginPage: React.FC = () => {
               }}
               className="px-2.5 py-1 rounded-lg bg-white text-charcoal font-mono text-xs font-bold border border-charcoal hover:bg-acid transition shadow-brutal-sm"
             >
-              Apprentice (David)
+              Learner (David)
             </button>
             <button
               type="button"
@@ -101,7 +101,7 @@ export const LoginPage: React.FC = () => {
               }}
               className="px-2.5 py-1 rounded-lg bg-white text-charcoal font-mono text-xs font-bold border border-charcoal hover:bg-acid transition shadow-brutal-sm"
             >
-              Master (Elena)
+              Teacher (Elena)
             </button>
             <button
               type="button"
@@ -111,7 +111,7 @@ export const LoginPage: React.FC = () => {
               }}
               className="px-2.5 py-1 rounded-lg bg-white text-charcoal font-mono text-xs font-bold border border-charcoal hover:bg-acid transition shadow-brutal-sm"
             >
-              Curator Admin
+              Admin
             </button>
           </div>
         </div>
@@ -128,7 +128,7 @@ export const LoginPage: React.FC = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="artist@atelier.com"
+                placeholder="name@example.com"
                 className="w-full font-mono text-xs sm:text-sm pl-10 pr-3 py-3 rounded-xl border-2 border-charcoal bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
               />
             </div>
@@ -137,13 +137,13 @@ export const LoginPage: React.FC = () => {
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider">
-                Passcode
+                Password
               </label>
               <Link
                 to="/forgot-password"
                 className="font-mono text-xs font-bold text-forest hover:text-charcoal underline"
               >
-                Forgot passcode?
+                Forgot password?
               </Link>
             </div>
             <div className="relative">
@@ -164,15 +164,15 @@ export const LoginPage: React.FC = () => {
             disabled={loading}
             className="w-full py-3.5 rounded-xl font-mono font-bold text-xs text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition flex items-center justify-center gap-2 disabled:opacity-50"
           >
-            {loading ? 'AUTHENTICATING PASS...' : 'ENTER STUDIO'}
+            {loading ? 'SIGNING IN...' : 'LOG IN'}
             <ArrowRight className="w-4 h-4 stroke-[3]" />
           </button>
         </form>
 
         <p className="text-center font-mono text-xs text-charcoal/70 pt-2">
-          New to the atelier community?{' '}
-          <Link to="/register" className="font-bold text-forest underline hover:text-charcoal">
-            Claim Studio Pass Free
+          Don't have an account?{' '}
+          <Link to="/join" className="font-bold text-forest underline hover:text-charcoal">
+            Sign Up Free
           </Link>
         </p>
       </div>

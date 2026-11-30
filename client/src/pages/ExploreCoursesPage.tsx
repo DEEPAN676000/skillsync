@@ -88,27 +88,27 @@ export const ExploreCoursesPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gallery py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Gallery Wall Header Banner */}
+        {/* Header Banner */}
         <div className="mb-10 pb-6 border-b-2 border-charcoal/20 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-acid text-charcoal font-mono text-xs font-bold uppercase tracking-widest border border-charcoal shadow-brutal-sm mb-2">
-              <Palette className="w-3.5 h-3.5 text-forest" /> PERMANENT & GUEST EXHIBITIONS // {totalCount} WORKS
+              <Palette className="w-3.5 h-3.5 text-forest" /> COURSES // {totalCount} AVAILABLE
             </div>
             <h1 className="text-4xl sm:text-5xl font-black font-display text-forest tracking-tight">
-              THE GALLERY WALL
+              EXPLORE COURSES
             </h1>
             <p className="font-mono text-xs uppercase text-charcoal/70 tracking-wider mt-1.5">
-              {selectedCategoryName ? `WING // ${selectedCategoryName.toUpperCase()}` : 'EXHIBITION ARCHIVE // ALL MEDIUMS & DISCIPLINES'}
+              {selectedCategoryName ? `CATEGORY // ${selectedCategoryName.toUpperCase()}` : 'ALL CATEGORIES & SUBJECTS'}
             </p>
           </div>
 
-          {/* Search Inside Gallery Bar */}
+          {/* Search Bar */}
           <div className="w-full md:w-80">
             <div className="relative flex items-center bg-gallery-canvas border-2 border-charcoal shadow-brutal p-1.5">
               <Search className="w-4 h-4 text-charcoal ml-2 mr-1" />
               <input
                 type="text"
-                placeholder="Search artworks & crafts..."
+                placeholder="Search courses & skills..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full bg-transparent font-mono text-xs font-bold text-charcoal outline-none placeholder-charcoal/40"
@@ -117,9 +117,9 @@ export const ExploreCoursesPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Gallery Wall Layout */}
+        {/* Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          {/* Left Column: Curatorial Filter Column */}
+          {/* Left Column: Filter Column */}
           <div className="lg:col-span-1">
             <CourseFilters
               categories={categories}
@@ -142,26 +142,26 @@ export const ExploreCoursesPage: React.FC = () => {
             />
           </div>
 
-          {/* Right Column: Artwork Exhibition Wall */}
+          {/* Right Column: Course Cards */}
           <div className="lg:col-span-3 space-y-6">
             {loading ? (
               <div className="min-h-[50vh] flex flex-col items-center justify-center space-y-3">
                 <div className="w-12 h-12 border-4 border-charcoal border-t-acid animate-spin"></div>
                 <p className="font-mono text-xs uppercase font-bold text-charcoal tracking-wider">
-                  HANGING ARTWORKS ON THE GALLERY WALL...
+                  LOADING COURSES...
                 </p>
               </div>
             ) : courses.length === 0 ? (
               <div className="min-h-[40vh] flex flex-col items-center justify-center p-8 bg-gallery-canvas border-2 border-charcoal shadow-brutal text-center space-y-3">
-                <span className="font-graffiti text-3xl text-tangerine">NO PIECES FOUND</span>
+                <span className="font-graffiti text-3xl text-tangerine">NO COURSES FOUND</span>
                 <p className="font-mono text-xs uppercase text-charcoal/70">
-                  NO EXHIBIT MATCHES THIS CRITERIA. TRY RESETTING CURATORIAL FILTERS.
+                  No courses match your search criteria. Try resetting the filters.
                 </p>
                 <button
                   onClick={handleResetFilters}
                   className="px-4 py-2 font-mono text-xs font-bold uppercase bg-acid text-charcoal border border-charcoal shadow-brutal-sm"
                 >
-                  Reset Gallery Filters
+                  Reset Filters
                 </button>
               </div>
             ) : (
@@ -172,7 +172,7 @@ export const ExploreCoursesPage: React.FC = () => {
               </div>
             )}
 
-            {/* Pagination Controls with Brutalist Styling */}
+            {/* Pagination Controls */}
             {totalPages > 1 && (
               <div className="pt-8 border-t-2 border-charcoal/20 flex items-center justify-between font-mono text-xs font-bold">
                 <button
@@ -180,17 +180,17 @@ export const ExploreCoursesPage: React.FC = () => {
                   onClick={() => setPage(page - 1)}
                   className="px-4 py-2 bg-gallery-canvas border-2 border-charcoal shadow-brutal-sm disabled:opacity-30 disabled:cursor-not-allowed hover:bg-acid transition"
                 >
-                  ← PREVIOUS WING
+                  ← PREVIOUS
                 </button>
                 <span className="px-3 py-1 bg-gallery-mat border border-charcoal">
-                  EXHIBIT PAGE {page} / {totalPages}
+                  PAGE {page} OF {totalPages}
                 </span>
                 <button
                   disabled={page >= totalPages}
                   onClick={() => setPage(page + 1)}
                   className="px-4 py-2 bg-gallery-canvas border-2 border-charcoal shadow-brutal-sm disabled:opacity-30 disabled:cursor-not-allowed hover:bg-acid transition"
                 >
-                  NEXT WING →
+                  NEXT →
                 </button>
               </div>
             )}

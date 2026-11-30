@@ -28,15 +28,14 @@ export const Footer: React.FC = () => {
               </div>
             </Link>
             <p className="font-sans text-gallery-canvas/80 text-sm max-w-sm leading-relaxed">
-              "Discover Skills. Share Talent. Grow Together."
-              SkillSync is an open contemporary creative atelier connecting master craftsmen, street artists, and musicians with passionate apprentices worldwide.
+              SkillSync connects learners with skilled teachers worldwide. Learn new skills, share your knowledge, and grow together.
             </p>
             <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-acid">
               <span className="flex items-center gap-1 bg-charcoal/40 px-2 py-1 border border-charcoal">
-                <Shield className="w-3.5 h-3.5 text-acid" /> VERIFIED CREATIVES
+                <Shield className="w-3.5 h-3.5 text-acid" /> VERIFIED TEACHERS
               </span>
               <span className="flex items-center gap-1 bg-charcoal/40 px-2 py-1 border border-charcoal">
-                <CheckCircle className="w-3.5 h-3.5 text-tangerine" /> DIRECT ATELIER PASSES
+                <CheckCircle className="w-3.5 h-3.5 text-tangerine" /> DIRECT CLASS PASSES
               </span>
             </div>
           </div>
@@ -44,32 +43,32 @@ export const Footer: React.FC = () => {
           {/* Explore Skills */}
           <div>
             <h4 className="font-mono text-xs font-bold text-acid uppercase tracking-wider mb-4 border-b border-acid/20 pb-1">
-              Curated Mediums
+              Categories
             </h4>
             <ul className="space-y-2 font-mono text-xs text-gallery-canvas/80">
               <li>
                 <Link to="/explore?category=Music" className="hover:text-acid transition">
-                  → Sonic & Violin Ateliers
+                  → Music & Instruments
                 </Link>
               </li>
               <li>
                 <Link to="/explore?category=Programming" className="hover:text-acid transition">
-                  → Creative Code & Web Architecture
+                  → Coding & Web Development
                 </Link>
               </li>
               <li>
                 <Link to="/explore?category=Dance" className="hover:text-acid transition">
-                  → Expressive Dance & Movement
+                  → Dance & Movement
                 </Link>
               </li>
               <li>
                 <Link to="/explore?category=Cooking" className="hover:text-acid transition">
-                  → Artisanal Baking & Culinary
+                  → Cooking & Baking
                 </Link>
               </li>
               <li>
                 <Link to="/explore?category=Fitness" className="hover:text-acid transition">
-                  → Somatic & Martial Discipline
+                  → Fitness & Health
                 </Link>
               </li>
             </ul>
@@ -78,32 +77,32 @@ export const Footer: React.FC = () => {
           {/* Quick Links */}
           <div>
             <h4 className="font-mono text-xs font-bold text-acid uppercase tracking-wider mb-4 border-b border-acid/20 pb-1">
-              Gallery Wings
+              Quick Links
             </h4>
             <ul className="space-y-2 font-mono text-xs text-gallery-canvas/80">
               <li>
                 <Link to="/explore" className="hover:text-acid transition">
-                  → The Gallery Wall
+                  → Explore Courses
                 </Link>
               </li>
               <li>
                 <Link to="/teachers" className="hover:text-acid transition">
-                  → Resident Master Artists
+                  → Find Teachers
                 </Link>
               </li>
               <li>
                 <Link to="/showcase" className="hover:text-acid transition">
-                  → Graffiti Wall Process Reels
+                  → Student Showcase
                 </Link>
               </li>
               <li>
                 <Link to="/live" className="hover:text-acid transition">
-                  → Live Studio Masterclasses
+                  → Live Classes
                 </Link>
               </li>
               <li>
                 <Link to="/dashboard/learner" className="hover:text-acid transition">
-                  → Apprentice Studio Pass
+                  → Learner Dashboard
                 </Link>
               </li>
             </ul>
@@ -112,27 +111,27 @@ export const Footer: React.FC = () => {
           {/* Teacher Program */}
           <div>
             <h4 className="font-mono text-xs font-bold text-acid uppercase tracking-wider mb-4 border-b border-acid/20 pb-1">
-              For Artists
+              Teach With Us
             </h4>
             <p className="font-sans text-xs text-gallery-canvas/80 leading-relaxed mb-4">
-              Monetize your creative mastery with zero physical studio overhead. Host 1-on-1 critiques and live video classes.
+              Share your skills, teach students online, and earn money hosting 1-on-1 sessions and live classes.
             </p>
             <Link
-              to="/register?role=teacher"
+              to="/register/teacher"
               className="inline-block px-4 py-2 font-mono text-xs font-bold uppercase bg-acid text-charcoal border-2 border-charcoal shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] transition"
             >
-              Exhibit Your Craft →
+              Start Teaching →
             </Link>
           </div>
         </div>
 
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-gallery-canvas/60">
-          <p>© {new Date().getFullYear()} SkillSync Contemporary Atelier. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} SkillSync. All rights reserved.</p>
           <div className="flex items-center gap-4">
-            <span className="text-acid font-bold">#STREETART</span>
-            <span className="text-tangerine font-bold">#CREATIVESTUDIO</span>
-            <span className="text-lavender font-bold">#RAWEXPRESSION</span>
+            <span className="text-acid font-bold">#SKILLSYNC</span>
+            <span className="text-tangerine font-bold">#LEARNING</span>
+            <span className="text-lavender font-bold">#COMMUNITY</span>
           </div>
         </div>
       </div>

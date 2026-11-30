@@ -78,13 +78,13 @@ export const TeachersDirectoryPage: React.FC = () => {
         {/* Header */}
         <div>
           <div className="inline-flex items-center gap-2 bg-acid px-3 py-1 rounded-full border-2 border-charcoal font-mono text-xs font-black uppercase tracking-wider shadow-brutal-sm mb-3">
-            <Users className="w-4 h-4 text-charcoal" /> RESIDENT ATELIER ROSTER
+            <Users className="w-4 h-4 text-charcoal" /> TEACHERS // {totalCount} AVAILABLE
           </div>
           <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-charcoal tracking-tight">
-            Resident Artists & Master Craftsmen
+            Find Teachers
           </h1>
           <p className="font-mono text-xs sm:text-sm text-charcoal/70 mt-2">
-            Apprentice under {totalCount} verified creators, studio pioneers, and virtuoso practitioners for 1-on-1 critiques and workshops.
+            Learn directly from {totalCount} verified instructors and specialists through 1-on-1 sessions, free demo classes, and courses.
           </p>
         </div>
 
@@ -101,7 +101,7 @@ export const TeachersDirectoryPage: React.FC = () => {
                   setSearch(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Search master by moniker or craft..."
+                placeholder="Search teacher by name or skill..."
                 className="w-full font-mono text-xs text-charcoal placeholder-charcoal/50 bg-transparent outline-none"
               />
             </div>
@@ -116,7 +116,7 @@ export const TeachersDirectoryPage: React.FC = () => {
                 }}
                 className="font-mono text-xs font-bold rounded-xl border-2 border-charcoal p-2.5 bg-white text-charcoal outline-none shadow-brutal-sm"
               >
-                <option value="">All Gallery Wings</option>
+                <option value="">All Categories</option>
                 {categories.map((c) => (
                   <option key={c._id} value={c._id}>
                     {c.name}
@@ -129,10 +129,10 @@ export const TeachersDirectoryPage: React.FC = () => {
                 onChange={(e) => setSort(e.target.value)}
                 className="font-mono text-xs font-bold rounded-xl border-2 border-charcoal p-2.5 bg-white text-charcoal outline-none shadow-brutal-sm"
               >
-                <option value="rating">★ Highest Critique Score</option>
-                <option value="experience">Most Atelier Experience</option>
-                <option value="rate_asc">Critique Rate: Low to High</option>
-                <option value="rate_desc">Critique Rate: High to Low</option>
+                <option value="rating">★ Highest Rated</option>
+                <option value="experience">Most Experienced</option>
+                <option value="rate_asc">Hourly Rate: Low to High</option>
+                <option value="rate_desc">Hourly Rate: High to Low</option>
               </select>
 
               <label className="flex items-center gap-2 font-mono text-xs font-bold text-charcoal cursor-pointer bg-white px-3 py-2.5 rounded-xl border-2 border-charcoal shadow-brutal-sm">
@@ -145,7 +145,7 @@ export const TeachersDirectoryPage: React.FC = () => {
                   }}
                   className="rounded border-charcoal text-forest focus:ring-forest"
                 />
-                <span>Verified Masters Only</span>
+                <span>Verified Teachers Only</span>
               </label>
             </div>
           </div>
@@ -156,15 +156,15 @@ export const TeachersDirectoryPage: React.FC = () => {
           <div className="min-h-[400px] flex flex-col items-center justify-center">
             <div className="w-12 h-12 border-4 border-charcoal border-t-acid rounded-full animate-spin"></div>
             <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal/70">
-              Gathering Resident Artists...
+              Loading Teachers...
             </p>
           </div>
         ) : teachers.length === 0 ? (
           <div className="p-12 text-center bg-gallery-canvas rounded-2xl border-2 border-charcoal shadow-brutal space-y-3">
             <Users className="w-12 h-12 text-charcoal/40 mx-auto" />
-            <h3 className="font-display font-bold text-lg text-charcoal">No Resident Masters Found</h3>
+            <h3 className="font-display font-bold text-lg text-charcoal">No Teachers Found</h3>
             <p className="font-mono text-xs text-charcoal/60">
-              Try adjusting your gallery wing filter or search keywords.
+              Try adjusting your category filter or search keywords.
             </p>
           </div>
         ) : (
@@ -177,7 +177,7 @@ export const TeachersDirectoryPage: React.FC = () => {
                 >
                   {/* Subtle tape strip */}
                   <div className="absolute top-2 right-2 bg-acid/60 border border-charcoal font-mono text-[9px] font-bold px-1.5 py-0.5 rounded uppercase rotate-[3deg]">
-                    RESIDENT #{idx + 1 + (page - 1) * 8}
+                    TEACHER #{idx + 1 + (page - 1) * 8}
                   </div>
 
                   <div className="p-6 text-center border-b-2 border-charcoal/10 flex flex-col items-center bg-gallery-mat/30">
@@ -192,7 +192,7 @@ export const TeachersDirectoryPage: React.FC = () => {
                       {t.verificationStatus === 'verified' && (
                         <div
                           className="absolute -bottom-1 -right-1 bg-acid text-charcoal p-1 rounded-full border-2 border-charcoal shadow-brutal-sm"
-                          title="Verified Resident Artist"
+                          title="Verified Teacher"
                         >
                           <ShieldCheck className="w-4 h-4" />
                         </div>
@@ -231,14 +231,14 @@ export const TeachersDirectoryPage: React.FC = () => {
 
                     <div className="pt-3 border-t-2 border-charcoal/10 flex items-center justify-between">
                       <div>
-                        <span className="font-mono text-[10px] text-charcoal/60 block font-bold uppercase">Critique Rate</span>
+                        <span className="font-mono text-[10px] text-charcoal/60 block font-bold uppercase">Hourly Rate</span>
                         <span className="font-display font-extrabold text-sm text-charcoal">₹{t.hourlyRate}/hr</span>
                       </div>
                       <Link
                         to={`/teachers/${t.user?._id || t._id}`}
                         className="px-3.5 py-1.5 rounded-xl bg-forest hover:bg-forest/90 text-acid font-mono text-xs font-bold border-2 border-charcoal shadow-brutal-sm hover:-translate-y-0.5 active:translate-y-0 transition"
                       >
-                        Monograph →
+                        View Profile →
                       </Link>
                     </div>
                   </div>
@@ -257,7 +257,7 @@ export const TeachersDirectoryPage: React.FC = () => {
                   <ChevronLeft className="w-4 h-4" />
                 </button>
                 <span className="px-4 py-2 font-mono text-xs font-bold text-charcoal bg-white border-2 border-charcoal rounded-xl shadow-brutal-sm">
-                  WING PAGE {page} OF {totalPages}
+                  PAGE {page} OF {totalPages}
                 </span>
                 <button
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}

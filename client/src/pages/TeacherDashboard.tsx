@@ -250,7 +250,7 @@ export const TeacherDashboard: React.FC = () => {
       <div className="min-h-[70vh] flex flex-col items-center justify-center bg-gallery">
         <div className="w-12 h-12 border-4 border-charcoal border-t-acid rounded-full animate-spin"></div>
         <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal/70">
-          Mounting Resident Atelier Console...
+          Loading Dashboard...
         </p>
       </div>
     );
@@ -347,10 +347,10 @@ export const TeacherDashboard: React.FC = () => {
               <AlertCircle className="w-6 h-6 text-tangerine shrink-0" />
               <div>
                 <h4 className="font-display font-black text-sm text-forest uppercase">
-                  Instructor Accreditation Status: {profile?.verificationStatus?.replace('_', ' ').toUpperCase() || 'NOT SUBMITTED'}
+                  Instructor Status: {profile?.verificationStatus?.replace('_', ' ').toUpperCase() || 'NOT SUBMITTED'}
                 </h4>
                 <p className="font-mono text-xs text-charcoal/80 mt-0.5">
-                  Only verified/approved instructors can publish paid courses and receive paid enrollments. Please submit or review your accreditation dossier.
+                  Only verified and approved instructors can publish paid courses and receive enrollments. Please review your application.
                 </p>
               </div>
             </div>
@@ -358,16 +358,16 @@ export const TeacherDashboard: React.FC = () => {
               to="/register/teacher"
               className="px-4 py-2 bg-forest text-acid font-mono text-xs font-bold uppercase border-2 border-charcoal shadow-brutal-sm hover:shadow-brutal shrink-0 text-center"
             >
-              Instructor Application Dossier →
+              View Application →
             </Link>
           </div>
         )}
 
-        {/* Top Header Card - Curator & Resident Artist Atelier Console */}
+        {/* Top Header Card */}
         <div className="bg-gallery-canvas rounded-2xl border-2 border-charcoal p-6 sm:p-8 shadow-brutal-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative">
           {/* Tape strip top decoration */}
           <div className="absolute -top-3 left-10 bg-acid px-3 py-0.5 border border-charcoal font-mono text-[10px] font-bold tracking-widest uppercase shadow-brutal-sm rotate-[-1deg]">
-            RESIDENT ARTIST ATELIER • STUDIO CONSOLE
+            TEACHER DASHBOARD
           </div>
 
           <div className="flex items-center gap-5">
@@ -382,7 +382,7 @@ export const TeacherDashboard: React.FC = () => {
               {profile?.verificationStatus === 'verified' && (
                 <div
                   className="absolute -bottom-2 -right-2 bg-acid text-charcoal p-1.5 rounded-full border-2 border-charcoal shadow-brutal-sm"
-                  title="Verified Atelier Master"
+                  title="Verified Instructor"
                 >
                   <ShieldCheck className="w-4 h-4" />
                 </div>
@@ -395,21 +395,21 @@ export const TeacherDashboard: React.FC = () => {
                   {user?.name}
                 </h1>
                 <span className="px-2.5 py-0.5 rounded-full bg-forest text-acid border border-charcoal font-mono text-[11px] font-bold uppercase tracking-wider shadow-brutal-sm">
-                  {profile?.subscriptionTier || 'Basic'} Pass
+                  {profile?.subscriptionTier || 'Basic'} Plan
                 </span>
                 {profile?.verificationStatus === 'verified' ? (
                   <span className="px-2.5 py-0.5 rounded-full bg-acid text-charcoal text-[11px] font-mono font-bold border border-charcoal">
-                    ✓ VERIFIED MASTER
+                    ✓ VERIFIED TEACHER
                   </span>
                 ) : (
                   <span className="px-2.5 py-0.5 rounded-full bg-tangerine/20 text-tangerine text-[11px] font-mono font-bold border border-tangerine/40">
-                    {profile?.verificationStatus === 'pending' ? 'DOSSIER IN REVIEW' : 'UNVERIFIED'}
+                    {profile?.verificationStatus === 'pending' ? 'IN REVIEW' : 'UNVERIFIED'}
                   </span>
                 )}
               </div>
               <p className="font-mono text-xs text-charcoal/70 mt-1 flex items-center gap-2">
                 <Palette className="w-3.5 h-3.5 text-forest" />
-                {profile?.title || 'Master Craftsman & Resident Instructor'}
+                {profile?.title || 'Instructor'}
               </p>
             </div>
           </div>
@@ -420,28 +420,28 @@ export const TeacherDashboard: React.FC = () => {
               onClick={() => setShowSubscriptionModal(true)}
               className="px-4 py-2.5 rounded-xl bg-lavender/30 hover:bg-lavender/50 text-charcoal border-2 border-charcoal font-mono font-bold text-xs shadow-brutal-sm transition-transform active:translate-y-0.5 flex items-center gap-1.5"
             >
-              <Zap className="w-4 h-4 text-forest" /> Atelier Tier
+              <Zap className="w-4 h-4 text-forest" /> Subscription
             </button>
             <button
               onClick={() => setShowUploadVideoModal(true)}
               className="px-4 py-2.5 rounded-xl bg-white hover:bg-gallery-mat text-charcoal border-2 border-charcoal font-mono font-bold text-xs shadow-brutal-sm transition-transform active:translate-y-0.5 flex items-center gap-1.5"
             >
-              <Video className="w-4 h-4 text-tangerine" /> Drop Reel
+              <Video className="w-4 h-4 text-tangerine" /> Upload Video
             </button>
             <button
               onClick={() => setShowCreateCourseModal(true)}
               className="px-4 py-2.5 rounded-xl bg-forest hover:bg-forest/90 text-acid border-2 border-charcoal font-mono font-bold text-xs shadow-brutal transition-transform hover:-translate-y-0.5 active:translate-y-0.5 flex items-center gap-1.5"
             >
-              <Plus className="w-4 h-4 stroke-[3]" /> Curate Exhibition
+              <Plus className="w-4 h-4 stroke-[3]" /> Create Course
             </button>
           </div>
         </div>
 
-        {/* Database-Calculated KPI Statistics (Gallery Ledger Cards) */}
+        {/* KPI Statistics */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           <div className="p-5 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-1 relative group">
             <div className="flex items-center justify-between text-charcoal/70">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">Gross Acquisitions</span>
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">Total Earnings</span>
               <div className="p-1.5 bg-acid rounded-lg border border-charcoal">
                 <DollarSign className="w-4 h-4 text-charcoal" />
               </div>
@@ -450,13 +450,13 @@ export const TeacherDashboard: React.FC = () => {
               ₹{stats.totalEarnings.toLocaleString()}
             </div>
             <p className="font-mono text-[11px] text-forest font-bold">
-              +₹{stats.monthlyEarnings.toLocaleString()} this cycle
+              +₹{stats.monthlyEarnings.toLocaleString()} this month
             </p>
           </div>
 
           <div className="p-5 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-1">
             <div className="flex items-center justify-between text-charcoal/70">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">Apprentices</span>
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">Students</span>
               <div className="p-1.5 bg-lavender rounded-lg border border-charcoal">
                 <Users className="w-4 h-4 text-charcoal" />
               </div>
@@ -464,12 +464,12 @@ export const TeacherDashboard: React.FC = () => {
             <div className="text-2xl sm:text-3xl font-display font-extrabold text-charcoal">
               {stats.totalStudents}
             </div>
-            <p className="font-mono text-[11px] text-charcoal/60">Across all masterclasses & ateliers</p>
+            <p className="font-mono text-[11px] text-charcoal/60">Across all courses and classes</p>
           </div>
 
           <div className="p-5 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-1">
             <div className="flex items-center justify-between text-charcoal/70">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">Active Exhibitions</span>
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">Active Courses</span>
               <div className="p-1.5 bg-rose rounded-lg border border-charcoal">
                 <BookOpen className="w-4 h-4 text-charcoal" />
               </div>
@@ -477,12 +477,12 @@ export const TeacherDashboard: React.FC = () => {
             <div className="text-2xl sm:text-3xl font-display font-extrabold text-charcoal">
               {stats.activeCoursesCount}
             </div>
-            <p className="font-mono text-[11px] text-charcoal/60">Mounted on the gallery floor</p>
+            <p className="font-mono text-[11px] text-charcoal/60">Published courses</p>
           </div>
 
           <div className="p-5 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-1">
             <div className="flex items-center justify-between text-charcoal/70">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">Critique Score</span>
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">Rating</span>
               <div className="p-1.5 bg-tangerine rounded-lg border border-charcoal">
                 <Star className="w-4 h-4 text-charcoal fill-charcoal" />
               </div>
@@ -490,20 +490,20 @@ export const TeacherDashboard: React.FC = () => {
             <div className="text-2xl sm:text-3xl font-display font-extrabold text-charcoal">
               {stats.avgRating.toFixed(1)} ★
             </div>
-            <p className="font-mono text-[11px] text-charcoal/60">{stats.totalReviews} peer critiques</p>
+            <p className="font-mono text-[11px] text-charcoal/60">{stats.totalReviews} student reviews</p>
           </div>
         </div>
 
         {/* Dashboard Navigation Tabs */}
         <div className="flex items-center gap-2 border-b-2 border-charcoal pb-3 overflow-x-auto">
           {[
-            { id: 'overview', label: 'Overview & Ledger' },
+            { id: 'overview', label: 'Overview' },
             { id: 'demos', label: `Demo Requests (${demoBookings.filter((d: any) => d.status === 'requested').length})` },
-            { id: 'courses', label: `My Exhibitions (${courses.length})` },
-            { id: 'classes', label: `Live Ateliers (${liveClasses.length})` },
-            { id: 'bookings', label: `Apprentice Bookings (${bookings.length})` },
-            { id: 'profile', label: 'Curator Dossier' },
-            { id: 'verification', label: 'Resident Verification' },
+            { id: 'courses', label: `My Courses (${courses.length})` },
+            { id: 'classes', label: `Live Classes (${liveClasses.length})` },
+            { id: 'bookings', label: `Student Bookings (${bookings.length})` },
+            { id: 'profile', label: 'Profile Settings' },
+            { id: 'verification', label: 'Verification' },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -526,19 +526,19 @@ export const TeacherDashboard: React.FC = () => {
               <div className="bg-gallery-canvas p-6 rounded-2xl border-2 border-charcoal shadow-brutal space-y-4">
                 <div className="flex items-center justify-between border-b border-charcoal/10 pb-3">
                   <div>
-                    <h3 className="font-display font-bold text-base text-charcoal">Recent Apprentice Acquisitions</h3>
-                    <p className="font-mono text-[11px] text-charcoal/60">Live ledger of student enrollments</p>
+                    <h3 className="font-display font-bold text-base text-charcoal">Recent Student Enrollments</h3>
+                    <p className="font-mono text-[11px] text-charcoal/60">Live list of student enrollments</p>
                   </div>
                   <button
                     onClick={() => setActiveTab('bookings')}
                     className="font-mono text-xs text-forest hover:text-charcoal font-bold underline underline-offset-4"
                   >
-                    View Ledger →
+                    View Bookings →
                   </button>
                 </div>
                 {bookings.length === 0 ? (
                   <p className="font-mono text-xs text-charcoal/50 py-8 text-center italic">
-                    No apprentice acquisitions recorded yet.
+                    No student enrollments recorded yet.
                   </p>
                 ) : (
                   <div className="divide-y divide-charcoal/10">
@@ -575,43 +575,43 @@ export const TeacherDashboard: React.FC = () => {
               <div className="bg-forest text-gallery-canvas p-6 rounded-2xl border-2 border-charcoal shadow-brutal space-y-4 relative overflow-hidden">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold text-acid uppercase tracking-wider">
-                    ATELIER SUBSCRIPTION
+                    TEACHER SUBSCRIPTION
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full bg-acid text-charcoal font-mono text-[10px] font-black uppercase border border-charcoal">
-                    {profile?.subscriptionTier?.toUpperCase()} PASS
+                    {profile?.subscriptionTier?.toUpperCase()} PLAN
                   </span>
                 </div>
                 <div>
-                  <h4 className="font-display font-extrabold text-xl text-white">Monetize Your Craft</h4>
+                  <h4 className="font-display font-extrabold text-xl text-white">Teach & Earn More</h4>
                   <p className="font-sans text-xs text-gallery-mat/80 mt-1.5 leading-relaxed">
-                    Enjoy up to 50 active exhibitions, spotlight curatorial placement, and the lowest 5% platform fee with PRO Studio.
+                    Enjoy up to 50 active courses, priority placement, and lower platform fees with Pro Teacher.
                   </p>
                 </div>
                 <button
                   onClick={() => setShowSubscriptionModal(true)}
                   className="w-full py-2.5 rounded-xl bg-acid text-charcoal font-mono font-bold text-xs border-2 border-charcoal shadow-brutal-sm hover:translate-y-[-1px] transition"
                 >
-                  UPGRADE ATELIER PASS
+                  UPGRADE PLAN
                 </button>
               </div>
 
               <div className="bg-gallery-canvas p-6 rounded-2xl border-2 border-charcoal shadow-brutal space-y-3">
                 <h4 className="font-mono font-bold text-xs uppercase tracking-wider text-charcoal">
-                  Curator Shortcuts
+                  Quick Shortcuts
                 </h4>
                 <div className="space-y-2">
                   <button
                     onClick={() => setShowCreateClassModal(true)}
                     className="w-full text-left p-3 rounded-xl bg-white hover:bg-gallery-mat border-2 border-charcoal font-mono text-xs font-bold text-charcoal transition flex items-center justify-between shadow-brutal-sm"
                   >
-                    <span>Schedule Live Atelier</span>
+                    <span>Schedule Live Class</span>
                     <Calendar className="w-4 h-4 text-forest" />
                   </button>
                   <Link
                     to={`/teachers/${user?.id}`}
                     className="w-full text-left p-3 rounded-xl bg-white hover:bg-gallery-mat border-2 border-charcoal font-mono text-xs font-bold text-charcoal transition flex items-center justify-between shadow-brutal-sm"
                   >
-                    <span>View Public Monograph</span>
+                    <span>View Public Profile</span>
                     <ExternalLink className="w-4 h-4 text-forest" />
                   </Link>
                 </div>
@@ -626,10 +626,10 @@ export const TeacherDashboard: React.FC = () => {
             <div className="bg-gallery-canvas p-6 rounded-2xl border-2 border-charcoal shadow-brutal flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-acid text-charcoal font-mono text-[10px] font-bold uppercase tracking-wider mb-1 border border-charcoal">
-                  1-ON-1 DEMO WORKFLOW
+                  FREE DEMO CLASSES
                 </div>
                 <h3 className="font-display font-bold text-lg text-charcoal">
-                  Free Demo Class Inquiries & Trial Sessions
+                  Demo Class Requests
                 </h3>
                 <p className="font-mono text-xs text-charcoal/70 mt-0.5">
                   Accept trial requests, suggest alternative time slots, or join confirmed video calls via Jitsi.
@@ -831,16 +831,16 @@ export const TeacherDashboard: React.FC = () => {
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-gallery-canvas p-6 rounded-2xl border-2 border-charcoal shadow-brutal">
               <div>
-                <h3 className="font-display font-bold text-lg text-charcoal">Your Curated Masterclass Exhibitions</h3>
+                <h3 className="font-display font-bold text-lg text-charcoal">My Courses</h3>
                 <p className="font-mono text-xs text-charcoal/70">
-                  Structure your creative curriculum, attach high-res process videos, and release apprentice assignments.
+                  Manage your courses, lessons, and student enrollments.
                 </p>
               </div>
               <button
                 onClick={() => setShowCreateCourseModal(true)}
                 className="px-4 py-2.5 rounded-xl bg-forest text-acid font-mono text-xs font-bold border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition flex items-center gap-1.5"
               >
-                <Plus className="w-4 h-4 stroke-[3]" /> Mount New Exhibition
+                <Plus className="w-4 h-4 stroke-[3]" /> Create Course
               </button>
             </div>
 
@@ -857,7 +857,7 @@ export const TeacherDashboard: React.FC = () => {
                         ₹{c.price}
                       </div>
                       <div className="absolute bottom-2.5 left-2.5 bg-forest text-acid border border-charcoal font-mono text-[10px] font-bold px-2 py-0.5 rounded uppercase">
-                        {c.category?.name || 'STUDIO WING'}
+                        {c.category?.name || 'COURSE'}
                       </div>
                     </div>
 
@@ -865,8 +865,8 @@ export const TeacherDashboard: React.FC = () => {
                       <h4 className="font-display font-bold text-base text-charcoal leading-snug">{c.title}</h4>
                       <p className="font-sans text-xs text-charcoal/70 line-clamp-2">{c.description}</p>
                       <div className="pt-2 flex items-center justify-between font-mono text-xs text-charcoal/60 border-t border-charcoal/10">
-                        <span>{c.lessonsCount || 0} studio lessons</span>
-                        <span>{c.enrolledCount || 0} apprentices</span>
+                        <span>{c.lessonsCount || 0} lessons</span>
+                        <span>{c.enrolledCount || 0} students</span>
                       </div>
                     </div>
                   </div>
@@ -881,7 +881,7 @@ export const TeacherDashboard: React.FC = () => {
                     <Link
                       to={`/courses/${c.slug || c._id}`}
                       className="p-2.5 rounded-xl bg-gallery-mat hover:bg-white text-charcoal border-2 border-charcoal shadow-brutal-sm transition"
-                      title="Preview in Gallery Wall"
+                      title="Preview Course"
                     >
                       <ExternalLink className="w-4 h-4" />
                     </Link>
@@ -897,16 +897,16 @@ export const TeacherDashboard: React.FC = () => {
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-gallery-canvas p-6 rounded-2xl border-2 border-charcoal shadow-brutal">
               <div>
-                <h3 className="font-display font-bold text-lg text-charcoal">Live Atelier Workshops</h3>
+                <h3 className="font-display font-bold text-lg text-charcoal">Live Classes</h3>
                 <p className="font-mono text-xs text-charcoal/70">
-                  Host real-time studio critiques and interactive masterclasses powered by Jitsi conferencing.
+                  Host interactive online classes and group sessions powered by Jitsi conferencing.
                 </p>
               </div>
               <button
                 onClick={() => setShowCreateClassModal(true)}
                 className="px-4 py-2.5 rounded-xl bg-forest text-acid font-mono text-xs font-bold border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition flex items-center gap-1.5"
               >
-                <Plus className="w-4 h-4 stroke-[3]" /> Schedule Live Atelier
+                <Plus className="w-4 h-4 stroke-[3]" /> Schedule Live Class
               </button>
             </div>
 
@@ -922,14 +922,14 @@ export const TeacherDashboard: React.FC = () => {
                         {cls.category?.name || 'WORKSHOP'}
                       </span>
                       <span className="font-mono text-xs font-bold text-charcoal">
-                        {cls.enrolledLearners?.length || 0} / {cls.maxCapacity} Apprentices
+                        {cls.enrolledLearners?.length || 0} / {cls.maxCapacity} Students
                       </span>
                     </div>
                     <h4 className="font-display font-bold text-lg text-charcoal">{cls.title}</h4>
                     <p className="font-sans text-xs text-charcoal/70">{cls.description}</p>
                     <div className="p-3.5 rounded-xl bg-white border border-charcoal/20 font-mono text-xs text-charcoal space-y-1">
                       <p className="font-bold">📅 {new Date(cls.scheduledAt).toLocaleString()}</p>
-                      <p className="text-charcoal/70">⏱️ Duration: {cls.durationMinutes} min • Atelier Pass: ₹{cls.price}</p>
+                      <p className="text-charcoal/70">⏱️ Duration: {cls.durationMinutes} min • Price: ₹{cls.price}</p>
                     </div>
                   </div>
 
@@ -937,7 +937,7 @@ export const TeacherDashboard: React.FC = () => {
                     onClick={() => setActiveLiveMeeting(cls)}
                     className="w-full py-2.5 rounded-xl bg-charcoal text-acid font-mono font-bold text-xs border-2 border-charcoal shadow-brutal hover:bg-forest transition flex items-center justify-center gap-2"
                   >
-                    <Video className="w-4 h-4 text-acid" /> Launch Jitsi Studio Room
+                    <Video className="w-4 h-4 text-acid" /> Launch Live Class
                   </button>
                 </div>
               ))}
@@ -949,13 +949,13 @@ export const TeacherDashboard: React.FC = () => {
         {activeTab === 'bookings' && (
           <div className="bg-gallery-canvas rounded-2xl border-2 border-charcoal shadow-brutal overflow-hidden">
             <div className="p-5 border-b-2 border-charcoal bg-gallery-mat font-mono font-bold text-xs text-charcoal uppercase tracking-wider flex items-center justify-between">
-              <span>Apprentice Acquisition Log & Enrollment Archive</span>
+              <span>Student Enrollments</span>
               <span className="text-[11px] text-charcoal/60">Total: {bookings.length}</span>
             </div>
             <div className="divide-y-2 border-t-0 divide-charcoal/10">
               {bookings.length === 0 ? (
                 <div className="p-10 text-center font-mono text-xs text-charcoal/50 italic">
-                  No apprentice records in ledger.
+                  No student enrollments yet.
                 </div>
               ) : (
                 bookings.map((b: Booking) => (
@@ -990,9 +990,9 @@ export const TeacherDashboard: React.FC = () => {
         {activeTab === 'profile' && (
           <div className="max-w-3xl bg-gallery-canvas p-6 sm:p-8 rounded-2xl border-2 border-charcoal shadow-brutal space-y-6">
             <div className="border-b border-charcoal/10 pb-4">
-              <h3 className="font-display font-bold text-xl text-charcoal">Curator & Artist Dossier</h3>
+              <h3 className="font-display font-bold text-xl text-charcoal">Teacher Profile</h3>
               <p className="font-mono text-xs text-charcoal/70 mt-1">
-                Update your public exhibition moniker, artistic pedagogy statement, medium tags, and 1-on-1 studio critique rate.
+                Update your public profile, bio, skills, and hourly rate.
               </p>
             </div>
 
