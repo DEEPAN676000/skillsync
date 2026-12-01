@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import API from '../services/api.js';
-import { Course, Lesson, TeacherProfile, Review, DemoBooking } from '../types/index.js';
+import { Course, Lesson, TeacherProfile, Review, DemoSessionBooking } from '../types/index.js';
+import storageService from '../services/storageService.js';
 import { useAuth } from '../context/AuthContext.js';
 import { StarRating } from '../components/common/StarRating.js';
 import { CheckoutModal } from '../components/payment/CheckoutModal.js';
@@ -41,7 +42,7 @@ export const CourseDetailPage: React.FC = () => {
 
   const [showCheckout, setShowCheckout] = useState(false);
   const [showDemoModal, setShowDemoModal] = useState(false);
-  const [demoBooking, setDemoBooking] = useState<DemoBooking | null>(null);
+  const [demoBooking, setDemoBooking] = useState<DemoSessionBooking | null>(null);
   const [feedbackLoading, setFeedbackLoading] = useState(false);
   const [previewVideoUrl, setPreviewVideoUrl] = useState<string | null>(null);
 
@@ -63,23 +64,18 @@ export const CourseDetailPage: React.FC = () => {
   };
 
   const fetchDemoStatus = async () => {
-    if (!user) return;
-    try {
-      const res = await API.get(`/demos/check/${id}`);
-      if (res.data?.success && res.data?.hasDemo) {
-        setDemoBooking(res.data.demo);
-      } else {
-        setDemoBooking(null);
-      }
-    } catch (err) {
-      console.warn('Could not check demo status', err);
-    }
+    if (!user || !course?.teacher?.id) return;
+    const existing = storageService.getExistingDemoForTeacherSkill(user.id, course.teacher.id);
+    setDemoBooking(existing);
   };
 
   useEffect(() => {
     fetchCourseData();
-    fetchDemoStatus();
   }, [id, user]);
+
+  useEffect(() => {
+    fetchDemoStatus();
+  }, [course, user]);
 
   const handleBookDemoClick = () => {
     if (!user) {
@@ -90,18 +86,17 @@ export const CourseDetailPage: React.FC = () => {
   };
 
   const handleFeedbackSubmit = async (feedback: 'enrolled' | 'not_interested') => {
-    if (!demoBooking) return;
+    if (!demoBooking || !course) return;
     setFeedbackLoading(true);
     try {
-      const res = await API.post(`/demos/${demoBooking._id || demoBooking.id}/feedback`, { feedback });
-      if (res.data?.success) {
-        setDemoBooking(res.data.data);
-        if (feedback === 'enrolled') {
-          setShowCheckout(true);
-        }
+      const updated = storageService.submitPostDemoDecision(
+        demoBooking.id,
+        feedback === 'enrolled' ? 'Continue Learning' : 'Not Interested'
+      );
+      setDemoBooking(updated);
+      if (feedback === 'enrolled') {
+        navigate(`/subscribe/${course.teacher.id}?skill=${encodeURIComponent(course.tags?.[0] || course.title)}`);
       }
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to record feedback.');
     } finally {
       setFeedbackLoading(false);
     }
@@ -112,7 +107,11 @@ export const CourseDetailPage: React.FC = () => {
       navigate('/login');
       return;
     }
-    setShowCheckout(true);
+    if (course?.teacher?.id) {
+      navigate(`/subscribe/${course.teacher.id}?skill=${encodeURIComponent(course.tags?.[0] || course.title)}`);
+    } else {
+      setShowCheckout(true);
+    }
   };
 
   if (loading) {
@@ -349,7 +348,7 @@ export const CourseDetailPage: React.FC = () => {
                       <h4 className="font-display font-bold text-base text-charcoal">
                         {teacherProfile.user?.name}
                       </h4>
-                      {teacherProfile.verificationStatus === 'verified' && (
+                      {teacherProfile.verificationStatus === 'Verified' && (
                         <span className="px-2 py-0.5 rounded bg-acid text-charcoal font-mono text-[10px] font-black border border-charcoal">
                           VERIFIED MASTER
                         </span>
@@ -471,7 +470,7 @@ export const CourseDetailPage: React.FC = () => {
                         </button>
                       )}
                     </div>
-                  ) : demoBooking.status === 'requested' ? (
+                  ) : demoBooking.status === 'Requested' ? (
                     <div className="p-4 bg-acid/30 border-2 border-charcoal rounded-xl space-y-2">
                       <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-forest">
                         <Clock className="w-4 h-4 text-forest" />
@@ -481,7 +480,7 @@ export const CourseDetailPage: React.FC = () => {
                         Requested for <strong>{demoBooking.scheduledDate}</strong> at <strong>{demoBooking.timeSlot}</strong>. Waiting for instructor acceptance.
                       </p>
                     </div>
-                  ) : demoBooking.status === 'accepted' ? (
+                  ) : demoBooking.status === 'Accepted' ? (
                     <div className="p-4 bg-lavender border-2 border-charcoal rounded-xl space-y-3 shadow-brutal-sm">
                       <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-charcoal">
                         <CheckCircle2 className="w-4 h-4 text-forest" />
@@ -502,29 +501,29 @@ export const CourseDetailPage: React.FC = () => {
                         </a>
                       )}
                     </div>
-                  ) : demoBooking.status === 'completed' ? (
+                  ) : demoBooking.status === 'Completed' ? (
                     <div className="p-4 bg-[#FAF7F2] border-2 border-charcoal rounded-xl space-y-3 shadow-brutal-sm">
                       <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-charcoal/60 block">
-                        Post-Demo Review
+                        Post-Demo Decision
                       </span>
                       <h4 className="font-display font-black text-sm text-forest">
-                        How was your demo experience?
+                        Would you like to continue learning with this teacher?
                       </h4>
-                      {demoBooking.learnerFeedback === 'not_interested' ? (
+                      {demoBooking.learnerDecision === 'Not Interested' ? (
                         <div className="p-2.5 bg-rose/20 border border-charcoal rounded font-mono text-xs text-charcoal">
                           Status: <strong>Not Interested</strong>. Closed with zero charges.
                         </div>
-                      ) : demoBooking.learnerFeedback === 'enrolled' ? (
+                      ) : demoBooking.learnerDecision === 'Continue Learning' ? (
                         <div className="space-y-3">
                           <div className="p-2.5 bg-acid border border-charcoal rounded font-mono text-xs text-charcoal font-bold flex items-center gap-1.5">
                             <Check className="w-4 h-4 text-forest" />
-                            <span>Demo Completed! Ready to enroll.</span>
+                            <span>Demo Completed! Ready to subscribe.</span>
                           </div>
                           <button
                             onClick={handleEnrollClick}
                             className="w-full py-3.5 rounded-xl font-mono font-bold text-xs text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 transition flex items-center justify-center gap-2"
                           >
-                            ENROLL IN COURSE • ₹{course.price}
+                            CONTINUE LEARNING • ₹{course.price}/mo
                           </button>
                         </div>
                       ) : (
@@ -534,14 +533,14 @@ export const CourseDetailPage: React.FC = () => {
                             onClick={() => handleFeedbackSubmit('enrolled')}
                             className="py-2.5 px-2 bg-acid text-charcoal border-2 border-charcoal shadow-brutal-sm font-mono text-[11px] font-bold uppercase hover:bg-forest hover:text-acid transition"
                           >
-                            ENROLL IN COURSE
+                            Continue Learning
                           </button>
                           <button
                             disabled={feedbackLoading}
                             onClick={() => handleFeedbackSubmit('not_interested')}
                             className="py-2.5 px-2 bg-gallery-canvas text-charcoal border-2 border-charcoal shadow-brutal-sm font-mono text-[11px] font-bold uppercase hover:bg-rose transition"
                           >
-                            NOT INTERESTED
+                            Not Interested
                           </button>
                         </div>
                       )}

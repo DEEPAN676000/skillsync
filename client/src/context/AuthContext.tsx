@@ -1,101 +1,99 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import API from '../services/api.js';
-import { User } from '../types/index.js';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { User, UserRole } from '../types/index.js';
+import storageService from '../services/storageService.js';
 
 interface AuthContextType {
   user: User | null;
-  token: string | null;
+  activeRole: UserRole;
   isAuthenticated: boolean;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, rememberMe?: boolean) => Promise<User>;
   register: (data: any) => Promise<void>;
   logout: () => void;
-  refreshUser: () => Promise<void>;
+  switchRole: (role: UserRole) => User | null;
+  refreshUser: () => void;
+  resetDemoData: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(() => {
-    const saved = localStorage.getItem('user');
-    return saved ? JSON.parse(saved) : null;
-  });
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('token'));
-  const [loading, setLoading] = useState<boolean>(true);
+  const [user, setUser] = useState<User | null>(() => storageService.getCurrentUser());
+  const [loading, setLoading] = useState<boolean>(false);
 
-  const refreshUser = async () => {
-    const curToken = localStorage.getItem('token');
-    if (!curToken) {
-      setUser(null);
-      setLoading(false);
-      return;
+  const refreshUser = useCallback(() => {
+    const current = storageService.getCurrentUser();
+    setUser(current);
+  }, []);
+
+  useEffect(() => {
+    const u = storageService.getCurrentUser();
+    if (u) {
+      storageService.ensureUpcomingClassReminder(u.id, u.activeRole);
     }
+
+    const handleStorageUpdate = () => {
+      setUser(storageService.getCurrentUser());
+    };
+
+    window.addEventListener('skillsync-storage-update', handleStorageUpdate);
+    return () => window.removeEventListener('skillsync-storage-update', handleStorageUpdate);
+  }, []);
+
+  const login = async (email: string, password: string, rememberMe = true): Promise<User> => {
+    setLoading(true);
     try {
-      const res = await API.get('/auth/me');
-      if (res.data.success) {
-        setUser(res.data.user);
-        localStorage.setItem('user', JSON.stringify(res.data.user));
-      }
-    } catch {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      setUser(null);
-      setToken(null);
+      const loggedIn = storageService.login(email, password, rememberMe);
+      storageService.ensureUpcomingClassReminder(loggedIn.id, loggedIn.activeRole);
+      setUser(loggedIn);
+      return loggedIn;
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    refreshUser();
-
-    const handleLogout = () => {
-      setUser(null);
-      setToken(null);
-    };
-
-    window.addEventListener('auth-logout', handleLogout);
-    return () => window.removeEventListener('auth-logout', handleLogout);
-  }, []);
-
-  const login = async (email: string, password: string) => {
-    const res = await API.post('/auth/login', { email, password });
-    if (res.data.success) {
-      localStorage.setItem('token', res.data.token);
-      localStorage.setItem('user', JSON.stringify(res.data.user));
-      setToken(res.data.token);
-      setUser(res.data.user);
-    }
-  };
-
   const register = async (data: any) => {
-    const res = await API.post('/auth/register', data);
-    if (res.data.success) {
-      localStorage.setItem('token', res.data.token);
-      localStorage.setItem('user', JSON.stringify(res.data.user));
-      setToken(res.data.token);
-      setUser(res.data.user);
+    // Compatibility shim if called directly
+    if (data?.role === 'learner') {
+      const u = storageService.registerLearner(data);
+      setUser(u);
     }
   };
 
   const logout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    storageService.logout();
     setUser(null);
-    setToken(null);
   };
+
+  const switchRole = (role: UserRole): User | null => {
+    const updated = storageService.switchActiveRole(role);
+    if (updated) {
+      storageService.ensureUpcomingClassReminder(updated.id, updated.activeRole);
+      setUser(updated);
+    }
+    return updated;
+  };
+
+  const resetDemoData = () => {
+    storageService.resetDemoData();
+    setUser(null);
+  };
+
+  const activeRole: UserRole = user?.activeRole || 'learner';
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        token,
-        isAuthenticated: Boolean(user && token),
+        activeRole,
+        isAuthenticated: Boolean(user),
         loading,
         login,
         register,
         logout,
+        switchRole,
         refreshUser,
+        resetDemoData,
       }}
     >
       {children}
@@ -110,4 +108,3 @@ export const useAuth = (): AuthContextType => {
   }
   return context;
 };
-

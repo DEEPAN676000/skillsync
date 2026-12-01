@@ -55,7 +55,7 @@ export const FeaturedTeachers: React.FC<FeaturedTeachersProps> = ({ teachers }) 
                     alt={profile.user?.name}
                     className="w-20 h-20 object-cover border-2 border-charcoal shadow-brutal-sm"
                   />
-                  {profile.verificationStatus === 'verified' && (
+                  {profile.verificationStatus === 'Verified' && (
                     <div className="absolute -bottom-2 -right-2 bg-acid text-charcoal p-1 border border-charcoal shadow-brutal-sm" title="Verified Resident Artist">
                       <ShieldCheck className="w-4 h-4 text-forest" />
                     </div>

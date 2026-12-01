@@ -1,114 +1,90 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import API from '../services/api.js';
-import { Sparkles, Mail, ArrowRight, CheckCircle2, AlertCircle, Palette } from 'lucide-react';
+import { Mail, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
+import { isValidEmail } from '../utils/formatters.js';
+import { Button } from '../components/common/Button.js';
+import { Card } from '../components/common/Card.js';
 
 export const ForgotPasswordPage: React.FC = () => {
   const [email, setEmail] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [resetTokenDev, setResetTokenDev] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    setError('');
-
-    try {
-      const res = await API.post('/auth/forgot-password', { email });
-      if (res.data.success) {
-        setSent(true);
-        if (res.data.resetToken) {
-          setResetTokenDev(res.data.resetToken);
-        }
-      }
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to process request');
-    } finally {
-      setLoading(false);
+    if (!isValidEmail(email)) {
+      setError('Please enter a valid email address');
+      return;
     }
+    setError('');
+    setSubmitted(true);
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 bg-gallery relative overflow-hidden">
-      <div className="max-w-md w-full bg-gallery-canvas p-8 sm:p-10 rounded-2xl border-2 border-charcoal shadow-brutal-lg space-y-6 relative z-10">
+    <div className="min-h-[75vh] bg-cream flex items-center justify-center py-12 px-4">
+      <Card padding="lg" className="max-w-md w-full space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-10 h-10 rounded-xl bg-forest border-2 border-charcoal flex items-center justify-center text-acid mx-auto shadow-brutal-sm">
-            <Palette className="w-5 h-5" />
-          </div>
-          <h2 className="text-2xl font-display font-extrabold text-charcoal tracking-tight">Recover Studio Passcode</h2>
-          <p className="font-mono text-xs text-charcoal/70">
-            Enter your registered atelier email address and we'll dispatch a secure recovery token.
+          <h1 className="font-bungee text-2xl sm:text-3xl text-ink">FORGOT PASSWORD</h1>
+          <p className="font-sans text-xs text-ink-muted">
+            Demo screen — enter your email to simulate a reset link.
           </p>
         </div>
 
-        {error && (
-          <div className="p-3 rounded-xl bg-rose/30 border-2 border-charcoal text-charcoal font-mono text-xs font-bold flex items-center gap-2 shadow-brutal-sm">
-            <AlertCircle className="w-4 h-4 text-tangerine shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {sent ? (
-          <div className="text-center space-y-4 py-4">
-            <div className="w-12 h-12 rounded-xl bg-acid text-charcoal border-2 border-charcoal mx-auto flex items-center justify-center shadow-brutal-sm">
-              <CheckCircle2 className="w-6 h-6" />
-            </div>
-            <h3 className="font-display font-bold text-charcoal text-lg">Check Your Atelier Inbox</h3>
-            <p className="font-mono text-xs text-charcoal/70">
-              We have dispatched a passcode reset token to <strong className="text-charcoal">{email}</strong>.
+        {submitted ? (
+          <div className="p-5 rounded-xl bg-[#DCFCE7] border-2 border-[#166534] text-center space-y-3">
+            <CheckCircle2 className="w-8 h-8 text-[#166534] mx-auto" />
+            <p className="font-sans text-sm font-bold text-ink">Reset link sent</p>
+            <p className="font-sans text-xs text-ink/80">
+              If an account exists for <strong>{email}</strong>, password reset instructions have been prepared (Demo mode).
             </p>
-
-            {resetTokenDev && (
-              <div className="p-3.5 rounded-xl bg-gallery-mat border-2 border-charcoal text-xs font-mono text-left space-y-1 shadow-brutal-sm">
-                <span className="font-bold block text-forest">Development Secret Token:</span>
-                <Link
-                  to={`/reset-password/${resetTokenDev}`}
-                  className="underline break-all text-charcoal font-bold block"
-                >
-                  Proceed to Passcode Reset screen →
-                </Link>
-              </div>
-            )}
-
-            <Link
-              to="/login"
-              className="inline-block mt-4 font-mono text-xs font-bold text-forest hover:text-charcoal underline"
-            >
-              Return to Studio Gate
+            <Link to="/login" className="inline-block pt-2">
+              <Button variant="primary" size="sm">
+                Back to Log In
+              </Button>
             </Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <p role="alert" className="font-sans text-xs font-semibold text-red-700 flex items-center gap-1.5">
+                <AlertCircle className="w-4 h-4" />
+                {error}
+              </p>
+            )}
             <div>
-              <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider mb-1.5">
-                Email Address
+              <label
+                htmlFor="reset-email"
+                className="block font-mono text-xs font-bold uppercase text-ink mb-1.5"
+              >
+                Email Address <span className="text-red-700">*</span>
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-forest absolute left-3.5 top-3.5" />
+                <Mail className="w-4 h-4 text-ink/50 absolute left-3 top-3.5" />
                 <input
+                  id="reset-email"
                   type="email"
-                  required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@atelier.com"
-                  className="w-full font-mono text-xs sm:text-sm pl-10 pr-3 py-3 rounded-xl border-2 border-charcoal bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
+                  placeholder="name@example.com"
+                  className="w-full pl-9 pr-3 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm text-ink"
                 />
               </div>
             </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3.5 rounded-xl font-mono font-bold text-xs text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition flex items-center justify-center gap-2 disabled:opacity-50"
-            >
-              {loading ? 'DISPATCHING TOKEN...' : 'SEND RECOVERY LINK'}
-              <ArrowRight className="w-4 h-4 stroke-[3]" />
-            </button>
+            <Button type="submit" variant="primary" className="w-full">
+              Send Reset Link
+            </Button>
           </form>
         )}
-      </div>
+
+        <div className="text-center">
+          <Link
+            to="/login"
+            className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-burgundy hover:underline"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to Log In
+          </Link>
+        </div>
+      </Card>
     </div>
   );
 };

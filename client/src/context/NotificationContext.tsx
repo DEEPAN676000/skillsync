@@ -1,67 +1,65 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import API from '../services/api.js';
-import { NotificationItem } from '../types/index.js';
+import { RoleNotification } from '../types/index.js';
 import { useAuth } from './AuthContext.js';
+import storageService from '../services/storageService.js';
 
 interface NotificationContextType {
-  notifications: NotificationItem[];
+  notifications: RoleNotification[];
   unreadCount: number;
-  fetchNotifications: () => Promise<void>;
-  markAsRead: (id: string) => Promise<void>;
-  markAllAsRead: () => Promise<void>;
+  otherRoleUnreadCount: number;
+  fetchNotifications: () => void;
+  markAsRead: (id: string) => void;
+  markAllAsRead: () => void;
+  deleteNotification: (id: string) => void;
 }
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user } = useAuth();
-  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const { user, activeRole } = useAuth();
+  const [notifications, setNotifications] = useState<RoleNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
+  const [otherRoleUnreadCount, setOtherRoleUnreadCount] = useState<number>(0);
 
-  const fetchNotifications = useCallback(async () => {
-    if (!user) return;
-    try {
-      const res = await API.get('/notifications');
-      if (res.data.success) {
-        setNotifications(res.data.data);
-        setUnreadCount(res.data.unreadCount);
-      }
-    } catch {
-      // ignore
-    }
-  }, [user]);
-
-  useEffect(() => {
-    if (user) {
-      fetchNotifications();
-      const interval = setInterval(fetchNotifications, 20000); // 20s refresh
-      return () => clearInterval(interval);
-    } else {
+  const fetchNotifications = useCallback(() => {
+    if (!user) {
       setNotifications([]);
       setUnreadCount(0);
+      setOtherRoleUnreadCount(0);
+      return;
     }
-  }, [user, fetchNotifications]);
+    const list = storageService.getNotificationsForUserRole(user.id, activeRole);
+    const count = storageService.getUnreadCountForUserRole(user.id, activeRole);
+    const otherRole = activeRole === 'learner' ? 'teacher' : 'learner';
+    const hasOtherProfile = otherRole === 'learner' ? Boolean(user.learnerProfile) : Boolean(user.teacherProfile);
+    const otherCount = hasOtherProfile ? storageService.getUnreadCountForUserRole(user.id, otherRole) : 0;
 
-  const markAsRead = async (id: string) => {
-    try {
-      await API.put(`/notifications/${id}/read`);
-      setNotifications((prev) =>
-        prev.map((n) => (n._id === id ? { ...n, isRead: true } : n))
-      );
-      setUnreadCount((c) => Math.max(0, c - 1));
-    } catch {
-      // ignore
-    }
+    setNotifications(list);
+    setUnreadCount(count);
+    setOtherRoleUnreadCount(otherCount);
+  }, [user, activeRole]);
+
+  useEffect(() => {
+    fetchNotifications();
+    const handleUpdate = () => fetchNotifications();
+    window.addEventListener('skillsync-storage-update', handleUpdate);
+    return () => window.removeEventListener('skillsync-storage-update', handleUpdate);
+  }, [fetchNotifications]);
+
+  const markAsRead = (id: string) => {
+    storageService.markNotificationRead(id);
+    fetchNotifications();
   };
 
-  const markAllAsRead = async () => {
-    try {
-      await API.put('/notifications/read-all');
-      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-      setUnreadCount(0);
-    } catch {
-      // ignore
-    }
+  const markAllAsRead = () => {
+    if (!user) return;
+    storageService.markAllNotificationsRead(user.id, activeRole);
+    fetchNotifications();
+  };
+
+  const deleteNotification = (id: string) => {
+    storageService.deleteNotification(id);
+    fetchNotifications();
   };
 
   return (
@@ -69,9 +67,11 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       value={{
         notifications,
         unreadCount,
+        otherRoleUnreadCount,
         fetchNotifications,
         markAsRead,
         markAllAsRead,
+        deleteNotification,
       }}
     >
       {children}
@@ -86,4 +86,3 @@ export const useNotifications = (): NotificationContextType => {
   }
   return context;
 };
-

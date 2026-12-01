@@ -1,1494 +1,1759 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import API from '../services/api.js';
-import { useAuth } from '../context/AuthContext.js';
-import { Course, LiveClass, Booking, Category } from '../types/index.js';
-import { JitsiMeetingModal } from '../components/live/JitsiMeetingModal.js';
-import { VideoUploadModal } from '../components/video/VideoUploadModal.js';
-import { SubscriptionModal } from '../components/payment/SubscriptionModal.js';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
-  DollarSign,
-  Users,
-  BookOpen,
-  Star,
-  Plus,
-  Video,
+  LayoutDashboard,
+  User as UserIcon,
   Calendar,
-  Clock,
-  ShieldCheck,
-  CheckCircle2,
-  AlertCircle,
-  ExternalLink,
-  Sparkles,
-  Zap,
-  Palette,
-  Layers,
+  Film,
+  Users,
+  IndianRupee,
+  Bell,
   Award,
-  ArrowRight,
-  X,
-  FileText,
+  Radio,
+  Plus,
+  Trash2,
+  RefreshCw,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Star,
+  ExternalLink,
+  Search,
+  Building2,
+  AlertCircle,
+  Video,
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext.js';
+import { useNotifications } from '../context/NotificationContext.js';
+import { useToast } from '../context/ToastContext.js';
+import storageService from '../services/storageService.js';
+import {
+  DemoSessionBooking,
+  MonthlySubscription,
+  ReelItem,
+  TeacherCertificate,
+  TeacherReviewRecord,
+} from '../types/index.js';
+import {
+  formatCurrencyINR,
+  formatDateIST,
+  isValidFullName,
+  isValidIFSC,
+  isValidIndianPhone,
+} from '../utils/formatters.js';
+import { Card } from '../components/common/Card.js';
+import { Button } from '../components/common/Button.js';
+import { StatusPill } from '../components/common/StatusPill.js';
+import { Tabs } from '../components/common/Tabs.js';
+import { EmptyState } from '../components/common/EmptyState.js';
+import { Modal } from '../components/common/Modal.js';
+import { FormField } from '../components/common/FormField.js';
+import { FileUpload, UploadedFileMeta } from '../components/common/FileUpload.js';
+import { ReelUploadModal } from '../components/video/ReelUploadModal.js';
+
+type TeacherSection = 'overview' | 'profile' | 'certificates' | 'classes' | 'reels' | 'students' | 'earnings';
+
+const DAYS_LIST = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const CERT_TYPES = [
+  'Educational Certificates',
+  'Professional Certificates',
+  'Course Completion Certificates',
+  'Dance Certificates',
+  'Music Certificates',
+  'Workshop Certificates',
+  'Experience Certificates',
+  'Other Supporting Documents',
+];
 
 export const TeacherDashboard: React.FC = () => {
-  const { user } = useAuth();
-  const [data, setData] = useState<any>(null);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'overview' | 'demos' | 'courses' | 'classes' | 'bookings' | 'profile' | 'verification'>('overview');
+  const { user, refreshUser } = useAuth();
+  const { unreadCount } = useNotifications();
+  const { showToast } = useToast();
+  const navigate = useNavigate();
+
+  const [section, setSection] = useState<TeacherSection>('overview');
+  const [classTab, setClassTab] = useState<'requests' | 'upcoming' | 'completed'>('requests');
+  const [studentSearch, setStudentSearch] = useState('');
+
+  const [demos, setDemos] = useState<DemoSessionBooking[]>([]);
+  const [subs, setSubs] = useState<MonthlySubscription[]>([]);
+  const [reels, setReels] = useState<ReelItem[]>([]);
+  const [reviews, setReviews] = useState<TeacherReviewRecord[]>([]);
 
   // Modals
-  const [showCreateCourseModal, setShowCreateCourseModal] = useState(false);
-  const [showCreateClassModal, setShowCreateClassModal] = useState(false);
-  const [showUploadVideoModal, setShowUploadVideoModal] = useState(false);
-  const [showSubscriptionModal, setShowSubscriptionModal] = useState(false);
-  const [activeLiveMeeting, setActiveLiveMeeting] = useState<LiveClass | null>(null);
+  const [showUploadReelModal, setShowUploadReelModal] = useState(false);
+  const [confirmDeleteReelId, setConfirmDeleteReelId] = useState<string | null>(null);
+  const [rejectTargetDemo, setRejectTargetDemo] = useState<DemoSessionBooking | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
+  const [rescheduleTargetDemo, setRescheduleTargetDemo] = useState<DemoSessionBooking | null>(null);
+  const [reschedDate, setReschedDate] = useState('');
+  const [reschedSlot, setReschedSlot] = useState('');
+  const [activeJoinDemo, setActiveJoinDemo] = useState<DemoSessionBooking | null>(null);
 
-  // Add lesson to course modal
-  const [selectedCourseForLesson, setSelectedCourseForLesson] = useState<Course | null>(null);
-  const [lessonTitle, setLessonTitle] = useState('');
-  const [lessonDuration, setLessonDuration] = useState(15);
-  const [lessonVideoUrl, setLessonVideoUrl] = useState('');
-  const [lessonContent, setLessonContent] = useState('');
-  const [isLessonPreview, setIsLessonPreview] = useState(false);
-  const [addingLesson, setAddingLesson] = useState(false);
-
-  // New Course Form State
-  const [newCourseTitle, setNewCourseTitle] = useState('');
-  const [newCourseDesc, setNewCourseDesc] = useState('');
-  const [newCourseCat, setNewCourseCat] = useState('');
-  const [newCoursePrice, setNewCoursePrice] = useState('999');
-  const [newCourseDifficulty, setNewCourseDifficulty] = useState('beginner');
-  const [newCourseThumbnail, setNewCourseThumbnail] = useState('');
-  const [creatingCourse, setCreatingCourse] = useState(false);
-
-  // New Live Class Form State
-  const [classTitle, setClassTitle] = useState('');
-  const [classDesc, setClassDesc] = useState('');
-  const [classCat, setClassCat] = useState('');
-  const [classTime, setClassTime] = useState('');
-  const [classDuration, setClassDuration] = useState('60');
-  const [classPrice, setClassPrice] = useState('499');
-  const [classCapacity, setClassCapacity] = useState('15');
-  const [schedulingClass, setSchedulingClass] = useState(false);
+  // Student progress modal
+  const [progressSub, setProgressSub] = useState<MonthlySubscription | null>(null);
+  const [progAttended, setProgAttended] = useState(0);
+  const [progNote, setProgNote] = useState('');
 
   // Profile Edit State
-  const [profileTitle, setProfileTitle] = useState('');
-  const [profileBio, setProfileBio] = useState('');
-  const [profileSkills, setProfileSkills] = useState('');
-  const [profileRate, setProfileRate] = useState('500');
-  const [savingProfile, setSavingProfile] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editLocation, setEditLocation] = useState('');
+  const [editTitle, setEditTitle] = useState('');
+  const [editBio, setEditBio] = useState('');
+  const [editMode, setEditMode] = useState<'Online' | 'Offline' | 'Both'>('Online');
+  const [editDays, setEditDays] = useState<string[]>([]);
+  const [editStart, setEditStart] = useState('10:00');
+  const [editEnd, setEditEnd] = useState('19:00');
+  const [editPricePerClass, setEditPricePerClass] = useState('600');
+  const [editMonthlyFee, setEditMonthlyFee] = useState('1800');
+  const [editHasDemo, setEditHasDemo] = useState(true);
 
-  // Verification request form state
-  const [verificationNote, setVerificationNote] = useState('');
-  const [verificationDocUrl, setVerificationDocUrl] = useState('');
-  const [submittingVerification, setSubmittingVerification] = useState(false);
+  // Certificate modal/form
+  const [showCertModal, setShowCertModal] = useState(false);
+  const [editingCertId, setEditingCertId] = useState<string | null>(null);
+  const [certName, setCertName] = useState('');
+  const [certOrg, setCertOrg] = useState('');
+  const [certDate, setCertDate] = useState('');
+  const [certType, setCertType] = useState(CERT_TYPES[0]);
+  const [certFile, setCertFile] = useState<UploadedFileMeta | null>(null);
+  const [confirmRemoveCertId, setConfirmRemoveCertId] = useState<string | null>(null);
 
-  const fetchDashboard = async () => {
-    try {
-      const [dashRes, catRes] = await Promise.all([
-        API.get('/users/teacher-dashboard'),
-        API.get('/categories'),
-      ]);
+  // Bank link modal
+  const [showBankModal, setShowBankModal] = useState(false);
+  const [bankHolder, setBankHolder] = useState('');
+  const [bankName, setBankName] = useState('HDFC Bank');
+  const [bankAccNum, setBankAccNum] = useState('');
+  const [bankIfsc, setBankIfsc] = useState('');
+  const [bankError, setBankError] = useState('');
 
-      if (dashRes.data.success) {
-        setData(dashRes.data.data);
-        const p = dashRes.data.data.profile;
-        if (p) {
-          setProfileTitle(p.title || '');
-          setProfileBio(p.bio || '');
-          setProfileSkills(p.skills?.join(', ') || '');
-          setProfileRate(String(p.hourlyRate || 500));
-        }
-      }
-
-      if (catRes.data.success) {
-        setCategories(catRes.data.data);
-        if (catRes.data.data.length > 0) {
-          setNewCourseCat(catRes.data.data[0]._id);
-          setClassCat(catRes.data.data[0]._id);
-        }
-      }
-    } catch (err) {
-      console.error('Failed to load teacher dashboard:', err);
-    } finally {
-      setLoading(false);
-    }
+  const loadData = () => {
+    if (!user) return;
+    setDemos(storageService.getDemosForTeacher(user.id));
+    setSubs(storageService.getSubscriptionsForTeacher(user.id));
+    setReels(storageService.getTeacherReels(user.id));
+    setReviews(storageService.getReviewsForTeacher(user.id));
   };
 
   useEffect(() => {
-    fetchDashboard();
-  }, []);
+    loadData();
+    const onUpdate = () => loadData();
+    window.addEventListener('skillsync-storage-update', onUpdate);
+    return () => window.removeEventListener('skillsync-storage-update', onUpdate);
+  }, [user?.id]);
 
-  const handleCreateCourse = async (e: React.FormEvent) => {
+  useEffect(() => {
+    if (user?.teacherProfile) {
+      const tp = user.teacherProfile;
+      setEditName(user.fullName);
+      setEditPhone(user.phone);
+      setEditLocation(tp.location || user.location);
+      setEditTitle(tp.title);
+      setEditBio(tp.bio);
+      setEditMode(tp.mode);
+      setEditDays(tp.availableDays || []);
+      setEditStart(tp.startTime || '10:00');
+      setEditEnd(tp.endTime || '19:00');
+      setEditPricePerClass(String(tp.pricePerClass));
+      setEditMonthlyFee(String(tp.monthlyFee));
+      setEditHasDemo(tp.hasFreeDemo);
+      setBankHolder(tp.bankDetails?.accountHolderName || user.fullName);
+      setBankName(tp.bankDetails?.bankName || 'HDFC Bank');
+      setBankIfsc(tp.bankDetails?.ifsc || '');
+    }
+  }, [user]);
+
+  const earnings = useMemo(() => {
+    if (!user) return null;
+    return storageService.getTeacherEarningsSummary(user.id);
+  }, [user, subs]);
+
+  const ratingStats = useMemo(() => {
+    if (!user) return null;
+    return storageService.computeTeacherRating(user.id);
+  }, [user, reviews]);
+
+  if (!user || !user.teacherProfile) return null;
+  const tp = user.teacherProfile;
+
+  // Compute Profile Completeness %
+  const completenessChecks = [
+    { label: 'Bio added', done: tp.bio.trim().length >= 30 },
+    { label: 'KYC verified', done: user.kycStatus === 'Verified' },
+    { label: 'Verified certificate', done: tp.certificates.some((c) => c.status === 'Verified') },
+    { label: 'Portfolio or reel', done: tp.portfolio.length > 0 || reels.length > 0 },
+    { label: 'Bank linked for payouts', done: Boolean(tp.bankDetails) },
+  ];
+  const completenessPct = Math.round(
+    (completenessChecks.filter((c) => c.done).length / completenessChecks.length) * 100
+  );
+  const missingItems = completenessChecks.filter((c) => !c.done);
+
+  const demoRequests = demos.filter((d) => d.status === 'Requested');
+  const upcomingDemos = demos.filter((d) => d.status === 'Accepted' || d.status === 'Rescheduled');
+  const completedDemos = demos.filter((d) => ['Completed', 'Rejected', 'Cancelled'].includes(d.status));
+  const rejectedCerts = tp.certificates.filter((c) => c.status === 'Rejected');
+
+  const filteredStudents = subs.filter((s) => {
+    const firstName = s.learnerName.split(' ')[0].toLowerCase();
+    const q = studentSearch.trim().toLowerCase();
+    return !q || firstName.includes(q) || s.skill.toLowerCase().includes(q);
+  });
+
+  const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    setCreatingCourse(true);
+    if (!isValidFullName(editName) || !isValidIndianPhone(editPhone)) {
+      showToast('Enter valid name and 10-digit phone', 'error');
+      return;
+    }
+    if (editEnd <= editStart) {
+      showToast('End time must be after start time', 'error');
+      return;
+    }
     try {
-      const res = await API.post('/courses', {
-        title: newCourseTitle,
-        description: newCourseDesc,
-        category: newCourseCat,
-        price: Number(newCoursePrice) || 0,
-        difficulty: newCourseDifficulty,
-        thumbnail:
-          newCourseThumbnail ||
-          'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=600',
+      storageService.updateSharedPersonalInfo(user.id, {
+        fullName: editName,
+        phone: editPhone,
+        location: editLocation,
+        bio: editBio,
       });
-      if (res.data.success) {
-        setShowCreateCourseModal(false);
-        setNewCourseTitle('');
-        setNewCourseDesc('');
-        fetchDashboard();
-      }
+      storageService.updateTeacherProfile(user.id, {
+        title: editTitle.trim(),
+        bio: editBio.trim(),
+        location: editLocation.trim(),
+        mode: editMode,
+        availableDays: editDays,
+        startTime: editStart,
+        endTime: editEnd,
+        pricePerClass: Number(editPricePerClass) || 0,
+        monthlyFee: Number(editMonthlyFee) || 0,
+        hasFreeDemo: editHasDemo,
+      });
+      refreshUser();
+      showToast('Teaching profile saved!', 'success');
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to create course');
-    } finally {
-      setCreatingCourse(false);
+      showToast(err.message, 'error');
     }
   };
 
-  const handleAddLesson = async (e: React.FormEvent) => {
+  const handleSaveCert = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedCourseForLesson) return;
-    setAddingLesson(true);
-    try {
-      const res = await API.post(`/courses/${selectedCourseForLesson._id}/lessons`, {
-        title: lessonTitle,
-        durationMinutes: Number(lessonDuration) || 15,
-        videoUrl: lessonVideoUrl,
-        content: lessonContent,
-        isFreePreview: isLessonPreview,
-      });
-      if (res.data.success) {
-        setSelectedCourseForLesson(null);
-        setLessonTitle('');
-        setLessonVideoUrl('');
-        setLessonContent('');
-        fetchDashboard();
-      }
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to add lesson');
-    } finally {
-      setAddingLesson(false);
+    if (!certName.trim() || !certOrg.trim() || !certDate || !certFile) {
+      showToast('Complete all certificate fields', 'error');
+      return;
     }
+    if (new Date(certDate) > new Date()) {
+      showToast('Issue date cannot be in the future', 'error');
+      return;
+    }
+
+    const isRejectedTest = certName.toLowerCase().includes('test');
+    const status: TeacherCertificate['status'] = isRejectedTest ? 'Rejected' : 'Pending Review';
+    const aiCheck = storageService.generateCertificateAICheck(certFile.fileName, certFile.fileSize);
+
+    if (editingCertId) {
+      storageService.replaceTeacherCertificate(user.id, editingCertId, {
+        name: certName.trim(),
+        issuingOrganization: certOrg.trim(),
+        issueDate: certDate,
+        type: certType,
+        fileName: certFile.fileName,
+        status,
+        aiCheck,
+        rejectionReason: isRejectedTest ? 'Document is not clear.' : undefined,
+      });
+      if (!isRejectedTest) {
+        const targetId = editingCertId;
+        setTimeout(() => {
+          storageService.updateCertificateForTeacher(user.id, targetId, 'Under Review');
+          refreshUser();
+        }, 1200);
+        setTimeout(() => {
+          storageService.updateCertificateForTeacher(user.id, targetId, 'Verified');
+          refreshUser();
+        }, 3000);
+      }
+    } else {
+      const id = `cert_${Date.now()}`;
+      storageService.addTeacherCertificate(user.id, {
+        id,
+        name: certName.trim(),
+        issuingOrganization: certOrg.trim(),
+        issueDate: certDate,
+        type: certType,
+        fileName: certFile.fileName,
+        status,
+        aiCheck,
+        rejectionReason: isRejectedTest ? 'Document is not clear.' : undefined,
+        uploadedAt: new Date().toISOString(),
+      });
+      if (!isRejectedTest) {
+        setTimeout(() => {
+          storageService.updateCertificateForTeacher(user.id, id, 'Under Review');
+          refreshUser();
+        }, 1200);
+        setTimeout(() => {
+          storageService.updateCertificateForTeacher(user.id, id, 'Verified');
+          refreshUser();
+        }, 3000);
+      }
+    }
+
+    refreshUser();
+    setShowCertModal(false);
+    setEditingCertId(null);
+    setCertName('');
+    setCertOrg('');
+    setCertDate('');
+    setCertFile(null);
+    showToast(isRejectedTest ? 'Rejected: Document is not clear.' : 'Certificate saved', isRejectedTest ? 'error' : 'success');
   };
 
-  const handleScheduleClass = async (e: React.FormEvent) => {
+  const handleSaveBank = (e: React.FormEvent) => {
     e.preventDefault();
-    setSchedulingClass(true);
-    try {
-      const res = await API.post('/live-classes', {
-        title: classTitle,
-        description: classDesc,
-        category: classCat,
-        scheduledAt: classTime,
-        durationMinutes: Number(classDuration) || 60,
-        price: Number(classPrice) || 0,
-        maxCapacity: Number(classCapacity) || 15,
-      });
-      if (res.data.success) {
-        setShowCreateClassModal(false);
-        setClassTitle('');
-        setClassDesc('');
-        fetchDashboard();
-      }
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to schedule live class');
-    } finally {
-      setSchedulingClass(false);
+    setBankError('');
+    if (!bankHolder.trim()) {
+      setBankError('Account holder name is required.');
+      return;
     }
+    if (bankAccNum.replace(/\D/g, '').length < 6) {
+      setBankError('Enter at least 6 digits for the demo account.');
+      return;
+    }
+    if (!isValidIFSC(bankIfsc)) {
+      setBankError('Enter a valid IFSC format (e.g. HDFC0001234).');
+      return;
+    }
+    storageService.linkTeacherBankAccount(user.id, {
+      accountHolderName: bankHolder,
+      bankName,
+      rawAccountNumber: bankAccNum,
+      ifsc: bankIfsc,
+    });
+    setBankAccNum(''); // never retain raw account number
+    refreshUser();
+    setShowBankModal(false);
+    showToast('Payout bank linked!', 'success');
   };
 
-  const handleSaveProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSavingProfile(true);
-    try {
-      const skillsArray = profileSkills
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
+  const navItems: Array<{ id: TeacherSection | string; label: string; icon: React.ReactNode; route?: string }> = [
+    { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="w-4 h-4" /> },
+    { id: 'profile', label: 'My Teaching Profile', icon: <UserIcon className="w-4 h-4" /> },
+    { id: 'certificates', label: 'Certificate Status', icon: <Award className="w-4 h-4" /> },
+    { id: 'classes', label: 'My Classes', icon: <Calendar className="w-4 h-4" /> },
+    { id: 'reels', label: 'My Reels', icon: <Film className="w-4 h-4" /> },
+    { id: 'live', label: 'Live Sessions', icon: <Radio className="w-4 h-4" />, route: '/live' },
+    { id: 'students', label: 'My Students', icon: <Users className="w-4 h-4" /> },
+    { id: 'earnings', label: 'Earnings', icon: <IndianRupee className="w-4 h-4" /> },
+    { id: 'notif', label: 'Notifications', icon: <Bell className="w-4 h-4" />, route: '/notifications' },
+  ];
 
-      const res = await API.put('/teachers/profile', {
-        title: profileTitle,
-        bio: profileBio,
-        skills: skillsArray,
-        hourlyRate: Number(profileRate) || 500,
-      });
-      if (res.data.success) {
-        alert('Artist studio profile updated successfully!');
-        fetchDashboard();
-      }
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to save profile');
-    } finally {
-      setSavingProfile(false);
-    }
-  };
-
-  const handleVerificationRequest = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmittingVerification(true);
-    try {
-      const res = await API.post('/teachers/verify-request', {
-        note: verificationNote,
-        documents: verificationDocUrl
-          ? [{ title: 'Certificate/Credential Document', fileUrl: verificationDocUrl }]
-          : [],
-      });
-      if (res.data.success) {
-        alert('Curatorial verification dossier submitted for review!');
-        fetchDashboard();
-      }
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to submit verification request');
-    } finally {
-      setSubmittingVerification(false);
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-gallery">
-        <div className="w-12 h-12 border-4 border-charcoal border-t-acid rounded-full animate-spin"></div>
-        <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal/70">
-          Loading Dashboard...
-        </p>
-      </div>
-    );
-  }
-
-  const {
-    profile,
-    courses = [],
-    liveClasses = [],
-    bookings = [],
-    demoBookings = [],
-    stats = {
-      totalEarnings: 0,
-      monthlyEarnings: 0,
-      totalStudents: 0,
-      activeCoursesCount: 0,
-      avgRating: 5.0,
-      totalReviews: 0,
-      totalBookingsCount: 0,
-      demoRequestsCount: 0,
-    },
-  } = data || {};
-
-  const handleAcceptDemo = async (demoId: string) => {
-    try {
-      const res = await API.put(`/demos/${demoId}/status`, { action: 'accept' });
-      if (res.data.success) {
-        alert('Demo accepted! Jitsi video conference room generated and sent to learner.');
-        fetchDashboard();
-      }
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to accept demo');
-    }
-  };
-
-  const handleRejectDemo = async (demoId: string) => {
-    const reason = prompt('Please enter a reason for declining this demo request:', 'Instructor is unavailable at this scheduled time.');
-    if (!reason) return;
-    try {
-      const res = await API.put(`/demos/${demoId}/status`, { action: 'reject', rejectionReason: reason });
-      if (res.data.success) {
-        alert('Demo request declined.');
-        fetchDashboard();
-      }
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to reject demo');
-    }
-  };
-
-  const handleSuggestTime = async (demoId: string) => {
-    const newTime = prompt('Suggest an alternative date and time (e.g. Next Tuesday at 4:00 PM):');
-    if (!newTime) return;
-    try {
-      const res = await API.put(`/demos/${demoId}/status`, { action: 'suggest_time', suggestedTime: newTime });
-      if (res.data.success) {
-        alert('Alternative time proposed to learner.');
-        fetchDashboard();
-      }
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to suggest time');
-    }
-  };
-
-  const handleCompleteDemo = async (demoId: string) => {
-    if (!confirm('Mark this demo class as completed?')) return;
-    try {
-      const res = await API.put(`/demos/${demoId}/status`, { action: 'complete' });
-      if (res.data.success) {
-        alert('Demo class marked as completed!');
-        fetchDashboard();
-      }
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to complete demo');
-    }
-  };
-
-  const isApproved = profile?.verificationStatus === 'approved' || profile?.verificationStatus === 'verified';
+  const maxChartVal = Math.max(1000, ...(earnings?.monthlySeries.map((m) => m.netAmount) || [1000]));
 
   return (
-    <div className="min-h-screen bg-gallery text-charcoal py-8 sm:py-12 relative overflow-hidden">
-      {/* Decorative graffiti accent stamps */}
-      <div className="absolute top-12 right-6 pointer-events-none opacity-10 select-none hidden lg:block">
-        <span className="font-graffiti text-9xl text-charcoal transform rotate-12 block">
-          ATELIER
-        </span>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 relative z-10">
-        
-        {/* Verification Alert Banner if Not Approved */}
-        {!isApproved && (
-          <div className="p-4 sm:p-5 bg-acid/40 border-2 border-charcoal rounded-2xl shadow-brutal flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <AlertCircle className="w-6 h-6 text-tangerine shrink-0" />
-              <div>
-                <h4 className="font-display font-black text-sm text-forest uppercase">
-                  Instructor Status: {profile?.verificationStatus?.replace('_', ' ').toUpperCase() || 'NOT SUBMITTED'}
-                </h4>
-                <p className="font-mono text-xs text-charcoal/80 mt-0.5">
-                  Only verified and approved instructors can publish paid courses and receive enrollments. Please review your application.
-                </p>
-              </div>
-            </div>
-            <Link
-              to="/register/teacher"
-              className="px-4 py-2 bg-forest text-acid font-mono text-xs font-bold uppercase border-2 border-charcoal shadow-brutal-sm hover:shadow-brutal shrink-0 text-center"
-            >
-              View Application →
-            </Link>
-          </div>
-        )}
-
-        {/* Top Header Card */}
-        <div className="bg-gallery-canvas rounded-2xl border-2 border-charcoal p-6 sm:p-8 shadow-brutal-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative">
-          {/* Tape strip top decoration */}
-          <div className="absolute -top-3 left-10 bg-acid px-3 py-0.5 border border-charcoal font-mono text-[10px] font-bold tracking-widest uppercase shadow-brutal-sm rotate-[-1deg]">
-            TEACHER DASHBOARD
-          </div>
-
-          <div className="flex items-center gap-5">
-            <div className="relative">
-              <div className="p-1 bg-white border-2 border-charcoal shadow-brutal-sm rounded-xl rotate-[-2deg]">
-                <img
-                  src={user?.avatar}
-                  alt={user?.name}
-                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg object-cover"
-                />
-              </div>
-              {profile?.verificationStatus === 'verified' && (
-                <div
-                  className="absolute -bottom-2 -right-2 bg-acid text-charcoal p-1.5 rounded-full border-2 border-charcoal shadow-brutal-sm"
-                  title="Verified Instructor"
-                >
-                  <ShieldCheck className="w-4 h-4" />
-                </div>
-              )}
-            </div>
-
+    <div className="min-h-screen bg-cream pb-20 md:pb-12">
+      {/* Top Terracotta Teacher Header */}
+      <div className="bg-terracotta text-softwhite border-b-2 border-ink py-6 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <img
+              src={user.avatar}
+              alt={user.fullName}
+              className="w-14 h-14 rounded-2xl border-2 border-ink object-cover"
+            />
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl sm:text-3xl font-display font-extrabold tracking-tight text-charcoal">
-                  {user?.name}
-                </h1>
-                <span className="px-2.5 py-0.5 rounded-full bg-forest text-acid border border-charcoal font-mono text-[11px] font-bold uppercase tracking-wider shadow-brutal-sm">
-                  {profile?.subscriptionTier || 'Basic'} Plan
+              <div className="flex flex-wrap items-center gap-2 mb-1">
+                <span className="px-2.5 py-0.5 bg-burgundy text-softwhite border border-ink rounded-full font-mono text-[10px] font-bold uppercase">
+                  Teacher Dashboard
                 </span>
-                {profile?.verificationStatus === 'verified' ? (
-                  <span className="px-2.5 py-0.5 rounded-full bg-acid text-charcoal text-[11px] font-mono font-bold border border-charcoal">
-                    ✓ VERIFIED TEACHER
-                  </span>
-                ) : (
-                  <span className="px-2.5 py-0.5 rounded-full bg-tangerine/20 text-tangerine text-[11px] font-mono font-bold border border-tangerine/40">
-                    {profile?.verificationStatus === 'pending' ? 'IN REVIEW' : 'UNVERIFIED'}
-                  </span>
-                )}
+                <StatusPill status={tp.verificationStatus} />
               </div>
-              <p className="font-mono text-xs text-charcoal/70 mt-1 flex items-center gap-2">
-                <Palette className="w-3.5 h-3.5 text-forest" />
-                {profile?.title || 'Instructor'}
-              </p>
+              <h1 className="font-bungee text-2xl sm:text-3xl text-softwhite">
+                {user.fullName.toUpperCase()}
+              </h1>
             </div>
           </div>
-
-          {/* Quick Action Buttons */}
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              onClick={() => setShowSubscriptionModal(true)}
-              className="px-4 py-2.5 rounded-xl bg-lavender/30 hover:bg-lavender/50 text-charcoal border-2 border-charcoal font-mono font-bold text-xs shadow-brutal-sm transition-transform active:translate-y-0.5 flex items-center gap-1.5"
+          <div className="flex flex-wrap gap-2">
+            <Link to={`/teachers/${user.id}`}>
+              <Button variant="secondary" size="sm" icon={<ExternalLink className="w-4 h-4" />}>
+                Public Profile
+              </Button>
+            </Link>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={() => setShowUploadReelModal(true)}
+              icon={<Plus className="w-4 h-4" />}
             >
-              <Zap className="w-4 h-4 text-forest" /> Subscription
-            </button>
-            <button
-              onClick={() => setShowUploadVideoModal(true)}
-              className="px-4 py-2.5 rounded-xl bg-white hover:bg-gallery-mat text-charcoal border-2 border-charcoal font-mono font-bold text-xs shadow-brutal-sm transition-transform active:translate-y-0.5 flex items-center gap-1.5"
-            >
-              <Video className="w-4 h-4 text-tangerine" /> Upload Video
-            </button>
-            <button
-              onClick={() => setShowCreateCourseModal(true)}
-              className="px-4 py-2.5 rounded-xl bg-forest hover:bg-forest/90 text-acid border-2 border-charcoal font-mono font-bold text-xs shadow-brutal transition-transform hover:-translate-y-0.5 active:translate-y-0.5 flex items-center gap-1.5"
-            >
-              <Plus className="w-4 h-4 stroke-[3]" /> Create Course
-            </button>
+              Upload Reel
+            </Button>
           </div>
         </div>
-
-        {/* KPI Statistics */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          <div className="p-5 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-1 relative group">
-            <div className="flex items-center justify-between text-charcoal/70">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">Total Earnings</span>
-              <div className="p-1.5 bg-acid rounded-lg border border-charcoal">
-                <DollarSign className="w-4 h-4 text-charcoal" />
-              </div>
-            </div>
-            <div className="text-2xl sm:text-3xl font-display font-extrabold text-charcoal">
-              ₹{stats.totalEarnings.toLocaleString()}
-            </div>
-            <p className="font-mono text-[11px] text-forest font-bold">
-              +₹{stats.monthlyEarnings.toLocaleString()} this month
-            </p>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-1">
-            <div className="flex items-center justify-between text-charcoal/70">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">Students</span>
-              <div className="p-1.5 bg-lavender rounded-lg border border-charcoal">
-                <Users className="w-4 h-4 text-charcoal" />
-              </div>
-            </div>
-            <div className="text-2xl sm:text-3xl font-display font-extrabold text-charcoal">
-              {stats.totalStudents}
-            </div>
-            <p className="font-mono text-[11px] text-charcoal/60">Across all courses and classes</p>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-1">
-            <div className="flex items-center justify-between text-charcoal/70">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">Active Courses</span>
-              <div className="p-1.5 bg-rose rounded-lg border border-charcoal">
-                <BookOpen className="w-4 h-4 text-charcoal" />
-              </div>
-            </div>
-            <div className="text-2xl sm:text-3xl font-display font-extrabold text-charcoal">
-              {stats.activeCoursesCount}
-            </div>
-            <p className="font-mono text-[11px] text-charcoal/60">Published courses</p>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-1">
-            <div className="flex items-center justify-between text-charcoal/70">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">Rating</span>
-              <div className="p-1.5 bg-tangerine rounded-lg border border-charcoal">
-                <Star className="w-4 h-4 text-charcoal fill-charcoal" />
-              </div>
-            </div>
-            <div className="text-2xl sm:text-3xl font-display font-extrabold text-charcoal">
-              {stats.avgRating.toFixed(1)} ★
-            </div>
-            <p className="font-mono text-[11px] text-charcoal/60">{stats.totalReviews} student reviews</p>
-          </div>
-        </div>
-
-        {/* Dashboard Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b-2 border-charcoal pb-3 overflow-x-auto">
-          {[
-            { id: 'overview', label: 'Overview' },
-            { id: 'demos', label: `Demo Requests (${demoBookings.filter((d: any) => d.status === 'requested').length})` },
-            { id: 'courses', label: `My Courses (${courses.length})` },
-            { id: 'classes', label: `Live Classes (${liveClasses.length})` },
-            { id: 'bookings', label: `Student Bookings (${bookings.length})` },
-            { id: 'profile', label: 'Profile Settings' },
-            { id: 'verification', label: 'Verification' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`px-4 py-2.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider shrink-0 transition-all ${
-                activeTab === tab.id
-                  ? 'bg-charcoal text-acid border-2 border-charcoal shadow-brutal-sm translate-y-[-2px]'
-                  : 'bg-gallery-canvas text-charcoal hover:bg-gallery-mat border-2 border-transparent hover:border-charcoal/40'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Tab 1: Overview */}
-        {activeTab === 'overview' && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2 space-y-6">
-              <div className="bg-gallery-canvas p-6 rounded-2xl border-2 border-charcoal shadow-brutal space-y-4">
-                <div className="flex items-center justify-between border-b border-charcoal/10 pb-3">
-                  <div>
-                    <h3 className="font-display font-bold text-base text-charcoal">Recent Student Enrollments</h3>
-                    <p className="font-mono text-[11px] text-charcoal/60">Live list of student enrollments</p>
-                  </div>
-                  <button
-                    onClick={() => setActiveTab('bookings')}
-                    className="font-mono text-xs text-forest hover:text-charcoal font-bold underline underline-offset-4"
-                  >
-                    View Bookings →
-                  </button>
-                </div>
-                {bookings.length === 0 ? (
-                  <p className="font-mono text-xs text-charcoal/50 py-8 text-center italic">
-                    No student enrollments recorded yet.
-                  </p>
-                ) : (
-                  <div className="divide-y divide-charcoal/10">
-                    {bookings.slice(0, 5).map((b: Booking) => (
-                      <div key={b._id} className="py-3 flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <img
-                            src={b.learner?.avatar}
-                            alt={b.learner?.name}
-                            className="w-10 h-10 rounded-lg object-cover border border-charcoal shadow-brutal-sm"
-                          />
-                          <div>
-                            <p className="font-display font-bold text-sm text-charcoal">{b.learner?.name}</p>
-                            <p className="font-mono text-xs text-charcoal/60">
-                              {b.course?.title || b.type.replace('_', ' ')}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <span className="font-mono font-bold text-sm text-charcoal block">₹{b.amount}</span>
-                          <span className="inline-block px-2 py-0.5 rounded-full bg-acid/40 text-charcoal border border-charcoal/30 font-mono text-[10px] font-bold uppercase">
-                            {b.status}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Quick Actions & Subscription Card */}
-            <div className="space-y-6">
-              <div className="bg-forest text-gallery-canvas p-6 rounded-2xl border-2 border-charcoal shadow-brutal space-y-4 relative overflow-hidden">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-acid uppercase tracking-wider">
-                    TEACHER SUBSCRIPTION
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-acid text-charcoal font-mono text-[10px] font-black uppercase border border-charcoal">
-                    {profile?.subscriptionTier?.toUpperCase()} PLAN
-                  </span>
-                </div>
-                <div>
-                  <h4 className="font-display font-extrabold text-xl text-white">Teach & Earn More</h4>
-                  <p className="font-sans text-xs text-gallery-mat/80 mt-1.5 leading-relaxed">
-                    Enjoy up to 50 active courses, priority placement, and lower platform fees with Pro Teacher.
-                  </p>
-                </div>
-                <button
-                  onClick={() => setShowSubscriptionModal(true)}
-                  className="w-full py-2.5 rounded-xl bg-acid text-charcoal font-mono font-bold text-xs border-2 border-charcoal shadow-brutal-sm hover:translate-y-[-1px] transition"
-                >
-                  UPGRADE PLAN
-                </button>
-              </div>
-
-              <div className="bg-gallery-canvas p-6 rounded-2xl border-2 border-charcoal shadow-brutal space-y-3">
-                <h4 className="font-mono font-bold text-xs uppercase tracking-wider text-charcoal">
-                  Quick Shortcuts
-                </h4>
-                <div className="space-y-2">
-                  <button
-                    onClick={() => setShowCreateClassModal(true)}
-                    className="w-full text-left p-3 rounded-xl bg-white hover:bg-gallery-mat border-2 border-charcoal font-mono text-xs font-bold text-charcoal transition flex items-center justify-between shadow-brutal-sm"
-                  >
-                    <span>Schedule Live Class</span>
-                    <Calendar className="w-4 h-4 text-forest" />
-                  </button>
-                  <Link
-                    to={`/teachers/${user?.id}`}
-                    className="w-full text-left p-3 rounded-xl bg-white hover:bg-gallery-mat border-2 border-charcoal font-mono text-xs font-bold text-charcoal transition flex items-center justify-between shadow-brutal-sm"
-                  >
-                    <span>View Public Profile</span>
-                    <ExternalLink className="w-4 h-4 text-forest" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Tab: Demo Class Requests & Management */}
-        {activeTab === 'demos' && (
-          <div className="space-y-6">
-            <div className="bg-gallery-canvas p-6 rounded-2xl border-2 border-charcoal shadow-brutal flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-acid text-charcoal font-mono text-[10px] font-bold uppercase tracking-wider mb-1 border border-charcoal">
-                  FREE DEMO CLASSES
-                </div>
-                <h3 className="font-display font-bold text-lg text-charcoal">
-                  Demo Class Requests
-                </h3>
-                <p className="font-mono text-xs text-charcoal/70 mt-0.5">
-                  Accept trial requests, suggest alternative time slots, or join confirmed video calls via Jitsi.
-                </p>
-              </div>
-              <div className="flex items-center gap-2 font-mono text-xs bg-lavender/30 border-2 border-charcoal px-4 py-2 rounded-xl font-bold">
-                <Clock className="w-4 h-4 text-forest" />
-                <span>Pending Requests: {demoBookings.filter((d: any) => d.status === 'requested').length}</span>
-              </div>
-            </div>
-
-            {demoBookings.length === 0 ? (
-              <div className="p-12 text-center bg-gallery-canvas border-2 border-charcoal shadow-brutal rounded-2xl space-y-3">
-                <Zap className="w-10 h-10 text-tangerine mx-auto" />
-                <h3 className="font-display font-black text-base text-forest">NO DEMO INQUIRIES RECORDED</h3>
-                <p className="font-mono text-xs text-charcoal/70 uppercase">
-                  When learners request free demo sessions for your courses, they will appear here for your review and scheduling.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-6">
-                {/* 1. Pending Action Requests */}
-                {demoBookings.filter((d: any) => d.status === 'requested').length > 0 && (
-                  <div className="space-y-3">
-                    <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-tangerine flex items-center gap-2">
-                      <Clock className="w-4 h-4" />
-                      Awaiting Your Confirmation ({demoBookings.filter((d: any) => d.status === 'requested').length})
-                    </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      {demoBookings
-                        .filter((d: any) => d.status === 'requested')
-                        .map((demo: any) => (
-                          <div
-                            key={demo._id || demo.id}
-                            className="p-5 bg-gallery-canvas border-2 border-charcoal shadow-brutal rounded-xl space-y-4"
-                          >
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="flex items-center gap-3">
-                                <img
-                                  src={demo.learner?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300'}
-                                  alt={demo.learner?.name}
-                                  className="w-12 h-12 rounded-lg object-cover border-2 border-charcoal"
-                                />
-                                <div>
-                                  <h5 className="font-display font-bold text-sm text-charcoal">{demo.learner?.name}</h5>
-                                  <p className="font-mono text-[11px] text-charcoal/60">{demo.learner?.email}</p>
-                                </div>
-                              </div>
-                              <span className="px-2 py-0.5 bg-acid text-charcoal font-mono text-[10px] font-bold uppercase border border-charcoal shadow-brutal-sm">
-                                REQUESTED
-                              </span>
-                            </div>
-
-                            <div className="p-3 bg-gallery-mat/40 border border-charcoal/20 rounded-lg space-y-1 font-mono text-xs">
-                              <div>Course: <strong>{demo.course?.title || 'Selected Course'}</strong></div>
-                              <div>Date: <strong>{demo.scheduledDate}</strong></div>
-                              <div>Slot: <strong>{demo.timeSlot}</strong></div>
-                              {demo.notes && <div className="text-[11px] text-charcoal/70 pt-1">Note: "{demo.notes}"</div>}
-                            </div>
-
-                            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-charcoal/10 font-mono text-xs">
-                              <button
-                                onClick={() => handleAcceptDemo(demo._id || demo.id)}
-                                className="py-2 bg-acid text-charcoal border-2 border-charcoal shadow-brutal-sm font-bold uppercase hover:bg-forest hover:text-acid transition"
-                              >
-                                Accept
-                              </button>
-                              <button
-                                onClick={() => handleSuggestTime(demo._id || demo.id)}
-                                className="py-2 bg-lavender text-charcoal border-2 border-charcoal shadow-brutal-sm font-bold uppercase hover:bg-gallery-mat transition"
-                              >
-                                New Time
-                              </button>
-                              <button
-                                onClick={() => handleRejectDemo(demo._id || demo.id)}
-                                className="py-2 bg-rose text-charcoal border-2 border-charcoal shadow-brutal-sm font-bold uppercase hover:bg-charcoal hover:text-white transition"
-                              >
-                                Decline
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* 2. Confirmed & Upcoming Demos */}
-                {demoBookings.filter((d: any) => d.status === 'accepted').length > 0 && (
-                  <div className="space-y-3">
-                    <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-forest flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4" />
-                      Confirmed Upcoming Demos ({demoBookings.filter((d: any) => d.status === 'accepted').length})
-                    </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      {demoBookings
-                        .filter((d: any) => d.status === 'accepted')
-                        .map((demo: any) => (
-                          <div
-                            key={demo._id || demo.id}
-                            className="p-5 bg-gallery-canvas border-2 border-charcoal shadow-brutal rounded-xl space-y-4"
-                          >
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="flex items-center gap-3">
-                                <img
-                                  src={demo.learner?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300'}
-                                  alt={demo.learner?.name}
-                                  className="w-12 h-12 rounded-lg object-cover border-2 border-charcoal"
-                                />
-                                <div>
-                                  <h5 className="font-display font-bold text-sm text-charcoal">{demo.learner?.name}</h5>
-                                  <p className="font-mono text-[11px] text-charcoal/60">{demo.learner?.email}</p>
-                                </div>
-                              </div>
-                              <span className="px-2 py-0.5 bg-lavender text-charcoal font-mono text-[10px] font-bold uppercase border border-charcoal shadow-brutal-sm">
-                                CONFIRMED
-                              </span>
-                            </div>
-
-                            <div className="p-3 bg-gallery-mat/40 border border-charcoal/20 rounded-lg space-y-1 font-mono text-xs">
-                              <div>Course: <strong>{demo.course?.title || 'Selected Course'}</strong></div>
-                              <div>Date: <strong>{demo.scheduledDate}</strong></div>
-                              <div>Slot: <strong>{demo.timeSlot}</strong></div>
-                            </div>
-
-                            <div className="space-y-2 pt-2 border-t border-charcoal/10">
-                              {demo.meetingLink && (
-                                <a
-                                  href={demo.meetingLink}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="w-full py-2.5 bg-forest text-acid font-mono text-xs font-bold uppercase flex items-center justify-center gap-2 border-2 border-charcoal shadow-brutal-sm hover:bg-tangerine hover:text-white transition"
-                                >
-                                  <Video className="w-4 h-4" />
-                                  Enter Jitsi Video Room
-                                </a>
-                              )}
-                              <button
-                                onClick={() => handleCompleteDemo(demo._id || demo.id)}
-                                className="w-full py-2 bg-gallery-mat text-charcoal border-2 border-charcoal font-mono text-xs font-bold uppercase hover:bg-acid transition"
-                              >
-                                Mark Session Completed ✓
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* 3. Completed Sessions History */}
-                {demoBookings.filter((d: any) => d.status === 'completed').length > 0 && (
-                  <div className="space-y-3">
-                    <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-charcoal/80 flex items-center gap-2">
-                      <Award className="w-4 h-4" />
-                      Completed Demos ({demoBookings.filter((d: any) => d.status === 'completed').length})
-                    </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {demoBookings
-                        .filter((d: any) => d.status === 'completed')
-                        .map((demo: any) => (
-                          <div
-                            key={demo._id || demo.id}
-                            className="p-4 bg-[#FAF7F2] border-2 border-charcoal/40 rounded-xl flex items-center justify-between"
-                          >
-                            <div>
-                              <p className="font-display font-bold text-sm text-forest">{demo.learner?.name}</p>
-                              <p className="font-mono text-xs text-charcoal/70">{demo.course?.title}</p>
-                              <p className="font-mono text-[10px] text-charcoal/50">Attended: {demo.scheduledDate}</p>
-                            </div>
-                            <div>
-                              <span
-                                className={`px-2 py-0.5 text-[10px] font-mono font-bold uppercase border border-charcoal ${
-                                  demo.learnerFeedback === 'enrolled'
-                                    ? 'bg-acid text-charcoal'
-                                    : demo.learnerFeedback === 'not_interested'
-                                    ? 'bg-rose/40 text-charcoal'
-                                    : 'bg-gallery-mat text-charcoal/70'
-                                }`}
-                              >
-                                {demo.learnerFeedback === 'enrolled'
-                                  ? 'ENROLLED IN COURSE 🎉'
-                                  : demo.learnerFeedback === 'not_interested'
-                                  ? 'PASSED (0 CHARGES)'
-                                  : 'FEEDBACK PENDING'}
-                              </span>
-                            </div>
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Tab 2: Courses Management & Add Lessons */}
-        {activeTab === 'courses' && (
-          <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-gallery-canvas p-6 rounded-2xl border-2 border-charcoal shadow-brutal">
-              <div>
-                <h3 className="font-display font-bold text-lg text-charcoal">My Courses</h3>
-                <p className="font-mono text-xs text-charcoal/70">
-                  Manage your courses, lessons, and student enrollments.
-                </p>
-              </div>
-              <button
-                onClick={() => setShowCreateCourseModal(true)}
-                className="px-4 py-2.5 rounded-xl bg-forest text-acid font-mono text-xs font-bold border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition flex items-center gap-1.5"
-              >
-                <Plus className="w-4 h-4 stroke-[3]" /> Create Course
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {courses.map((c: Course) => (
-                <div
-                  key={c._id}
-                  className="bg-gallery-canvas rounded-2xl border-2 border-charcoal shadow-brutal overflow-hidden flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="relative aspect-[16/10] overflow-hidden border-b-2 border-charcoal bg-gallery-mat">
-                      <img src={c.thumbnail} alt={c.title} className="w-full h-full object-cover" />
-                      <div className="absolute top-2.5 right-2.5 bg-acid text-charcoal border border-charcoal font-mono text-xs font-black px-2.5 py-0.5 rounded shadow-brutal-sm">
-                        ₹{c.price}
-                      </div>
-                      <div className="absolute bottom-2.5 left-2.5 bg-forest text-acid border border-charcoal font-mono text-[10px] font-bold px-2 py-0.5 rounded uppercase">
-                        {c.category?.name || 'COURSE'}
-                      </div>
-                    </div>
-
-                    <div className="p-5 space-y-2">
-                      <h4 className="font-display font-bold text-base text-charcoal leading-snug">{c.title}</h4>
-                      <p className="font-sans text-xs text-charcoal/70 line-clamp-2">{c.description}</p>
-                      <div className="pt-2 flex items-center justify-between font-mono text-xs text-charcoal/60 border-t border-charcoal/10">
-                        <span>{c.lessonsCount || 0} lessons</span>
-                        <span>{c.enrolledCount || 0} students</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="p-5 pt-0 flex items-center gap-2">
-                    <button
-                      onClick={() => setSelectedCourseForLesson(c)}
-                      className="flex-1 py-2.5 rounded-xl bg-white hover:bg-gallery-mat text-charcoal font-mono font-bold text-xs border-2 border-charcoal shadow-brutal-sm transition"
-                    >
-                      + Add Lesson
-                    </button>
-                    <Link
-                      to={`/courses/${c.slug || c._id}`}
-                      className="p-2.5 rounded-xl bg-gallery-mat hover:bg-white text-charcoal border-2 border-charcoal shadow-brutal-sm transition"
-                      title="Preview Course"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Tab 3: Live Classes Management */}
-        {activeTab === 'classes' && (
-          <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-gallery-canvas p-6 rounded-2xl border-2 border-charcoal shadow-brutal">
-              <div>
-                <h3 className="font-display font-bold text-lg text-charcoal">Live Classes</h3>
-                <p className="font-mono text-xs text-charcoal/70">
-                  Host interactive online classes and group sessions powered by Jitsi conferencing.
-                </p>
-              </div>
-              <button
-                onClick={() => setShowCreateClassModal(true)}
-                className="px-4 py-2.5 rounded-xl bg-forest text-acid font-mono text-xs font-bold border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition flex items-center gap-1.5"
-              >
-                <Plus className="w-4 h-4 stroke-[3]" /> Schedule Live Class
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {liveClasses.map((cls: LiveClass) => (
-                <div
-                  key={cls._id}
-                  className="p-6 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-4 flex flex-col justify-between"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-bold text-forest bg-acid px-2.5 py-0.5 rounded border border-charcoal uppercase">
-                        {cls.category?.name || 'WORKSHOP'}
-                      </span>
-                      <span className="font-mono text-xs font-bold text-charcoal">
-                        {cls.enrolledLearners?.length || 0} / {cls.maxCapacity} Students
-                      </span>
-                    </div>
-                    <h4 className="font-display font-bold text-lg text-charcoal">{cls.title}</h4>
-                    <p className="font-sans text-xs text-charcoal/70">{cls.description}</p>
-                    <div className="p-3.5 rounded-xl bg-white border border-charcoal/20 font-mono text-xs text-charcoal space-y-1">
-                      <p className="font-bold">📅 {new Date(cls.scheduledAt).toLocaleString()}</p>
-                      <p className="text-charcoal/70">⏱️ Duration: {cls.durationMinutes} min • Price: ₹{cls.price}</p>
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={() => setActiveLiveMeeting(cls)}
-                    className="w-full py-2.5 rounded-xl bg-charcoal text-acid font-mono font-bold text-xs border-2 border-charcoal shadow-brutal hover:bg-forest transition flex items-center justify-center gap-2"
-                  >
-                    <Video className="w-4 h-4 text-acid" /> Launch Live Class
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Tab 4: Student Bookings */}
-        {activeTab === 'bookings' && (
-          <div className="bg-gallery-canvas rounded-2xl border-2 border-charcoal shadow-brutal overflow-hidden">
-            <div className="p-5 border-b-2 border-charcoal bg-gallery-mat font-mono font-bold text-xs text-charcoal uppercase tracking-wider flex items-center justify-between">
-              <span>Student Enrollments</span>
-              <span className="text-[11px] text-charcoal/60">Total: {bookings.length}</span>
-            </div>
-            <div className="divide-y-2 border-t-0 divide-charcoal/10">
-              {bookings.length === 0 ? (
-                <div className="p-10 text-center font-mono text-xs text-charcoal/50 italic">
-                  No student enrollments yet.
-                </div>
-              ) : (
-                bookings.map((b: Booking) => (
-                  <div key={b._id} className="p-4 sm:p-5 flex items-center justify-between hover:bg-gallery-mat/50 transition">
-                    <div className="flex items-center gap-4">
-                      <img
-                        src={b.learner?.avatar}
-                        alt={b.learner?.name}
-                        className="w-10 h-10 rounded-lg object-cover border-2 border-charcoal shadow-brutal-sm"
-                      />
-                      <div>
-                        <p className="font-display font-bold text-sm text-charcoal">{b.learner?.name}</p>
-                        <p className="font-mono text-xs text-charcoal/60">
-                          {b.learner?.email} • {b.course?.title || b.type}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <span className="font-mono font-bold text-sm text-charcoal block">₹{b.amount}</span>
-                      <span className="inline-block px-2.5 py-0.5 rounded-full bg-acid text-charcoal border border-charcoal font-mono text-[10px] font-bold uppercase">
-                        {b.status}
-                      </span>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Tab 5: Manage Profile & Rate */}
-        {activeTab === 'profile' && (
-          <div className="max-w-3xl bg-gallery-canvas p-6 sm:p-8 rounded-2xl border-2 border-charcoal shadow-brutal space-y-6">
-            <div className="border-b border-charcoal/10 pb-4">
-              <h3 className="font-display font-bold text-xl text-charcoal">Teacher Profile</h3>
-              <p className="font-mono text-xs text-charcoal/70 mt-1">
-                Update your public profile, bio, skills, and hourly rate.
-              </p>
-            </div>
-
-            <form onSubmit={handleSaveProfile} className="space-y-5">
-              <div>
-                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1.5">
-                  Artistic Title / Moniker
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={profileTitle}
-                  onChange={(e) => setProfileTitle(e.target.value)}
-                  placeholder="e.g. Master Classical Guitarist & Street Art Muralist"
-                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-3 bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1.5">
-                  1-on-1 Studio Critique Rate (₹ INR / Hour)
-                </label>
-                <input
-                  type="number"
-                  required
-                  value={profileRate}
-                  onChange={(e) => setProfileRate(e.target.value)}
-                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-3 bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1.5">
-                  Mediums & Craft Specialties (comma-separated)
-                </label>
-                <input
-                  type="text"
-                  value={profileSkills}
-                  onChange={(e) => setProfileSkills(e.target.value)}
-                  placeholder="Street Art, Acrylics, Sound Synthesis, Ceramic Wheel"
-                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-3 bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1.5">
-                  Artist Biography & Pedagogy
-                </label>
-                <textarea
-                  rows={5}
-                  value={profileBio}
-                  onChange={(e) => setProfileBio(e.target.value)}
-                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-3 bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
-                  placeholder="Artistic background, gallery exhibits, philosophies, and masterclass structure..."
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={savingProfile}
-                className="px-6 py-3 rounded-xl bg-forest text-acid font-mono font-bold text-xs border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition disabled:opacity-50"
-              >
-                {savingProfile ? 'ARCHIVING CHANGES...' : 'SAVE DOSSIER UPDATES'}
-              </button>
-            </form>
-          </div>
-        )}
-
-        {/* Tab 6: Teacher Verification Workflow */}
-        {activeTab === 'verification' && (
-          <div className="max-w-3xl bg-gallery-canvas p-6 sm:p-8 rounded-2xl border-2 border-charcoal shadow-brutal space-y-6">
-            <div className="flex items-center gap-4 border-b border-charcoal/10 pb-4">
-              <div className="w-12 h-12 rounded-xl bg-acid text-charcoal border-2 border-charcoal shadow-brutal-sm flex items-center justify-center font-bold">
-                <ShieldCheck className="w-7 h-7" />
-              </div>
-              <div>
-                <h3 className="font-display font-bold text-xl text-charcoal">Resident Artist Verification</h3>
-                <p className="font-mono text-xs text-charcoal/70">
-                  Current Status:{' '}
-                  <strong className="uppercase font-bold text-forest bg-acid px-2 py-0.5 rounded border border-charcoal">
-                    {profile?.verificationStatus || 'Unverified'}
-                  </strong>
-                </p>
-              </div>
-            </div>
-
-            {profile?.verificationStatus === 'verified' ? (
-              <div className="p-5 rounded-xl bg-acid/30 border-2 border-charcoal shadow-brutal text-xs font-medium space-y-2">
-                <p className="font-display font-bold text-sm text-charcoal flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5 text-forest" /> Your atelier account holds Official Resident Artist status!
-                </p>
-                <p className="font-mono text-charcoal/80">
-                  An official verified emblem appears on your public monograph and your exhibitions enjoy priority placement on the Gallery Wall.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleVerificationRequest} className="space-y-5">
-                <p className="font-sans text-xs text-charcoal/80 leading-relaxed">
-                  Submit credentials of your artistic practice (degree, museum catalog citations, exhibition portfolio, or verified web link) for appraisal by the Chief Curatorial Board.
-                </p>
-
-                <div>
-                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1.5">
-                    Portfolio or Exhibition Monograph URL *
-                  </label>
-                  <input
-                    type="url"
-                    required
-                    value={verificationDocUrl}
-                    onChange={(e) => setVerificationDocUrl(e.target.value)}
-                    placeholder="https://drive.google.com/... or https://instagram.com/... or https://behance.net/..."
-                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-3 bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1.5">
-                    Curatorial Cover Letter & Experience
-                  </label>
-                  <textarea
-                    rows={4}
-                    value={verificationNote}
-                    onChange={(e) => setVerificationNote(e.target.value)}
-                    placeholder="Detail your years of apprentice mentorship, gallery representations, solo shows, or mastercraft awards..."
-                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-3 bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={submittingVerification}
-                  className="px-6 py-3 rounded-xl bg-forest text-acid font-mono font-bold text-xs border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition disabled:opacity-50"
-                >
-                  {submittingVerification ? 'SUBMITTING DOSSIER...' : 'SUBMIT VERIFICATION DOSSIER'}
-                </button>
-              </form>
-            )}
-          </div>
-        )}
       </div>
 
-      {/* Create Course Modal */}
-      {showCreateCourseModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/80 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg bg-gallery-canvas rounded-2xl border-2 border-charcoal p-6 sm:p-8 shadow-brutal-xl space-y-5 my-8">
-            <div className="flex items-center justify-between border-b border-charcoal/10 pb-3">
-              <div>
-                <span className="font-mono text-[10px] font-bold text-forest uppercase tracking-widest bg-acid px-2 py-0.5 rounded border border-charcoal">
-                  NEW EXHIBITION
-                </span>
-                <h3 className="font-display font-bold text-xl text-charcoal mt-1">Curate Masterclass Exhibition</h3>
-              </div>
-              <button
-                onClick={() => setShowCreateCourseModal(false)}
-                className="p-1 rounded-lg border border-charcoal hover:bg-gallery-mat"
-              >
-                <X className="w-5 h-5 text-charcoal" />
-              </button>
+      {/* Verification Status Banner if Incomplete or In Review */}
+      {tp.verificationStatus !== 'Verified' && (
+        <div className="bg-[#FEF3C7] border-b-2 border-ink px-4 py-3">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 font-sans text-xs sm:text-sm text-ink">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-[#92400E] shrink-0" />
+              <span>
+                <strong>Status: {tp.verificationStatus}.</strong> Your profile is visible but shows 'Verification in progress'. Complete KYC and verify at least one certificate for the Verified Teacher badge.
+              </span>
             </div>
-
-            <form onSubmit={handleCreateCourse} className="space-y-4">
-              <div>
-                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Title *</label>
-                <input
-                  type="text"
-                  required
-                  value={newCourseTitle}
-                  onChange={(e) => setNewCourseTitle(e.target.value)}
-                  placeholder="e.g. Master Screenprinting & Layered Wheatpaste"
-                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Gallery Wing *</label>
-                  <select
-                    value={newCourseCat}
-                    onChange={(e) => setNewCourseCat(e.target.value)}
-                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
-                  >
-                    {categories.map((c) => (
-                      <option key={c._id} value={c._id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Acquisition Fee (₹) *</label>
-                  <input
-                    type="number"
-                    required
-                    value={newCoursePrice}
-                    onChange={(e) => setNewCoursePrice(e.target.value)}
-                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Exhibit Canvas Image URL</label>
-                <input
-                  type="url"
-                  value={newCourseThumbnail}
-                  onChange={(e) => setNewCourseThumbnail(e.target.value)}
-                  placeholder="https://images.unsplash.com/..."
-                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Exhibition Description *</label>
-                <textarea
-                  required
-                  rows={4}
-                  value={newCourseDesc}
-                  onChange={(e) => setNewCourseDesc(e.target.value)}
-                  placeholder="Comprehensive course syllabus, studio supplies required, and apprentice outcomes..."
-                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-charcoal/10">
-                <button
-                  type="button"
-                  onClick={() => setShowCreateCourseModal(false)}
-                  className="px-4 py-2 font-mono text-xs font-bold text-charcoal hover:bg-gallery-mat rounded-xl border border-charcoal"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={creatingCourse}
-                  className="px-6 py-2.5 rounded-xl bg-forest text-acid font-mono font-bold text-xs border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition"
-                >
-                  {creatingCourse ? 'MOUNTING...' : 'PUBLISH EXHIBITION'}
-                </button>
-              </div>
-            </form>
+            <button
+              type="button"
+              onClick={() => setSection('profile')}
+              className="font-mono text-xs font-bold uppercase text-burgundy underline"
+            >
+              Complete Verification →
+            </button>
           </div>
         </div>
       )}
 
-      {/* Add Lesson Modal */}
-      {selectedCourseForLesson && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/80 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg bg-gallery-canvas rounded-2xl border-2 border-charcoal p-6 sm:p-8 shadow-brutal-xl space-y-5 my-8">
-            <div className="flex items-center justify-between border-b border-charcoal/10 pb-3">
-              <div>
-                <span className="font-mono text-[10px] font-bold text-forest uppercase tracking-widest bg-acid px-2 py-0.5 rounded border border-charcoal">
-                  STUDIO LESSON
-                </span>
-                <h3 className="font-display font-bold text-xl text-charcoal mt-1">
-                  Add Lesson to "{selectedCourseForLesson.title}"
-                </h3>
-              </div>
-              <button
-                onClick={() => setSelectedCourseForLesson(null)}
-                className="p-1 rounded-lg border border-charcoal hover:bg-gallery-mat"
-              >
-                <X className="w-5 h-5 text-charcoal" />
-              </button>
-            </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Desktop Side Menu */}
+        <aside className="hidden lg:block lg:col-span-3 space-y-2" aria-label="Teacher Menu">
+          <Card accent="teacher" padding="sm" className="space-y-1">
+            {navItems.map((item) => {
+              const active = section === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    if (item.route) {
+                      navigate(item.route);
+                    } else {
+                      setSection(item.id as TeacherSection);
+                    }
+                  }}
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 min-h-[44px] rounded-xl font-mono text-xs font-bold uppercase transition text-left ${
+                    active
+                      ? 'bg-terracotta text-softwhite border-2 border-ink shadow-brutal-sm'
+                      : 'text-ink hover:bg-cream'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </span>
+                  {item.id === 'notif' && unreadCount > 0 && (
+                    <span className="px-1.5 py-0.5 bg-burgundy text-softwhite rounded-full text-[10px] border border-ink">
+                      {unreadCount}
+                    </span>
+                  )}
+                  {item.id === 'classes' && demoRequests.length > 0 && (
+                    <span className="px-1.5 py-0.5 bg-mustard text-ink rounded-full text-[10px] border border-ink">
+                      {demoRequests.length}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </Card>
+        </aside>
 
-            <form onSubmit={handleAddLesson} className="space-y-4">
-              <div>
-                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Lesson Title *</label>
-                <input
-                  type="text"
-                  required
-                  value={lessonTitle}
-                  onChange={(e) => setLessonTitle(e.target.value)}
-                  placeholder="e.g. Lesson 01: Pigment Grinding & Surface Preparation"
-                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
-                />
+        {/* Main Content */}
+        <div className="lg:col-span-9 space-y-6">
+          {/* Mobile Section Tabs */}
+          <div className="flex lg:hidden gap-2 overflow-x-auto pb-2">
+            {navItems
+              .filter((i) => !i.route)
+              .map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSection(item.id as TeacherSection)}
+                  className={`px-3.5 py-2 min-h-[44px] rounded-xl border-2 font-mono text-xs font-bold uppercase shrink-0 ${
+                    section === item.id
+                      ? 'bg-terracotta text-softwhite border-ink'
+                      : 'bg-softwhite text-ink border-ink/30'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+          </div>
+
+          {/* ======================== OVERVIEW ======================== */}
+          {section === 'overview' && (
+            <div className="space-y-6">
+              {/* 5 Key Metrics */}
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
+                <Card accent="teacher" padding="sm">
+                  <span className="font-mono text-[10px] uppercase text-ink-muted">Total Students</span>
+                  <p className="font-bungee text-2xl text-ink mt-1">{subs.length}</p>
+                </Card>
+                <Card accent="teacher" padding="sm">
+                  <span className="font-mono text-[10px] uppercase text-ink-muted">Active Students</span>
+                  <p className="font-bungee text-2xl text-ink mt-1">
+                    {subs.filter((s) => s.status === 'Active').length}
+                  </p>
+                </Card>
+                <Card accent="teacher" padding="sm">
+                  <span className="font-mono text-[10px] uppercase text-ink-muted">Upcoming</span>
+                  <p className="font-bungee text-2xl text-ink mt-1">{upcomingDemos.length}</p>
+                </Card>
+                <Card accent="mustard" padding="sm">
+                  <span className="font-mono text-[10px] uppercase text-ink-muted">Demo Requests</span>
+                  <p className="font-bungee text-2xl text-ink mt-1">{demoRequests.length}</p>
+                </Card>
+                <Card accent="burgundy" padding="sm" className="col-span-2 sm:col-span-1">
+                  <span className="font-mono text-[10px] uppercase text-ink-muted">Monthly Net</span>
+                  <p className="font-bungee text-2xl text-ink mt-1">
+                    {formatCurrencyINR(earnings?.thisMonthNet || 0)}
+                  </p>
+                </Card>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Duration (min)</label>
-                  <input
-                    type="number"
-                    value={lessonDuration}
-                    onChange={(e) => setLessonDuration(Number(e.target.value))}
-                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
-                  />
+              {/* Profile Completeness + What To Do Next */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Card accent="teacher" className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-bungee text-lg text-ink">Profile Completeness</h2>
+                    <span className="font-bungee text-xl text-terracotta-dark">{completenessPct}%</span>
+                  </div>
+                  <div className="w-full h-3 bg-cream-dark border border-ink rounded-full overflow-hidden">
+                    <div className="h-full bg-terracotta transition-all" style={{ width: `${completenessPct}%` }} />
+                  </div>
+                  {missingItems.length > 0 ? (
+                    <div className="space-y-1">
+                      <p className="font-mono text-xs font-bold uppercase text-ink-muted">Missing items:</p>
+                      <ul className="list-disc pl-5 font-sans text-xs text-ink">
+                        {missingItems.map((m) => (
+                          <li key={m.label}>{m.label}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : (
+                    <p className="font-sans text-xs text-[#166534] font-bold">
+                      All key profile items complete!
+                    </p>
+                  )}
+                </Card>
+
+                <Card accent="mustard" className="space-y-3">
+                  <h2 className="font-bungee text-lg text-ink">Pending Actions & Next Steps</h2>
+                  <div className="space-y-2">
+                    {demoRequests.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSection('classes');
+                          setClassTab('requests');
+                        }}
+                        className="w-full p-2.5 bg-cream border border-ink rounded-xl flex items-center justify-between text-xs font-mono font-bold hover:bg-mustard/40"
+                      >
+                        <span>Review {demoRequests.length} pending demo request(s)</span>
+                        <span>→</span>
+                      </button>
+                    )}
+                    {rejectedCerts.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setSection('profile')}
+                        className="w-full p-2.5 bg-red-50 border border-red-700 text-red-900 rounded-xl flex items-center justify-between text-xs font-mono font-bold"
+                      >
+                        <span>Replace {rejectedCerts.length} rejected certificate(s)</span>
+                        <span>→</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setShowUploadReelModal(true)}
+                      className="w-full p-2.5 bg-cream border border-ink rounded-xl flex items-center justify-between text-xs font-mono font-bold hover:bg-terracotta/20"
+                    >
+                      <span>Upload a short skill reel</span>
+                      <span>→</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSection('profile')}
+                      className="w-full p-2.5 bg-cream border border-ink rounded-xl flex items-center justify-between text-xs font-mono font-bold hover:bg-terracotta/20"
+                    >
+                      <span>Set availability & fees</span>
+                      <span>→</span>
+                    </button>
+                  </div>
+                </Card>
+              </div>
+
+              {/* Reviews Read-Only Card */}
+              <Card className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-bungee text-xl text-ink">LATEST REVIEWS</h2>
+                  <span className="inline-flex items-center gap-1 font-mono text-sm font-bold">
+                    <Star className="w-4 h-4 fill-mustard text-ink" />
+                    {ratingStats?.average || 0} ({ratingStats?.count || 0})
+                  </span>
                 </div>
-                <div className="flex items-center pt-6">
-                  <label className="flex items-center gap-2 font-mono text-xs font-bold text-charcoal cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={isLessonPreview}
-                      onChange={(e) => setIsLessonPreview(e.target.checked)}
-                      className="rounded border-charcoal text-forest focus:ring-forest"
+                {reviews.length === 0 ? (
+                  <p className="font-sans text-sm text-ink-muted">No student reviews yet.</p>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {reviews.slice(0, 4).map((r) => (
+                      <div key={r.id} className="p-3.5 bg-cream border border-ink/30 rounded-xl space-y-1">
+                        <div className="flex justify-between font-mono text-xs">
+                          <strong>{r.learnerPublicName}</strong>
+                          <span>{r.overallRating} ★ • {formatDateIST(r.createdAt)}</span>
+                        </div>
+                        <p className="font-sans text-xs text-ink/85">{r.feedback}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Card>
+            </div>
+          )}
+
+          {/* ======================== MY TEACHING PROFILE ======================== */}
+          {section === 'profile' && (
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-bungee text-2xl text-ink">MY TEACHING PROFILE</h2>
+                <Link to={`/teachers/${user.id}`}>
+                  <Button type="button" variant="secondary" size="sm" icon={<ExternalLink className="w-4 h-4" />}>
+                    See how learners see you
+                  </Button>
+                </Link>
+              </div>
+
+              <Card accent="teacher">
+                <form onSubmit={handleSaveProfile} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <FormField label="Full Name (Shared)" htmlFor="tp-name" required>
+                      <input
+                        id="tp-name"
+                        type="text"
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl text-sm"
+                      />
+                    </FormField>
+                    <FormField label="Phone (Shared)" htmlFor="tp-phone" required>
+                      <input
+                        id="tp-phone"
+                        type="tel"
+                        value={editPhone}
+                        onChange={(e) => setEditPhone(e.target.value)}
+                        className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl text-sm"
+                      />
+                    </FormField>
+                    <FormField label="Headline Title" htmlFor="tp-title">
+                      <input
+                        id="tp-title"
+                        type="text"
+                        value={editTitle}
+                        onChange={(e) => setEditTitle(e.target.value)}
+                        className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl text-sm"
+                      />
+                    </FormField>
+                    <FormField label="Location" htmlFor="tp-loc">
+                      <input
+                        id="tp-loc"
+                        type="text"
+                        value={editLocation}
+                        onChange={(e) => setEditLocation(e.target.value)}
+                        className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl text-sm"
+                      />
+                    </FormField>
+                  </div>
+
+                  <FormField label="Bio" htmlFor="tp-bio">
+                    <textarea
+                      id="tp-bio"
+                      rows={3}
+                      maxLength={300}
+                      value={editBio}
+                      onChange={(e) => setEditBio(e.target.value)}
+                      className="w-full p-3 bg-cream border-2 border-ink rounded-xl text-sm"
                     />
-                    <span>Open Atelier Preview</span>
-                  </label>
-                </div>
-              </div>
+                  </FormField>
 
-              <div>
-                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Video Recording URL</label>
-                <input
-                  type="url"
-                  value={lessonVideoUrl}
-                  onChange={(e) => setLessonVideoUrl(e.target.value)}
-                  placeholder="https://..."
-                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
-                />
-              </div>
+                  <div className="space-y-2">
+                    <span className="font-mono text-xs font-bold uppercase text-ink block">Available Days</span>
+                    <div className="flex flex-wrap gap-2">
+                      {DAYS_LIST.map((d) => {
+                        const active = editDays.includes(d);
+                        return (
+                          <button
+                            key={d}
+                            type="button"
+                            onClick={() =>
+                              setEditDays((p) => (p.includes(d) ? p.filter((x) => x !== d) : [...p, d]))
+                            }
+                            className={`px-3 py-1.5 rounded-xl border-2 font-mono text-xs font-bold ${
+                              active ? 'bg-terracotta text-softwhite border-ink' : 'bg-cream text-ink border-ink/30'
+                            }`}
+                          >
+                            {d.slice(0, 3)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
 
-              <div>
-                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Studio Notes & Critique Prompt</label>
-                <textarea
-                  rows={4}
-                  value={lessonContent}
-                  onChange={(e) => setLessonContent(e.target.value)}
-                  placeholder="Art supplies list, reference sketches, and homework instructions..."
-                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
-                />
-              </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <FormField label="Start Time" htmlFor="tp-st">
+                      <input
+                        id="tp-st"
+                        type="time"
+                        value={editStart}
+                        onChange={(e) => setEditStart(e.target.value)}
+                        className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-mono text-sm"
+                      />
+                    </FormField>
+                    <FormField label="End Time" htmlFor="tp-et">
+                      <input
+                        id="tp-et"
+                        type="time"
+                        value={editEnd}
+                        onChange={(e) => setEditEnd(e.target.value)}
+                        className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-mono text-sm"
+                      />
+                    </FormField>
+                    <FormField label="Teaching Mode" htmlFor="tp-mode">
+                      <select
+                        id="tp-mode"
+                        value={editMode}
+                        onChange={(e) => setEditMode(e.target.value as any)}
+                        className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl text-sm"
+                      >
+                        <option value="Online">Online</option>
+                        <option value="Offline">Offline</option>
+                        <option value="Both">Both</option>
+                      </select>
+                    </FormField>
+                    <FormField label="Price Per Class (₹)" htmlFor="tp-ppc">
+                      <input
+                        id="tp-ppc"
+                        type="number"
+                        min={0}
+                        max={100000}
+                        value={editPricePerClass}
+                        onChange={(e) => setEditPricePerClass(e.target.value)}
+                        className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-mono text-sm"
+                      />
+                    </FormField>
+                    <FormField label="Monthly Fee (₹)" htmlFor="tp-mf">
+                      <input
+                        id="tp-mf"
+                        type="number"
+                        min={0}
+                        max={100000}
+                        value={editMonthlyFee}
+                        onChange={(e) => setEditMonthlyFee(e.target.value)}
+                        className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-mono text-sm"
+                      />
+                    </FormField>
+                    <div className="flex items-end pb-2">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={editHasDemo}
+                          onChange={(e) => setEditHasDemo(e.target.checked)}
+                          className="w-5 h-5 accent-[#D98778]"
+                        />
+                        <span className="font-mono text-xs font-bold uppercase">Offer Free Demo</span>
+                      </label>
+                    </div>
+                  </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-charcoal/10">
-                <button
-                  type="button"
-                  onClick={() => setSelectedCourseForLesson(null)}
-                  className="px-4 py-2 font-mono text-xs font-bold text-charcoal hover:bg-gallery-mat rounded-xl border border-charcoal"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={addingLesson}
-                  className="px-6 py-2.5 rounded-xl bg-forest text-acid font-mono font-bold text-xs border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition"
-                >
-                  {addingLesson ? 'ADDING...' : 'ADD STUDIO LESSON'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+                  <Button type="submit" variant="teacher">
+                    Save Teaching Profile
+                  </Button>
+                </form>
+              </Card>
 
-      {/* Schedule Live Class Modal */}
-      {showCreateClassModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/80 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg bg-gallery-canvas rounded-2xl border-2 border-charcoal p-6 sm:p-8 shadow-brutal-xl space-y-5 my-8">
-            <div className="flex items-center justify-between border-b border-charcoal/10 pb-3">
-              <div>
-                <span className="font-mono text-[10px] font-bold text-forest uppercase tracking-widest bg-acid px-2 py-0.5 rounded border border-charcoal">
-                  LIVE ATELIER
-                </span>
-                <h3 className="font-display font-bold text-xl text-charcoal mt-1">Schedule Live Masterclass</h3>
-              </div>
-              <button
-                onClick={() => setShowCreateClassModal(false)}
-                className="p-1 rounded-lg border border-charcoal hover:bg-gallery-mat"
-              >
-                <X className="w-5 h-5 text-charcoal" />
-              </button>
-            </div>
-
-            <form onSubmit={handleScheduleClass} className="space-y-4">
-              <div>
-                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Session Title *</label>
-                <input
-                  type="text"
-                  required
-                  value={classTitle}
-                  onChange={(e) => setClassTitle(e.target.value)}
-                  placeholder="e.g. Live Portrait Critique & Wash Technique Clinic"
-                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Wing *</label>
-                  <select
-                    value={classCat}
-                    onChange={(e) => setClassCat(e.target.value)}
-                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
+              {/* Certificate Manager */}
+              <Card accent="teacher" className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-bungee text-xl text-ink">CERTIFICATES</h3>
+                    <p className="font-sans text-xs text-ink-muted">
+                      Status: <StatusPill status={tp.verificationStatus} className="ml-1" />
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="teacher"
+                    size="sm"
+                    onClick={() => {
+                      setEditingCertId(null);
+                      setCertName('');
+                      setCertOrg('');
+                      setCertDate('');
+                      setCertFile(null);
+                      setShowCertModal(true);
+                    }}
+                    icon={<Plus className="w-4 h-4" />}
                   >
-                    {categories.map((c) => (
-                      <option key={c._id} value={c._id}>
-                        {c.name}
-                      </option>
+                    Add Certificate
+                  </Button>
+                </div>
+
+                {tp.certificates.length === 0 ? (
+                  <p className="font-sans text-sm text-ink-muted">No certificates uploaded yet.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {tp.certificates.map((cert) => (
+                      <div key={cert.id} className="p-4 bg-cream border-2 border-ink rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <strong className="font-sans text-sm text-ink">{cert.name}</strong>
+                            <StatusPill status={cert.status} />
+                          </div>
+                          <p className="font-mono text-xs text-ink-muted">
+                            {cert.issuingOrganization} • {formatDateIST(cert.issueDate)} • {cert.fileName}
+                          </p>
+                          {cert.status === 'Rejected' && (
+                            <p className="font-sans text-xs font-semibold text-red-700">
+                              Reason: {cert.rejectionReason || 'Document is not clear.'}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => {
+                              setEditingCertId(cert.id);
+                              setCertName(cert.name);
+                              setCertOrg(cert.issuingOrganization);
+                              setCertDate(cert.issueDate);
+                              setCertType(cert.type);
+                              setShowCertModal(true);
+                            }}
+                            icon={<RefreshCw className="w-3.5 h-3.5" />}
+                          >
+                            {cert.status === 'Rejected' ? 'Replace & Resubmit' : 'Replace'}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="danger"
+                            size="sm"
+                            onClick={() => setConfirmRemoveCertId(cert.id)}
+                            icon={<Trash2 className="w-3.5 h-3.5" />}
+                          >
+                            Remove
+                          </Button>
+                        </div>
+                      </div>
                     ))}
-                  </select>
-                </div>
+                  </div>
+                )}
+              </Card>
+            </div>
+          )}
 
-                <div>
-                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Scheduled Date & Time *</label>
-                  <input
-                    type="datetime-local"
-                    required
-                    value={classTime}
-                    onChange={(e) => setClassTime(e.target.value)}
-                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
-                  />
-                </div>
-              </div>
+          {/* ======================== MY CLASSES (DEMOS) ======================== */}
+          {section === 'classes' && (
+            <div className="space-y-5">
+              <h2 className="font-bungee text-2xl text-ink">MY CLASSES & DEMO REQUESTS</h2>
 
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Duration (min)</label>
-                  <input
-                    type="number"
-                    value={classDuration}
-                    onChange={(e) => setClassDuration(e.target.value)}
-                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Pass Fee (₹)</label>
-                  <input
-                    type="number"
-                    value={classPrice}
-                    onChange={(e) => setClassPrice(e.target.value)}
-                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Easel Limit</label>
-                  <input
-                    type="number"
-                    value={classCapacity}
-                    onChange={(e) => setClassCapacity(e.target.value)}
-                    className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
-                  />
-                </div>
-              </div>
+              <Tabs
+                roleTheme="teacher"
+                activeTab={classTab}
+                onChange={(id) => setClassTab(id as any)}
+                tabs={[
+                  { id: 'requests', label: 'Demo Requests', count: demoRequests.length },
+                  { id: 'upcoming', label: 'Upcoming Classes', count: upcomingDemos.length },
+                  { id: 'completed', label: 'Completed / History', count: completedDemos.length },
+                ]}
+              />
 
-              <div>
-                <label className="block font-mono text-xs font-bold text-charcoal uppercase mb-1">Workshop Brief</label>
-                <textarea
-                  rows={3}
-                  value={classDesc}
-                  onChange={(e) => setClassDesc(e.target.value)}
-                  placeholder="Outline what techniques and portfolio pieces will be reviewed..."
-                  className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
-                />
-              </div>
+              {(() => {
+                const list =
+                  classTab === 'requests'
+                    ? demoRequests
+                    : classTab === 'upcoming'
+                    ? upcomingDemos
+                    : completedDemos;
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-charcoal/10">
-                <button
+                if (list.length === 0) {
+                  return (
+                    <EmptyState
+                      title="No demo classes here"
+                      description="New learner demo requests and scheduled sessions appear here."
+                    />
+                  );
+                }
+
+                return (
+                  <div className="space-y-3">
+                    {list.map((d) => (
+                      <Card key={d.id} accent="teacher" padding="sm" className="space-y-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-sans font-bold text-base text-ink">
+                                {d.skill} Demo — {d.learnerFirstName}
+                              </span>
+                              <StatusPill status={d.status} />
+                            </div>
+                            <p className="font-mono text-xs text-ink-muted">
+                              {formatDateIST(d.scheduledDate)} • {d.timeSlot} • {d.mode}
+                            </p>
+                            {d.notes && (
+                              <p className="font-sans text-xs text-ink/80">Goal: {d.notes}</p>
+                            )}
+                          </div>
+
+                          <div className="flex flex-wrap gap-2">
+                            {d.status === 'Requested' && (
+                              <>
+                                <Button
+                                  type="button"
+                                  variant="learner"
+                                  size="sm"
+                                  onClick={() => {
+                                    storageService.updateDemoBookingStatus(d.id, 'accept');
+                                    showToast('Demo accepted!', 'success');
+                                    loadData();
+                                  }}
+                                  icon={<CheckCircle2 className="w-4 h-4" />}
+                                >
+                                  Accept
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="secondary"
+                                  size="sm"
+                                  onClick={() => {
+                                    setRescheduleTargetDemo(d);
+                                    setReschedDate(d.scheduledDate);
+                                    setReschedSlot(d.timeSlot);
+                                  }}
+                                  icon={<Clock className="w-4 h-4" />}
+                                >
+                                  Reschedule
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="danger"
+                                  size="sm"
+                                  onClick={() => setRejectTargetDemo(d)}
+                                  icon={<XCircle className="w-4 h-4" />}
+                                >
+                                  Reject
+                                </Button>
+                              </>
+                            )}
+
+                            {d.status === 'Accepted' && (
+                              <>
+                                {d.mode === 'Online' && (
+                                  <Button
+                                    type="button"
+                                    variant="teacher"
+                                    size="sm"
+                                    onClick={() => setActiveJoinDemo(d)}
+                                    icon={<Video className="w-4 h-4" />}
+                                  >
+                                    Join Demo
+                                  </Button>
+                                )}
+                                <Button
+                                  type="button"
+                                  variant="learner"
+                                  size="sm"
+                                  onClick={() => {
+                                    storageService.updateDemoBookingStatus(d.id, 'complete');
+                                    showToast('Marked as completed', 'success');
+                                    loadData();
+                                  }}
+                                >
+                                  Complete Demo
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
+          {/* ======================== MY REELS ======================== */}
+          {section === 'reels' && (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-bungee text-2xl text-ink">MY REELS</h2>
+                  <p className="font-mono text-xs text-ink-muted">
+                    Followers: {tp.followersCount} • Total Reels: {reels.length}
+                  </p>
+                </div>
+                <Button
                   type="button"
-                  onClick={() => setShowCreateClassModal(false)}
-                  className="px-4 py-2 font-mono text-xs font-bold text-charcoal hover:bg-gallery-mat rounded-xl border border-charcoal"
+                  variant="teacher"
+                  onClick={() => setShowUploadReelModal(true)}
+                  icon={<Plus className="w-4 h-4" />}
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={schedulingClass}
-                  className="px-6 py-2.5 rounded-xl bg-forest text-acid font-mono font-bold text-xs border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition"
-                >
-                  {schedulingClass ? 'SCHEDULING...' : 'SCHEDULE ATELIER'}
-                </button>
+                  Upload Reel
+                </Button>
               </div>
-            </form>
+
+              {reels.length === 0 ? (
+                <EmptyState
+                  icon={<Film className="w-6 h-6 text-terracotta" />}
+                  title="No reels uploaded yet"
+                  description="Upload a 60-second skill tip to attract new learners."
+                  actionLabel="Upload Reel"
+                  actionVariant="teacher"
+                  onAction={() => setShowUploadReelModal(true)}
+                />
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {reels.map((r) => (
+                    <Card key={r.id} accent="teacher" padding="none" className="overflow-hidden flex flex-col justify-between">
+                      <img src={r.thumbnailUrl} alt={r.title} className="w-full h-40 object-cover border-b-2 border-ink" />
+                      <div className="p-4 space-y-2">
+                        <h3 className="font-sans font-bold text-sm text-ink line-clamp-1">{r.title}</h3>
+                        <p className="font-mono text-xs text-ink-muted">
+                          {r.views} views • {r.likesCount} likes • {formatDateIST(r.createdAt)}
+                        </p>
+                        <Button
+                          type="button"
+                          variant="danger"
+                          size="sm"
+                          className="w-full"
+                          onClick={() => setConfirmDeleteReelId(r.id)}
+                          icon={<Trash2 className="w-3.5 h-3.5" />}
+                        >
+                          Delete Reel
+                        </Button>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ======================== MY STUDENTS (PRIVACY SAFE) ======================== */}
+          {section === 'students' && (
+            <div className="space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h2 className="font-bungee text-2xl text-ink">MY STUDENTS</h2>
+                <div className="relative w-full sm:w-64">
+                  <Search className="w-4 h-4 text-ink/50 absolute left-3 top-3" />
+                  <input
+                    type="text"
+                    value={studentSearch}
+                    onChange={(e) => setStudentSearch(e.target.value)}
+                    placeholder="Search student or skill..."
+                    className="w-full pl-9 pr-3 py-2 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl font-sans text-sm"
+                  />
+                </div>
+              </div>
+
+              {filteredStudents.length === 0 ? (
+                <EmptyState
+                  title="No students found"
+                  description="Learners who subscribe after a free demo appear here."
+                />
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {filteredStudents.map((s) => {
+                    const firstName = s.learnerName.split(' ')[0];
+                    const pct = Math.min(100, Math.round((s.classesAttended / s.totalClassesGoal) * 100));
+                    return (
+                      <Card key={s.id} accent="teacher" className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h3 className="font-sans font-bold text-base text-ink">{firstName}</h3>
+                            <p className="font-mono text-xs text-ink-muted">Skill: {s.skill}</p>
+                          </div>
+                          <StatusPill status={s.status} />
+                        </div>
+
+                        <div className="space-y-1">
+                          <div className="flex justify-between font-mono text-xs font-bold">
+                            <span>Progress</span>
+                            <span>
+                              {s.classesAttended} / {s.totalClassesGoal} classes ({pct}%)
+                            </span>
+                          </div>
+                          <div className="w-full h-2.5 bg-cream-dark border border-ink rounded-full overflow-hidden">
+                            <div className="h-full bg-terracotta" style={{ width: `${pct}%` }} />
+                          </div>
+                          {s.progressNote && (
+                            <p className="font-sans text-xs text-ink/80 pt-1">Note: {s.progressNote}</p>
+                          )}
+                        </div>
+
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => {
+                            setProgressSub(s);
+                            setProgAttended(s.classesAttended);
+                            setProgNote(s.progressNote || '');
+                          }}
+                        >
+                          Update Progress
+                        </Button>
+                      </Card>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ======================== EARNINGS & PAYOUTS ======================== */}
+          {section === 'earnings' && earnings && (
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-bungee text-2xl text-ink">EARNINGS & PAYOUTS</h2>
+                <span className="px-3 py-1 bg-mustard border border-ink rounded-full font-mono text-xs font-bold">
+                  10% Demo Platform Fee Included in Net
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
+                <Card accent="teacher" padding="sm">
+                  <span className="font-mono text-[10px] uppercase text-ink-muted">Total Net Earnings</span>
+                  <p className="font-bungee text-xl text-ink mt-1">{formatCurrencyINR(earnings.totalNet)}</p>
+                </Card>
+                <Card accent="teacher" padding="sm">
+                  <span className="font-mono text-[10px] uppercase text-ink-muted">Active Subscribers</span>
+                  <p className="font-bungee text-xl text-ink mt-1">{earnings.activeSubscribersCount}</p>
+                </Card>
+                <Card accent="teacher" padding="sm">
+                  <span className="font-mono text-[10px] uppercase text-ink-muted">This Month Net</span>
+                  <p className="font-bungee text-xl text-ink mt-1">{formatCurrencyINR(earnings.thisMonthNet)}</p>
+                </Card>
+                <Card accent="mustard" padding="sm">
+                  <span className="font-mono text-[10px] uppercase text-ink-muted">Pending Payout</span>
+                  <p className="font-bungee text-xl text-ink mt-1">{formatCurrencyINR(earnings.pendingPayout)}</p>
+                </Card>
+                <Card accent="burgundy" padding="sm" className="col-span-2 sm:col-span-1">
+                  <span className="font-mono text-[10px] uppercase text-ink-muted">Next Payout</span>
+                  <p className="font-mono text-sm font-bold text-ink mt-1.5">
+                    {formatDateIST(earnings.nextPayoutDate)}
+                  </p>
+                </Card>
+              </div>
+
+              {/* 6-Month Bar Chart */}
+              <Card accent="teacher" className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bungee text-lg text-ink">6-MONTH NET REVENUE</h3>
+                  <span className="font-mono text-xs text-ink-muted">Gross: {formatCurrencyINR(earnings.totalGross)}</span>
+                </div>
+                <div className="grid grid-cols-6 gap-3 items-end h-44 pt-4 px-2 bg-cream border border-ink/20 rounded-xl pb-3">
+                  {earnings.monthlySeries.map((m) => {
+                    const heightPct = m.netAmount > 0 ? Math.max(12, Math.round((m.netAmount / maxChartVal) * 100)) : 4;
+                    return (
+                      <div key={m.label} className="flex flex-col items-center justify-end h-full gap-1.5">
+                        <span className="font-mono text-[10px] font-bold text-ink">
+                          {m.netAmount > 0 ? formatCurrencyINR(m.netAmount) : '₹0'}
+                        </span>
+                        <div
+                          className="w-full max-w-[42px] bg-terracotta border-2 border-ink rounded-t-lg transition-all"
+                          style={{ height: `${heightPct}%` }}
+                        />
+                        <span className="font-mono text-[11px] font-bold text-ink-muted">{m.label}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </Card>
+
+              {/* Mock Bank Account Linking */}
+              <Card accent="teacher" className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-bungee text-lg text-ink flex items-center gap-2">
+                      <Building2 className="w-5 h-5 text-burgundy" />
+                      PAYOUT BANK ACCOUNT
+                    </h3>
+                    <p className="font-sans text-xs text-ink-muted">Demo only – no real account is linked.</p>
+                  </div>
+
+                  {earnings.hasBankLinked && earnings.bankDetails ? (
+                    <div className="flex gap-2">
+                      <Button type="button" variant="secondary" size="sm" onClick={() => setShowBankModal(true)}>
+                        Edit
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="danger"
+                        size="sm"
+                        onClick={() => {
+                          storageService.removeTeacherBankAccount(user.id);
+                          refreshUser();
+                          showToast('Bank account removed. Payouts on hold.', 'info');
+                        }}
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button type="button" variant="teacher" size="sm" onClick={() => setShowBankModal(true)}>
+                      Link Bank Account
+                    </Button>
+                  )}
+                </div>
+
+                {earnings.bankDetails ? (
+                  <div className="p-4 bg-cream border-2 border-ink rounded-xl font-mono text-xs space-y-1">
+                    <p><strong>Holder:</strong> {earnings.bankDetails.accountHolderName}</p>
+                    <p><strong>Bank:</strong> {earnings.bankDetails.bankName}</p>
+                    <p><strong>Account:</strong> {earnings.bankDetails.maskedAccountNumber}</p>
+                    <p><strong>IFSC:</strong> {earnings.bankDetails.ifsc}</p>
+                  </div>
+                ) : (
+                  <div className="p-3 bg-[#FEF3C7] border border-[#92400E] rounded-xl font-sans text-xs font-semibold text-ink">
+                    No bank account linked yet. Payouts stay <strong>On hold</strong> until linked.
+                  </div>
+                )}
+              </Card>
+
+              {/* Payout History */}
+              <Card padding="none" className="overflow-hidden">
+                <div className="p-4 bg-cream border-b-2 border-ink">
+                  <h3 className="font-bungee text-lg text-ink">PAYOUT HISTORY</h3>
+                </div>
+                {earnings.payoutHistory.length === 0 ? (
+                  <div className="p-6 text-center font-sans text-sm text-ink-muted">No payouts yet.</div>
+                ) : (
+                  <div className="divide-y divide-ink/10">
+                    {earnings.payoutHistory.map((po) => (
+                      <div key={po.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div className="space-y-0.5 font-mono text-xs">
+                          <p className="font-bold text-ink">{formatDateIST(po.date)} • {po.reference}</p>
+                          <p className="text-ink-muted">{po.maskedBank}</p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="font-bungee text-lg text-ink">{formatCurrencyINR(po.amount)}</span>
+                          <StatusPill status={po.status} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Card>
+            </div>
+          )}
+
+          {/* ======================== CERTIFICATE STATUS & AI RESULTS ======================== */}
+          {section === 'certificates' && (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-bungee text-2xl text-ink">CERTIFICATE STATUS</h2>
+                  <p className="font-sans text-xs text-ink-muted">
+                    Uploaded certificates, automatic AI-assisted preliminary check results, and manual verification status.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="teacher"
+                  size="sm"
+                  onClick={() => {
+                    setEditingCertId(null);
+                    setCertName('');
+                    setCertOrg('');
+                    setCertDate('');
+                    setCertFile(null);
+                    setShowCertModal(true);
+                  }}
+                  icon={<Plus className="w-4 h-4" />}
+                >
+                  Upload Certificate
+                </Button>
+              </div>
+
+              {tp.certificates.length === 0 ? (
+                <EmptyState
+                  icon={<Award className="w-6 h-6 text-terracotta" />}
+                  title="No certificates uploaded yet"
+                  description="Upload teaching or education certificates to earn your Verified Teacher badge."
+                  actionLabel="Upload Certificate"
+                  actionVariant="teacher"
+                  onAction={() => setShowCertModal(true)}
+                />
+              ) : (
+                <div className="space-y-4">
+                  {tp.certificates.map((cert) => (
+                    <Card key={cert.id} accent="teacher" className="space-y-3">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="font-sans font-bold text-base text-ink">{cert.name}</h3>
+                            <StatusPill status={cert.status} />
+                          </div>
+                          <p className="font-mono text-xs text-ink-muted">
+                            {cert.issuingOrganization} • {cert.type} • {formatDateIST(cert.issueDate)}
+                          </p>
+                          <p className="font-mono text-[11px] text-ink/70">File: {cert.fileName}</p>
+                        </div>
+
+                        <div className="flex gap-2 shrink-0">
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => {
+                              setEditingCertId(cert.id);
+                              setCertName(cert.name);
+                              setCertOrg(cert.issuingOrganization);
+                              setCertDate(cert.issueDate);
+                              setCertType(cert.type);
+                              setShowCertModal(true);
+                            }}
+                            icon={<RefreshCw className="w-3.5 h-3.5" />}
+                          >
+                            Replace
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="danger"
+                            size="sm"
+                            onClick={() => setConfirmRemoveCertId(cert.id)}
+                            icon={<Trash2 className="w-3.5 h-3.5" />}
+                          >
+                            Remove
+                          </Button>
+                        </div>
+                      </div>
+
+                      {cert.aiCheck && (
+                        <div className="p-3.5 bg-cream border border-ink/30 rounded-xl space-y-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-mono text-xs font-bold uppercase text-burgundy">
+                              AI-Assisted Preliminary Check: {cert.aiCheck.indicator}
+                            </span>
+                            <span className="font-mono text-[11px] text-ink-muted">
+                              Demo Estimate: {cert.aiCheck.aiProbabilityEstimate}%
+                            </span>
+                          </div>
+                          <p className="font-sans text-xs text-ink/85">{cert.aiCheck.summary}</p>
+                          <p className="font-sans text-[11px] text-ink-muted">
+                            Note: AI checking is an estimate only and does not verify or reject certificates automatically.
+                          </p>
+                        </div>
+                      )}
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Upload Reel Modal */}
+      {showUploadReelModal && (
+        <ReelUploadModal
+          isOpen={showUploadReelModal}
+          onClose={() => setShowUploadReelModal(false)}
+          onSuccess={loadData}
+        />
+      )}
+
+      {/* Delete Reel Confirm */}
+      <Modal
+        isOpen={Boolean(confirmDeleteReelId)}
+        onClose={() => setConfirmDeleteReelId(null)}
+        title="Delete Reel?"
+        maxWidth="sm"
+      >
+        <div className="space-y-4">
+          <p className="font-sans text-sm text-ink">Are you sure you want to delete this reel?</p>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setConfirmDeleteReelId(null)}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              onClick={() => {
+                if (confirmDeleteReelId) {
+                  storageService.deleteReel(confirmDeleteReelId, user.id);
+                  setConfirmDeleteReelId(null);
+                  showToast('Reel deleted', 'info');
+                  loadData();
+                }
+              }}
+            >
+              Delete
+            </Button>
           </div>
         </div>
-      )}
+      </Modal>
 
-      {/* Video Upload Modal */}
-      {showUploadVideoModal && (
-        <VideoUploadModal
-          isOpen={showUploadVideoModal}
-          onClose={() => setShowUploadVideoModal(false)}
-          categories={categories}
-          courses={courses}
-          onSuccess={fetchDashboard}
-        />
-      )}
+      {/* Reject Demo Modal */}
+      <Modal
+        isOpen={Boolean(rejectTargetDemo)}
+        onClose={() => setRejectTargetDemo(null)}
+        title="Reject Demo Request"
+        maxWidth="sm"
+      >
+        <div className="space-y-4">
+          <p className="font-sans text-xs text-ink-muted">Optionally share a short reason with the learner:</p>
+          <textarea
+            rows={2}
+            value={rejectReason}
+            onChange={(e) => setRejectReason(e.target.value)}
+            placeholder="e.g. Slot conflict this week..."
+            className="w-full p-3 bg-cream border-2 border-ink rounded-xl text-sm"
+          />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setRejectTargetDemo(null)}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              onClick={() => {
+                if (rejectTargetDemo) {
+                  storageService.updateDemoBookingStatus(rejectTargetDemo.id, 'reject', { reason: rejectReason });
+                  setRejectTargetDemo(null);
+                  setRejectReason('');
+                  showToast('Demo rejected', 'info');
+                  loadData();
+                }
+              }}
+            >
+              Confirm Reject
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
-      {/* Subscription Modal */}
-      {showSubscriptionModal && (
-        <SubscriptionModal
-          isOpen={showSubscriptionModal}
-          onClose={() => setShowSubscriptionModal(false)}
-          currentPlan={profile?.subscriptionTier || 'basic'}
-          onSuccess={fetchDashboard}
-        />
-      )}
+      {/* Reschedule Demo Modal */}
+      <Modal
+        isOpen={Boolean(rescheduleTargetDemo)}
+        onClose={() => setRescheduleTargetDemo(null)}
+        title="Reschedule Demo"
+        maxWidth="sm"
+      >
+        <div className="space-y-4">
+          <FormField label="New Date" htmlFor="rs-date">
+            <input
+              id="rs-date"
+              type="date"
+              min={new Date().toISOString().split('T')[0]}
+              value={reschedDate}
+              onChange={(e) => setReschedDate(e.target.value)}
+              className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl text-sm"
+            />
+          </FormField>
+          <FormField label="New Time Slot (IST)" htmlFor="rs-slot">
+            <select
+              id="rs-slot"
+              value={reschedSlot}
+              onChange={(e) => setReschedSlot(e.target.value)}
+              className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl text-sm"
+            >
+              <option value="10:00 AM - 10:30 AM IST">10:00 AM - 10:30 AM IST</option>
+              <option value="11:00 AM - 11:30 AM IST">11:00 AM - 11:30 AM IST</option>
+              <option value="05:00 PM - 05:30 PM IST">05:00 PM - 05:30 PM IST</option>
+              <option value="07:00 PM - 07:30 PM IST">07:00 PM - 07:30 PM IST</option>
+            </select>
+          </FormField>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setRescheduleTargetDemo(null)}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="teacher"
+              size="sm"
+              onClick={() => {
+                if (rescheduleTargetDemo && reschedDate) {
+                  storageService.updateDemoBookingStatus(rescheduleTargetDemo.id, 'reschedule', {
+                    suggestedDate: reschedDate,
+                    suggestedTimeSlot: reschedSlot || '05:00 PM - 05:30 PM IST',
+                  });
+                  setRescheduleTargetDemo(null);
+                  showToast('Reschedule sent to learner', 'success');
+                  loadData();
+                }
+              }}
+            >
+              Send Proposal
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
-      {/* Live Jitsi Room */}
-      {activeLiveMeeting && (
-        <JitsiMeetingModal
-          isOpen={Boolean(activeLiveMeeting)}
-          onClose={() => setActiveLiveMeeting(null)}
-          liveClass={activeLiveMeeting}
-        />
-      )}
+      {/* Join Demo Room Modal */}
+      <Modal
+        isOpen={Boolean(activeJoinDemo)}
+        onClose={() => setActiveJoinDemo(null)}
+        title="Live Demo Classroom (Simulated)"
+        maxWidth="md"
+      >
+        {activeJoinDemo && (
+          <div className="space-y-4 text-center">
+            <div className="p-6 bg-ink text-softwhite rounded-2xl space-y-2">
+              <Video className="w-10 h-10 text-mustard mx-auto animate-pulse" />
+              <p className="font-bungee text-lg">{activeJoinDemo.skill} Demo</p>
+              <p className="font-mono text-xs text-softwhite/80">Learner: {activeJoinDemo.learnerFirstName}</p>
+              <p className="font-mono text-xs text-sage">{activeJoinDemo.meetingLink}</p>
+            </div>
+            <div className="flex justify-center gap-3">
+              <Button type="button" variant="secondary" size="sm" onClick={() => setActiveJoinDemo(null)}>
+                Leave
+              </Button>
+              <Button
+                type="button"
+                variant="teacher"
+                size="sm"
+                onClick={() => {
+                  storageService.updateDemoBookingStatus(activeJoinDemo.id, 'complete');
+                  setActiveJoinDemo(null);
+                  showToast('Demo marked completed!', 'success');
+                  loadData();
+                }}
+              >
+                Complete Demo
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Update Student Progress Modal */}
+      <Modal
+        isOpen={Boolean(progressSub)}
+        onClose={() => setProgressSub(null)}
+        title="Update Student Progress"
+        maxWidth="sm"
+      >
+        {progressSub && (
+          <div className="space-y-4">
+            <FormField label={`Classes Attended (of ${progressSub.totalClassesGoal})`} htmlFor="sp-att">
+              <input
+                id="sp-att"
+                type="number"
+                min={0}
+                max={progressSub.totalClassesGoal}
+                value={progAttended}
+                onChange={(e) => setProgAttended(Number(e.target.value))}
+                className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl text-sm"
+              />
+            </FormField>
+            <FormField label="Progress Note" htmlFor="sp-note">
+              <textarea
+                id="sp-note"
+                rows={3}
+                value={progNote}
+                onChange={(e) => setProgNote(e.target.value)}
+                className="w-full p-3 bg-cream border-2 border-ink rounded-xl text-sm"
+              />
+            </FormField>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" size="sm" onClick={() => setProgressSub(null)}>
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="teacher"
+                size="sm"
+                onClick={() => {
+                  storageService.updateStudentProgress(progressSub.id, progAttended, progNote);
+                  setProgressSub(null);
+                  showToast('Progress updated', 'success');
+                  loadData();
+                }}
+              >
+                Save Progress
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Add/Replace Certificate Modal */}
+      <Modal
+        isOpen={showCertModal}
+        onClose={() => setShowCertModal(false)}
+        title={editingCertId ? 'Replace Certificate' : 'Add Certificate'}
+        maxWidth="md"
+      >
+        <form onSubmit={handleSaveCert} className="space-y-4">
+          <FormField label="Certificate Name" htmlFor="cm-name" required>
+            <input
+              id="cm-name"
+              type="text"
+              value={certName}
+              onChange={(e) => setCertName(e.target.value)}
+              className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl text-sm"
+            />
+          </FormField>
+          <FormField label="Issuing Organization" htmlFor="cm-org" required>
+            <input
+              id="cm-org"
+              type="text"
+              value={certOrg}
+              onChange={(e) => setCertOrg(e.target.value)}
+              className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl text-sm"
+            />
+          </FormField>
+          <div className="grid grid-cols-2 gap-3">
+            <FormField label="Issue Date" htmlFor="cm-date" required>
+              <input
+                id="cm-date"
+                type="date"
+                max={new Date().toISOString().split('T')[0]}
+                value={certDate}
+                onChange={(e) => setCertDate(e.target.value)}
+                className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl text-sm"
+              />
+            </FormField>
+            <FormField label="Type" htmlFor="cm-type">
+              <select
+                id="cm-type"
+                value={certType}
+                onChange={(e) => setCertType(e.target.value)}
+                className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl text-sm"
+              >
+                {CERT_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+          </div>
+          <FileUpload
+            label="Certificate File *"
+            accept=".pdf,.jpg,.jpeg,.png"
+            allowedMimePrefixes={['application/pdf', 'image/jpeg', 'image/png']}
+            allowedExtensionsLabel="PDF, JPG or PNG"
+            maxSizeMB={5}
+            value={certFile}
+            onChange={setCertFile}
+            compact
+          />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setShowCertModal(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="teacher" size="sm">
+              Save Certificate
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Confirm Remove Certificate */}
+      <Modal
+        isOpen={Boolean(confirmRemoveCertId)}
+        onClose={() => setConfirmRemoveCertId(null)}
+        title="Remove Certificate?"
+        maxWidth="sm"
+      >
+        <div className="space-y-4">
+          <p className="font-sans text-sm text-ink">Are you sure you want to remove this certificate?</p>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setConfirmRemoveCertId(null)}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              onClick={() => {
+                if (confirmRemoveCertId) {
+                  storageService.removeTeacherCertificate(user.id, confirmRemoveCertId);
+                  refreshUser();
+                  setConfirmRemoveCertId(null);
+                  showToast('Certificate removed', 'info');
+                }
+              }}
+            >
+              Remove
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Bank Account Link Modal */}
+      <Modal
+        isOpen={showBankModal}
+        onClose={() => setShowBankModal(false)}
+        title="Link Demo Payout Bank Account"
+        maxWidth="md"
+      >
+        <form onSubmit={handleSaveBank} className="space-y-4">
+          <p className="font-mono text-xs text-ink-muted bg-mustard/25 p-2.5 rounded-lg border border-ink">
+            Demo only – no real account is linked. Only the last 4 digits are saved.
+          </p>
+          {bankError && (
+            <p role="alert" className="text-xs font-semibold text-red-700">
+              {bankError}
+            </p>
+          )}
+          <FormField label="Account Holder Name" htmlFor="bk-hold" required>
+            <input
+              id="bk-hold"
+              type="text"
+              value={bankHolder}
+              onChange={(e) => setBankHolder(e.target.value)}
+              className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl text-sm"
+            />
+          </FormField>
+          <FormField label="Bank Name" htmlFor="bk-name" required>
+            <select
+              id="bk-name"
+              value={bankName}
+              onChange={(e) => setBankName(e.target.value)}
+              className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl text-sm"
+            >
+              <option value="HDFC Bank">HDFC Bank</option>
+              <option value="ICICI Bank">ICICI Bank</option>
+              <option value="State Bank of India">State Bank of India</option>
+              <option value="Axis Bank">Axis Bank</option>
+            </select>
+          </FormField>
+          <FormField label="Demo Account Number (Masked immediately)" htmlFor="bk-num" required>
+            <input
+              id="bk-num"
+              type="text"
+              inputMode="numeric"
+              value={bankAccNum}
+              onChange={(e) => setBankAccNum(e.target.value.replace(/\D/g, '').slice(0, 16))}
+              placeholder="e.g. 1234567890"
+              className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl font-mono text-sm"
+            />
+          </FormField>
+          <FormField label="IFSC Code" htmlFor="bk-ifsc" required>
+            <input
+              id="bk-ifsc"
+              type="text"
+              value={bankIfsc}
+              onChange={(e) => setBankIfsc(e.target.value.toUpperCase())}
+              placeholder="e.g. HDFC0001234"
+              className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl font-mono text-sm uppercase"
+            />
+          </FormField>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setShowBankModal(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="teacher" size="sm">
+              Link Demo Account
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
+import { useToast } from '../context/ToastContext.js';
 import API from '../services/api.js';
 import { Course, TeacherProfile } from '../types/index.js';
 import {
@@ -198,12 +199,47 @@ const TeachingIllustration: React.FC = () => (
 );
 
 export const RoleSelectPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, activeRole, switchRole } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [courses, setCourses] = useState<Course[]>([]);
   const [teachers, setTeachers] = useState<TeacherProfile[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const viewingEntryExplicitly = searchParams.get('view') === 'entry';
+
+  // If already logged in and not returning via logo, skip entry page and open last used dashboard
+  useEffect(() => {
+    if (user && !viewingEntryExplicitly) {
+      navigate(activeRole === 'teacher' ? '/dashboard/teacher' : '/dashboard/learner', {
+        replace: true,
+      });
+    }
+  }, [user, activeRole, viewingEntryExplicitly, navigate]);
+
+  const handleChooseOption = (targetRole: 'learner' | 'teacher') => {
+    if (!user) {
+      navigate(targetRole === 'learner' ? '/register/learner' : '/register/teacher');
+      return;
+    }
+
+    const hasProfile =
+      targetRole === 'learner' ? Boolean(user.learnerProfile) : Boolean(user.teacherProfile);
+
+    if (hasProfile) {
+      switchRole(targetRole);
+      showToast(
+        targetRole === 'teacher' ? 'Opened Teacher dashboard' : 'Opened Learner dashboard',
+        'success'
+      );
+      navigate(targetRole === 'teacher' ? '/dashboard/teacher' : '/dashboard/learner');
+    } else {
+      // Logged-in user adding second role: go directly to role profile form with details & KYC carried over
+      navigate(targetRole === 'learner' ? '/register/learner' : '/register/teacher');
+    }
+  };
 
   useEffect(() => {
     const fetchExhibits = async () => {
@@ -363,11 +399,11 @@ export const RoleSelectPage: React.FC = () => {
                   </div>
 
                   <h2 className="font-bungee text-3xl sm:text-4xl text-ink tracking-tight">
-                    TAKE A CLASS
+                    LEARN A SKILL
                   </h2>
 
                   <p className="font-sans text-ink/80 text-sm sm:text-base leading-relaxed">
-                    Learn something new from people who know their craft.
+                    Find teachers and learn something new.
                   </p>
                 </div>
 
@@ -390,13 +426,14 @@ export const RoleSelectPage: React.FC = () => {
 
               {/* Action Button: START LEARNING */}
               <div className="pt-8">
-                <Link
-                  to="/register/learner"
-                  className="w-full inline-flex items-center justify-center gap-3 px-6 py-4 bg-sage text-ink hover:bg-sage-hover border-2 border-ink shadow-brutal hover:shadow-brutal-lg hover:translate-x-[-2px] hover:translate-y-[-2px] transition font-mono font-bold text-sm uppercase tracking-wider group/btn"
+                <button
+                  type="button"
+                  onClick={() => handleChooseOption('learner')}
+                  className="w-full inline-flex items-center justify-center gap-3 px-6 py-4 bg-[#2F5D46] text-softwhite hover:bg-[#244A37] border-2 border-ink shadow-brutal hover:shadow-brutal-lg hover:translate-x-[-2px] hover:translate-y-[-2px] transition font-mono font-bold text-sm uppercase tracking-wider group/btn rounded-xl min-h-[48px]"
                 >
                   <span>START LEARNING</span>
-                  <ArrowRight className="w-5 h-5 text-ink group-hover/btn:translate-x-1.5 transition-transform" />
-                </Link>
+                  <ArrowRight className="w-5 h-5 text-softwhite group-hover/btn:translate-x-1.5 transition-transform" />
+                </button>
                 <div className="text-center mt-2.5">
                   <span className="font-mono text-[11px] text-ink-muted uppercase">
                     No upfront fees • Free demo included
@@ -434,11 +471,11 @@ export const RoleSelectPage: React.FC = () => {
                   </div>
 
                   <h2 className="font-bungee text-3xl sm:text-4xl text-ink tracking-tight">
-                    TEACH A CLASS
+                    TEACH A SKILL
                   </h2>
 
                   <p className="font-sans text-ink/80 text-sm sm:text-base leading-relaxed">
-                    Share your skills and teach others.
+                    Share your skills and earn money by teaching.
                   </p>
                 </div>
 
@@ -461,13 +498,14 @@ export const RoleSelectPage: React.FC = () => {
 
               {/* Action Button: START TEACHING */}
               <div className="pt-8">
-                <Link
-                  to="/register/teacher"
-                  className="w-full inline-flex items-center justify-center gap-3 px-6 py-4 bg-terracotta text-softwhite hover:bg-terracotta-hover border-2 border-ink shadow-brutal hover:shadow-brutal-lg hover:translate-x-[-2px] hover:translate-y-[-2px] transition font-mono font-bold text-sm uppercase tracking-wider group/btn"
+                <button
+                  type="button"
+                  onClick={() => handleChooseOption('teacher')}
+                  className="w-full inline-flex items-center justify-center gap-3 px-6 py-4 bg-terracotta text-softwhite hover:bg-terracotta-hover border-2 border-ink shadow-brutal hover:shadow-brutal-lg hover:translate-x-[-2px] hover:translate-y-[-2px] transition font-mono font-bold text-sm uppercase tracking-wider group/btn rounded-xl min-h-[48px]"
                 >
                   <span>START TEACHING</span>
                   <ArrowRight className="w-5 h-5 text-softwhite group-hover/btn:translate-x-1.5 transition-transform" />
-                </Link>
+                </button>
                 <div className="text-center mt-2.5">
                   <span className="font-mono text-[11px] text-ink-muted uppercase">
                     Set your own rates • Reach learners worldwide
@@ -479,24 +517,19 @@ export const RoleSelectPage: React.FC = () => {
         </div>
 
         {/* ----------------------------------------------------------- */}
-        {/* RETURNING MEMBER LOGIN CARD                                 */}
+        {/* ALREADY HAVE AN ACCOUNT? LOG IN                             */}
         {/* ----------------------------------------------------------- */}
-        <div className="mt-12 bg-softwhite border-2 border-dashed border-ink/40 rounded-xl p-5 text-center max-w-xl mx-auto shadow-brutal-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-left space-y-0.5">
-            <p className="text-xs font-mono uppercase tracking-widest text-ink font-bold flex items-center gap-1.5">
-              <LogIn className="w-3.5 h-3.5 text-burgundy" />
-              ALREADY REGISTERED?
-            </p>
-            <p className="text-xs font-sans text-ink/70">
-              Sign in to enter your atelier and continue your classes.
-            </p>
+        <div className="mt-10 text-center space-y-4">
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 bg-softwhite border-2 border-ink rounded-xl px-5 py-3 shadow-brutal-sm">
+            <LogIn className="w-4 h-4 text-burgundy" />
+            <span className="font-sans text-sm text-ink">Already have an account?</span>
+            <Link
+              to="/login"
+              className="font-mono text-xs font-bold uppercase text-burgundy hover:text-terracotta underline tracking-wider px-2 py-1"
+            >
+              LOG IN →
+            </Link>
           </div>
-          <Link
-            to="/login"
-            className="px-5 py-2.5 bg-cream border-2 border-ink font-mono text-xs font-bold uppercase text-ink hover:bg-mustard shadow-brutal-sm transition shrink-0"
-          >
-            Enter Atelier →
-          </Link>
         </div>
       </section>
 

@@ -1,20 +1,36 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.js';
+import { UserRole } from '../../types/index.js';
+import { useToast } from '../../context/ToastContext.js';
 
 interface ProtectedRouteProps {
   children: React.ReactElement;
-  roles?: Array<'learner' | 'teacher' | 'admin'>;
+  roles?: UserRole[];
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, roles }) => {
-  const { user, loading } = useAuth();
+  const { user, activeRole, loading } = useAuth();
   const location = useLocation();
+  const { showToast } = useToast();
+  const notifiedRef = useRef<string | null>(null);
+
+  const wrongRole = Boolean(user && roles && !roles.includes(activeRole));
+
+  useEffect(() => {
+    if (wrongRole && notifiedRef.current !== location.pathname) {
+      notifiedRef.current = location.pathname;
+      showToast(
+        activeRole === 'teacher' ? 'Opened your Teacher dashboard' : 'Opened your Learner dashboard',
+        'info'
+      );
+    }
+  }, [wrongRole, activeRole, location.pathname, showToast]);
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-purple-600 border-t-transparent rounded-full animate-spin"></div>
+      <div className="min-h-[60vh] flex items-center justify-center bg-cream">
+        <div className="w-10 h-10 border-4 border-ink border-t-mustard rounded-full animate-spin" />
       </div>
     );
   }
@@ -23,17 +39,14 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, roles 
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (roles && !roles.includes(user.role)) {
-    // Redirect to their appropriate dashboard if wrong role
-    if (user.role === 'teacher') {
-      return <Navigate to="/dashboard/teacher" replace />;
-    } else if (user.role === 'admin') {
-      return <Navigate to="/dashboard/admin" replace />;
-    } else {
-      return <Navigate to="/dashboard/learner" replace />;
-    }
+  if (wrongRole) {
+    return (
+      <Navigate
+        to={activeRole === 'teacher' ? '/dashboard/teacher' : '/dashboard/learner'}
+        replace
+      />
+    );
   }
 
   return children;
 };
-

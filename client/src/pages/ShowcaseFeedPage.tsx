@@ -1,285 +1,568 @@
-import React, { useState, useEffect } from 'react';
-import API from '../services/api.js';
-import { VideoShowcase, Category, Course } from '../types/index.js';
-import { VideoCard } from '../components/video/VideoCard.js';
-import { VideoModal } from '../components/video/VideoModal.js';
-import { VideoUploadModal } from '../components/video/VideoUploadModal.js';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  Heart,
+  Share2,
+  Volume2,
+  VolumeX,
+  Play,
+  Pause,
+  UserPlus,
+  UserCheck,
+  ShieldCheck,
+  Calendar,
+  ExternalLink,
+  Plus,
+  RefreshCw,
+  Film,
+  ChevronUp,
+  ChevronDown,
+  Copy,
+  X,
+} from 'lucide-react';
+import storageService from '../services/storageService.js';
 import { useAuth } from '../context/AuthContext.js';
-import { Video as VideoIcon, Plus, Search, Sparkles, Flag, Flame, Layers } from 'lucide-react';
+import { useToast } from '../context/ToastContext.js';
+import { ReelItem, TeacherDirectoryItem } from '../types/index.js';
+import { ReelUploadModal } from '../components/video/ReelUploadModal.js';
+import { DemoBookingModal } from '../components/course/DemoBookingModal.js';
+import { EmptyState } from '../components/common/EmptyState.js';
+import { Button } from '../components/common/Button.js';
 
-export const ShowcaseFeedPage: React.FC = () => {
-  const { user } = useAuth();
-  const [videos, setVideos] = useState<VideoShowcase[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [teacherCourses, setTeacherCourses] = useState<Course[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState('');
-  const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
+// Track views once per session per reel
+const viewedInSession = new Set<string>();
 
-  const [activeVideo, setActiveVideo] = useState<VideoShowcase | null>(null);
-  const [showUploadModal, setShowUploadModal] = useState(false);
-  const [reportingVideoId, setReportingVideoId] = useState<string | null>(null);
-  const [reportReason, setReportReason] = useState('');
+interface SingleReelCardProps {
+  reel: ReelItem;
+  isActive: boolean;
+  muted: boolean;
+  onToggleMute: () => void;
+  onLike: (reel: ReelItem) => void;
+  onFollow: (teacherId: string) => void;
+  onShare: (reel: ReelItem) => void;
+  onBookDemo: (teacherId: string) => void;
+  isLiked: boolean;
+  isFollowing: boolean;
+  isOwnReel: boolean;
+}
 
-  const fetchVideos = async () => {
-    setLoading(true);
-    try {
-      const params: any = {};
-      if (selectedCategory) params.category = selectedCategory;
-      if (search) params.search = search;
-
-      const res = await API.get('/videos', { params });
-      if (res.data.success) {
-        setVideos(res.data.data);
-      }
-    } catch (err) {
-      console.error('Failed to load showcase videos:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    const fetchCats = async () => {
-      try {
-        const res = await API.get('/categories');
-        if (res.data.success) setCategories(res.data.data);
-      } catch (e) {
-        // ignore
-      }
-    };
-    fetchCats();
-  }, []);
+const SingleReelCard: React.FC<SingleReelCardProps> = ({
+  reel,
+  isActive,
+  muted,
+  onToggleMute,
+  onLike,
+  onFollow,
+  onShare,
+  onBookDemo,
+  isLiked,
+  isFollowing,
+  isOwnReel,
+}) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [videoError, setVideoError] = useState(false);
 
   useEffect(() => {
-    fetchVideos();
-  }, [selectedCategory, search]);
+    const vid = videoRef.current;
+    if (!vid || videoError) return;
 
-  useEffect(() => {
-    if (user && user.role === 'teacher') {
-      API.get(`/courses?teacherId=${user.id}`).then((res) => {
-        if (res.data.success) setTeacherCourses(res.data.data);
-      }).catch(() => {});
-    }
-  }, [user]);
-
-  const handleToggleLike = async (id: string) => {
-    if (!user) {
-      alert('Please log in to like street reels.');
-      return;
-    }
-    try {
-      const res = await API.post(`/videos/${id}/like`);
-      if (res.data.success) {
-        setVideos((prev) =>
-          prev.map((v) =>
-            v._id === id
-              ? {
-                  ...v,
-                  isLiked: res.data.liked,
-                  likesCount: res.data.likesCount,
-                }
-              : v
-          )
-        );
+    if (isActive) {
+      if (!viewedInSession.has(reel.id)) {
+        viewedInSession.add(reel.id);
+        storageService.incrementReelView(reel.id);
       }
-    } catch (e) {
-      // ignore
-    }
-  };
-
-  const handleToggleSave = async (id: string) => {
-    if (!user) {
-      alert('Please log in to bookmark street reels.');
-      return;
-    }
-    try {
-      const res = await API.post(`/videos/${id}/save`);
-      if (res.data.success) {
-        setVideos((prev) =>
-          prev.map((v) => (v._id === id ? { ...v, isSaved: res.data.saved } : v))
-        );
-      }
-    } catch (e) {
-      // ignore
-    }
-  };
-
-  const handleReportSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!reportingVideoId || !reportReason) return;
-    try {
-      await API.post('/reviews/report', {
-        targetType: 'video',
-        targetId: reportingVideoId,
-        reason: reportReason,
+      vid.play().then(() => setPaused(false)).catch(() => {
+        // Browser may require mute to autoplay
+        vid.muted = true;
+        vid.play().then(() => setPaused(false)).catch(() => setPaused(true));
       });
-      alert('Thank you. The reel has been submitted for moderation review.');
-      setReportingVideoId(null);
-      setReportReason('');
-    } catch {
-      alert('Failed to submit report');
+    } else {
+      vid.pause();
+      setPaused(true);
+    }
+  }, [isActive, reel.id, videoError]);
+
+  const handleTapToggle = () => {
+    const vid = videoRef.current;
+    if (!vid || videoError) return;
+    if (vid.paused) {
+      vid.play().then(() => setPaused(false)).catch(() => {});
+    } else {
+      vid.pause();
+      setPaused(true);
     }
   };
 
   return (
-    <div className="min-h-screen bg-cream text-ink py-8 sm:py-12 relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div>
-            <div className="inline-flex items-center gap-2 bg-mustard text-ink px-3 py-1 rounded-full border-2 border-ink font-mono text-xs font-bold uppercase tracking-wider shadow-brutal-sm mb-3">
-              <Sparkles className="w-4 h-4 text-burgundy" /> COMMUNITY GALLERY • REELS
+    <div
+      data-reel-id={reel.id}
+      className="snap-start relative w-full max-w-[420px] h-[76vh] min-h-[520px] max-h-[760px] mx-auto bg-ink border-2 border-ink rounded-2xl overflow-hidden shadow-brutal-xl flex items-center justify-center shrink-0"
+    >
+      {videoError ? (
+        <div className="relative w-full h-full flex items-center justify-center">
+          <img
+            src={reel.thumbnailUrl}
+            alt={reel.title}
+            className="w-full h-full object-cover opacity-60"
+          />
+          <div className="absolute inset-0 bg-ink/50 flex flex-col items-center justify-center p-6 text-center text-softwhite space-y-3">
+            <Film className="w-10 h-10 text-mustard" />
+            <p className="font-sans text-sm font-bold">Video failed to load</p>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setVideoError(false)}
+              icon={<RefreshCw className="w-4 h-4" />}
+            >
+              Retry
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <video
+          ref={videoRef}
+          src={reel.videoUrl}
+          poster={reel.thumbnailUrl}
+          muted={muted}
+          loop
+          playsInline
+          onClick={handleTapToggle}
+          onError={() => setVideoError(true)}
+          className="w-full h-full object-cover cursor-pointer"
+        />
+      )}
+
+      {/* Center Play/Pause indicator on tap */}
+      {!videoError && paused && (
+        <button
+          type="button"
+          onClick={handleTapToggle}
+          aria-label="Play video"
+          className="absolute inset-0 m-auto w-16 h-16 rounded-full bg-softwhite/90 border-2 border-ink flex items-center justify-center text-ink shadow-brutal"
+        >
+          <Play className="w-7 h-7 ml-0.5 fill-ink" />
+        </button>
+      )}
+
+      {/* Top Controls: Mute/Unmute & Duration */}
+      <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-20 pointer-events-none">
+        <span className="px-2.5 py-1 bg-ink/80 text-softwhite rounded-full font-mono text-[11px] font-bold">
+          {reel.durationSeconds}s • {reel.views} views
+        </span>
+        <button
+          type="button"
+          onClick={onToggleMute}
+          aria-label={muted ? 'Unmute video' : 'Mute video'}
+          className="pointer-events-auto p-2.5 min-w-[44px] min-h-[44px] rounded-full bg-ink/80 text-softwhite hover:bg-ink border border-softwhite/30 flex items-center justify-center"
+        >
+          {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+        </button>
+      </div>
+
+      {/* Right Side Action Rail */}
+      <div className="absolute right-3 bottom-28 flex flex-col items-center gap-3 z-20">
+        <button
+          type="button"
+          disabled={isOwnReel}
+          onClick={() => onLike(reel)}
+          aria-label={isLiked ? 'Unlike reel' : 'Like reel'}
+          title={isOwnReel ? 'Teachers cannot like their own reels' : 'Like'}
+          className="flex flex-col items-center gap-1 text-softwhite disabled:opacity-50"
+        >
+          <span
+            className={`w-11 h-11 rounded-full border-2 border-ink flex items-center justify-center shadow-brutal-sm transition ${
+              isLiked ? 'bg-terracotta text-softwhite' : 'bg-softwhite text-ink hover:bg-mustard'
+            }`}
+          >
+            <Heart className={`w-5 h-5 ${isLiked ? 'fill-softwhite' : ''}`} />
+          </span>
+          <span className="font-mono text-xs font-bold drop-shadow">{reel.likesCount}</span>
+        </button>
+
+        <button
+          type="button"
+          disabled={isOwnReel}
+          onClick={() => onFollow(reel.teacherId)}
+          aria-label={isFollowing ? 'Unfollow teacher' : 'Follow teacher'}
+          title={isOwnReel ? 'Cannot follow yourself' : isFollowing ? 'Following' : 'Follow'}
+          className="flex flex-col items-center gap-1 text-softwhite disabled:opacity-50"
+        >
+          <span
+            className={`w-11 h-11 rounded-full border-2 border-ink flex items-center justify-center shadow-brutal-sm transition ${
+              isFollowing ? 'bg-[#2F5D46] text-softwhite' : 'bg-softwhite text-ink hover:bg-sage'
+            }`}
+          >
+            {isFollowing ? <UserCheck className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />}
+          </span>
+          <span className="font-mono text-[10px] font-bold drop-shadow">
+            {isFollowing ? 'Following' : 'Follow'}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onShare(reel)}
+          aria-label="Share reel"
+          className="flex flex-col items-center gap-1 text-softwhite"
+        >
+          <span className="w-11 h-11 rounded-full bg-softwhite text-ink hover:bg-mustard border-2 border-ink flex items-center justify-center shadow-brutal-sm transition">
+            <Share2 className="w-5 h-5" />
+          </span>
+          <span className="font-mono text-[10px] font-bold drop-shadow">Share</span>
+        </button>
+      </div>
+
+      {/* Bottom Info & Action Overlay */}
+      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-ink via-ink/85 to-transparent p-4 pt-12 text-softwhite z-10 space-y-2.5">
+        <div className="flex items-center gap-2.5">
+          <img
+            src={reel.teacherAvatar}
+            alt={reel.teacherName}
+            className="w-9 h-9 rounded-full border-2 border-softwhite object-cover"
+          />
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="font-sans text-sm font-bold truncate">{reel.teacherName}</span>
+              {reel.teacherVerified && (
+                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-[#DCFCE7] text-[#166534] rounded-full text-[9px] font-mono font-bold">
+                  <ShieldCheck className="w-3 h-3" /> Verified
+                </span>
+              )}
             </div>
+          </div>
+        </div>
+
+        <div className="pr-14 space-y-1">
+          <h2 className="font-sans font-bold text-sm text-softwhite line-clamp-1">{reel.title}</h2>
+          <p className="font-sans text-xs text-softwhite/80 line-clamp-2">{reel.description}</p>
+          <div className="flex flex-wrap gap-1 pt-0.5">
+            {reel.skillTags.map((tag) => (
+              <span key={tag} className="px-2 py-0.5 bg-mustard text-ink rounded font-mono text-[10px] font-bold">
+                {tag}
+              </span>
+            ))}
+            {reel.hashtags.map((h) => (
+              <span key={h} className="font-mono text-[11px] text-sage-light">
+                {h}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <Link
+            to={`/teachers/${reel.teacherId}`}
+            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 min-h-[44px] bg-softwhite text-ink hover:bg-mustard border-2 border-ink rounded-xl font-mono text-[11px] font-bold uppercase transition"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            VIEW PROFILE
+          </Link>
+          <button
+            type="button"
+            onClick={() => onBookDemo(reel.teacherId)}
+            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 min-h-[44px] bg-[#2F5D46] text-softwhite hover:bg-[#244A37] border-2 border-ink rounded-xl font-mono text-[11px] font-bold uppercase transition"
+          >
+            <Calendar className="w-3.5 h-3.5" />
+            BOOK A DEMO
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const ShowcaseFeedPage: React.FC = () => {
+  const { user, activeRole } = useAuth();
+  const { showToast } = useToast();
+  const navigate = useNavigate();
+
+  const [reels, setReels] = useState<ReelItem[]>([]);
+  const [selectedSkill, setSelectedSkill] = useState('ALL');
+  const [activeReelId, setActiveReelId] = useState<string>('');
+  const [muted, setMuted] = useState(true);
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [shareReel, setShareReel] = useState<ReelItem | null>(null);
+  const [demoTeacher, setDemoTeacher] = useState<TeacherDirectoryItem | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const feedRef = useRef<HTMLDivElement>(null);
+
+  const loadReels = () => {
+    const list = storageService.getReels(selectedSkill);
+    setReels(list);
+    if (list.length > 0 && !list.some((r) => r.id === activeReelId)) {
+      setActiveReelId(list[0].id);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    loadReels();
+    const onUpdate = () => loadReels();
+    window.addEventListener('skillsync-storage-update', onUpdate);
+    return () => window.removeEventListener('skillsync-storage-update', onUpdate);
+  }, [selectedSkill]);
+
+  // IntersectionObserver so ONLY the visible reel plays
+  useEffect(() => {
+    const container = feedRef.current;
+    if (!container) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+            const id = entry.target.getAttribute('data-reel-id');
+            if (id) setActiveReelId(id);
+          }
+        });
+      },
+      { root: container, threshold: 0.65 }
+    );
+
+    const cards = container.querySelectorAll('[data-reel-id]');
+    cards.forEach((c) => observer.observe(c));
+    return () => observer.disconnect();
+  }, [reels]);
+
+  // Arrow keys Up/Down navigation on desktop
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        const idx = reels.findIndex((r) => r.id === activeReelId);
+        if (idx === -1) return;
+        const nextIdx = e.key === 'ArrowDown' ? Math.min(reels.length - 1, idx + 1) : Math.max(0, idx - 1);
+        const el = feedRef.current?.querySelector(`[data-reel-id="${reels[nextIdx].id}"]`);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [reels, activeReelId]);
+
+  const scrollStep = (dir: -1 | 1) => {
+    const idx = reels.findIndex((r) => r.id === activeReelId);
+    if (idx === -1) return;
+    const nextIdx = Math.max(0, Math.min(reels.length - 1, idx + dir));
+    const el = feedRef.current?.querySelector(`[data-reel-id="${reels[nextIdx].id}"]`);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleLike = (reel: ReelItem) => {
+    if (!user) {
+      showToast('Please log in to like reels', 'info');
+      navigate('/login');
+      return;
+    }
+    try {
+      storageService.toggleLikeReel(reel.id, user.id);
+      loadReels();
+    } catch (err: any) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  const handleFollow = (teacherId: string) => {
+    if (!user) {
+      showToast('Please log in to follow teachers', 'info');
+      navigate('/login');
+      return;
+    }
+    try {
+      const res = storageService.toggleFollowTeacher(teacherId, user.id);
+      showToast(res.following ? 'Following teacher' : 'Unfollowed teacher', 'success');
+      loadReels();
+    } catch (err: any) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  const handleBookDemo = (teacherId: string) => {
+    if (!user) {
+      showToast('Please log in to book a demo', 'info');
+      navigate('/login');
+      return;
+    }
+    const t = storageService.getTeacherById(teacherId);
+    if (t) setDemoTeacher(t);
+  };
+
+  const allTags = Array.from(new Set(storageService.getReels().flatMap((r) => r.skillTags)));
+
+  return (
+    <div className="min-h-screen bg-cream py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="inline-block px-3 py-1 bg-mustard border-2 border-ink rounded-full font-mono text-xs font-bold uppercase shadow-brutal-sm mb-2">
+              Short Skill Videos
+            </span>
             <h1 className="font-bungee text-3xl sm:text-5xl text-ink tracking-tight">
-              GRAFFITI WALL
+              TEACHER REELS
             </h1>
-            <p className="font-sans text-xs sm:text-sm text-ink/80 mt-2 max-w-2xl leading-relaxed">
-              Discover work-in-progress reels, craft demonstrations, master techniques, and student achievements from the community.
+            <p className="font-sans text-sm text-ink-muted">
+              Watch quick 60-second lessons, follow teachers, and book a free demo.
             </p>
           </div>
 
-          {user && user.role === 'teacher' && (
-            <button
+          {user && activeRole === 'teacher' && (
+            <Button
+              variant="teacher"
               onClick={() => setShowUploadModal(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-mono font-bold text-xs text-softwhite bg-terracotta hover:bg-terracotta-hover border-2 border-ink shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition"
+              icon={<Plus className="w-4 h-4" />}
             >
-              <Plus className="w-4 h-4 stroke-[3]" /> Share Atelier Reel
-            </button>
+              Upload Reel
+            </Button>
           )}
         </div>
 
-        {/* Category Filter Pills & Search */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-softwhite p-4 rounded-2xl border-2 border-ink shadow-brutal">
-          <div className="flex items-center gap-2 overflow-x-auto w-full pb-2 sm:pb-0 scrollbar-none">
+        {/* Skill Filter Bar */}
+        <div className="bg-softwhite border-2 border-ink rounded-2xl p-3 shadow-brutal-sm flex items-center gap-2 overflow-x-auto">
+          <button
+            type="button"
+            onClick={() => setSelectedSkill('ALL')}
+            className={`px-3.5 py-2 min-h-[40px] rounded-xl font-mono text-xs font-bold uppercase shrink-0 border-2 transition ${
+              selectedSkill === 'ALL'
+                ? 'bg-burgundy text-softwhite border-ink'
+                : 'bg-cream text-ink border-ink/30 hover:border-ink'
+            }`}
+          >
+            All Skills
+          </button>
+          {allTags.map((tag) => (
             <button
-              onClick={() => setSelectedCategory('')}
-              className={`px-4 py-2 rounded-xl font-mono text-xs font-bold shrink-0 transition-all ${
-                selectedCategory === ''
-                  ? 'bg-burgundy text-softwhite border-2 border-ink shadow-brutal-sm'
-                  : 'bg-cream text-ink border-2 border-ink/20 hover:border-ink'
+              key={tag}
+              type="button"
+              onClick={() => setSelectedSkill(tag)}
+              className={`px-3.5 py-2 min-h-[40px] rounded-xl font-mono text-xs font-bold uppercase shrink-0 border-2 transition ${
+                selectedSkill === tag
+                  ? 'bg-terracotta text-softwhite border-ink'
+                  : 'bg-cream text-ink border-ink/30 hover:border-ink'
               }`}
             >
-              ALL REELS
+              {tag}
             </button>
-            {categories.map((c) => (
-              <button
-                key={c._id}
-                onClick={() => setSelectedCategory(c._id)}
-                className={`px-4 py-2 rounded-xl font-mono text-xs font-bold shrink-0 uppercase transition-all ${
-                  selectedCategory === c._id
-                    ? 'bg-burgundy text-softwhite border-2 border-ink shadow-brutal-sm'
-                    : 'bg-cream text-ink border-2 border-ink/20 hover:border-ink'
-                }`}
-              >
-                {c.name}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative w-full sm:w-64 shrink-0">
-            <Search className="w-4 h-4 text-ink/40 absolute left-3 top-2.5" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search reels..."
-              className="w-full pl-9 pr-3 py-1.5 bg-cream rounded-xl border border-ink/30 font-sans text-xs text-ink placeholder-ink/40 outline-none"
-            />
-          </div>
+          ))}
         </div>
 
-        {/* Video Grid */}
+        {/* Feed Container */}
         {loading ? (
-          <div className="min-h-[400px] flex flex-col items-center justify-center">
-            <div className="w-12 h-12 border-4 border-charcoal border-t-acid rounded-full animate-spin"></div>
-            <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal/70">
-              Streaming Street Drops...
-            </p>
+          <div className="min-h-[420px] flex items-center justify-center">
+            <div className="w-10 h-10 border-4 border-ink border-t-mustard rounded-full animate-spin" />
           </div>
-        ) : videos.length === 0 ? (
-          <div className="p-12 text-center bg-gallery-canvas rounded-2xl border-2 border-charcoal shadow-brutal space-y-3">
-            <VideoIcon className="w-12 h-12 text-charcoal/40 mx-auto" />
-            <h3 className="font-display font-bold text-lg text-charcoal">No Showcase Drops Found</h3>
-            <p className="font-mono text-xs text-charcoal/60">
-              Check back shortly or drop the first studio reel if you're a resident artist!
-            </p>
-          </div>
+        ) : reels.length === 0 ? (
+          <EmptyState
+            icon={<Film className="w-6 h-6 text-burgundy" />}
+            title="No reels for this skill yet."
+            description="Try viewing all skills or check back soon for new teacher videos."
+            actionLabel="Show All Reels"
+            onAction={() => setSelectedSkill('ALL')}
+          />
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-            {videos.map((vid) => (
-              <VideoCard
-                key={vid._id}
-                video={vid}
-                onPlay={(v) => setActiveVideo(v)}
-                onToggleLike={handleToggleLike}
-                onToggleSave={handleToggleSave}
-                onReport={(id) => setReportingVideoId(id)}
-              />
-            ))}
+          <div className="relative flex items-center justify-center gap-4">
+            <div
+              ref={feedRef}
+              className="w-full h-[78vh] min-h-[540px] max-h-[780px] overflow-y-auto snap-y snap-mandatory space-y-6 py-2 pr-1"
+            >
+              {reels.map((reel) => (
+                <SingleReelCard
+                  key={reel.id}
+                  reel={reel}
+                  isActive={reel.id === activeReelId}
+                  muted={muted}
+                  onToggleMute={() => setMuted((m) => !m)}
+                  onLike={handleLike}
+                  onFollow={handleFollow}
+                  onShare={(r) => setShareReel(r)}
+                  onBookDemo={handleBookDemo}
+                  isLiked={storageService.isReelLikedByUser(reel.id, user?.id)}
+                  isFollowing={user ? storageService.isFollowingTeacher(user.id, reel.teacherId) : false}
+                  isOwnReel={user?.id === reel.teacherId}
+                />
+              ))}
+            </div>
+
+            {/* Desktop Up/Down Scroll Controls */}
+            <div className="hidden md:flex flex-col gap-2 shrink-0">
+              <button
+                type="button"
+                aria-label="Previous reel"
+                onClick={() => scrollStep(-1)}
+                className="p-3 bg-softwhite hover:bg-mustard border-2 border-ink rounded-xl shadow-brutal-sm"
+              >
+                <ChevronUp className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next reel"
+                onClick={() => scrollStep(1)}
+                className="p-3 bg-softwhite hover:bg-mustard border-2 border-ink rounded-xl shadow-brutal-sm"
+              >
+                <ChevronDown className="w-5 h-5" />
+              </button>
+            </div>
           </div>
         )}
       </div>
 
-      {/* Video Player Modal */}
-      {activeVideo && (
-        <VideoModal
-          isOpen={Boolean(activeVideo)}
-          onClose={() => setActiveVideo(null)}
-          video={activeVideo}
-          onToggleLike={handleToggleLike}
-          onToggleSave={handleToggleSave}
-        />
-      )}
-
-      {/* Upload Video Modal */}
+      {/* Upload Modal */}
       {showUploadModal && (
-        <VideoUploadModal
+        <ReelUploadModal
           isOpen={showUploadModal}
           onClose={() => setShowUploadModal(false)}
-          categories={categories}
-          courses={teacherCourses}
-          onSuccess={fetchVideos}
+          onSuccess={loadReels}
         />
       )}
 
-      {/* Report Modal */}
-      {reportingVideoId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/80 backdrop-blur-sm p-4">
-          <div className="relative w-full max-w-md bg-gallery-canvas rounded-2xl border-2 border-charcoal p-6 shadow-brutal-xl space-y-4">
-            <div className="flex items-center gap-2 text-rose font-display font-bold text-base">
-              <Flag className="w-5 h-5 text-tangerine" /> Report Content Violation
+      {/* Share Mini Panel */}
+      {shareReel && (
+        <div className="fixed inset-0 z-50 bg-ink/70 flex items-center justify-center p-4" onClick={() => setShareReel(null)}>
+          <div
+            className="bg-softwhite border-2 border-ink rounded-2xl p-5 max-w-sm w-full shadow-brutal-xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-base text-ink">Share Reel</h3>
+              <button type="button" onClick={() => setShareReel(null)} aria-label="Close share dialog">
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <p className="font-mono text-xs text-charcoal/70">
-              Please inform curatorial moderation why this studio drop violates community guidelines:
-            </p>
-            <form onSubmit={handleReportSubmit} className="space-y-4">
-              <textarea
-                required
-                rows={3}
-                value={reportReason}
-                onChange={(e) => setReportReason(e.target.value)}
-                placeholder="Inappropriate imagery, intellectual property violation, spam..."
-                className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
+            <p className="font-sans text-xs text-ink-muted">{shareReel.title}</p>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                readOnly
+                value={`https://skillsync.demo/reels/${shareReel.id}`}
+                className="flex-1 px-3 py-2 bg-cream border border-ink rounded-lg font-mono text-xs"
               />
-              <div className="flex items-center justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setReportingVideoId(null)}
-                  className="px-4 py-2 font-mono text-xs font-bold text-charcoal hover:bg-gallery-mat rounded-xl border border-charcoal"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 font-mono text-xs font-bold text-white bg-charcoal hover:bg-forest rounded-xl border-2 border-charcoal shadow-brutal"
-                >
-                  Submit Report
-                </button>
-              </div>
-            </form>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  navigator.clipboard?.writeText(`https://skillsync.demo/reels/${shareReel.id}`).catch(() => {});
+                  showToast('Reel link copied!', 'success');
+                  setShareReel(null);
+                }}
+                icon={<Copy className="w-3.5 h-3.5" />}
+              >
+                Copy link
+              </Button>
+            </div>
           </div>
         </div>
+      )}
+
+      {/* Book Demo Modal */}
+      {demoTeacher && (
+        <DemoBookingModal
+          teacher={demoTeacher}
+          isOpen={Boolean(demoTeacher)}
+          onClose={() => setDemoTeacher(null)}
+          onSuccess={() => loadReels()}
+        />
       )}
     </div>
   );

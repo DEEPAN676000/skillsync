@@ -1,17 +1,164 @@
+export type UserRole = 'learner' | 'teacher';
+
+export type KYCStatus = 'Not Started' | 'Pending' | 'Under Review' | 'Verified';
+export type CertificateStatus = 'Pending Review' | 'Under Review' | 'Verified' | 'Rejected';
+export type TeacherVerificationStatus = 'Incomplete' | 'In Review' | 'Verified';
+export type DemoStatus =
+  | 'Requested'
+  | 'Accepted'
+  | 'Rejected'
+  | 'Rescheduled'
+  | 'Completed'
+  | 'Cancelled';
+export type DemoDecision = 'pending' | 'Continue Learning' | 'Not Interested';
+export type SubscriptionStatus = 'Active' | 'Cancelled' | 'Payment Failed' | 'Ended';
+export type PayoutStatus = 'Scheduled' | 'Processing' | 'Paid' | 'On hold';
+
+export interface AvailabilitySlot {
+  dayOfWeek: number;
+  dayName?: string;
+  startTime: string;
+  endTime: string;
+  isAvailable: boolean;
+}
+
+export interface LearnerRoleProfile {
+  interests: string[];
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
+  mode: 'Online' | 'Offline' | 'Both';
+  timings: 'Morning' | 'Afternoon' | 'Evening' | 'Weekend';
+  goals: string;
+  budgetPerMonth: number;
+  savedCourses?: string[];
+  savedTeachers?: string[];
+  followedTeachers?: string[];
+  likedReels?: string[];
+  progressNotes?: Array<{
+    teacherId: string;
+    teacherName: string;
+    skill: string;
+    attended: number;
+    total: number;
+    note: string;
+    updatedAt: string;
+  }>;
+}
+
+export interface CertificateAICheckResult {
+  status: 'Checking' | 'Completed';
+  indicator:
+    | 'Possible AI-generated content'
+    | 'Possible editing or alteration indicators'
+    | 'Unable to determine';
+  aiProbabilityEstimate: number;
+  summary: string;
+  checkedAt: string;
+}
+
+export interface TeacherCertificate {
+  id: string;
+  name: string;
+  issuingOrganization: string;
+  issueDate: string;
+  type: string;
+  fileName: string;
+  status: CertificateStatus;
+  rejectionReason?: string;
+  aiCheck?: CertificateAICheckResult;
+  uploadedAt: string;
+}
+
+export interface LiveSessionItem {
+  id: string;
+  teacherId: string;
+  teacherName: string;
+  teacherAvatar: string;
+  teacherVerified: boolean;
+  title: string;
+  skill: string;
+  description: string;
+  scheduledAt: string;
+  durationMinutes: number;
+  status: 'Live Now' | 'Scheduled' | 'Ended';
+  participantsCount: number;
+  createdAt: string;
+}
+
+export interface PortfolioItem {
+  id: string;
+  title: string;
+  type: 'video' | 'image';
+  categoryTag: string;
+  caption: string;
+  mediaUrl?: string;
+  fileName?: string;
+  mediaId?: string;
+  createdAt: string;
+}
+
+export interface TeacherRoleProfile {
+  id: string;
+  _id: string;
+  title: string;
+  bio: string;
+  skills: string[];
+  experienceYears: number;
+  teachingExperience: string;
+  currentProfession: string;
+  previousTeachingExperience: string;
+  mode: 'Online' | 'Offline' | 'Both';
+  languages: string[];
+  location: string;
+  availableDays: string[];
+  startTime: string;
+  endTime: string;
+  classDurationMinutes: number; // 30 | 45 | 60 | 90
+  pricePerClass: number;
+  monthlyFee: number;
+  hasFreeDemo: boolean;
+  demoDurationMinutes: 15 | 30;
+  verificationStatus: TeacherVerificationStatus;
+  certificates: TeacherCertificate[];
+  portfolio: PortfolioItem[];
+  rating: number;
+  numReviews: number;
+  followersCount: number;
+  bankDetails?: {
+    accountHolderName: string;
+    bankName: string;
+    maskedAccountNumber: string;
+    ifsc: string;
+    linkedAt: string;
+  };
+}
+
 export interface User {
-  id?: string;
-  _id?: string;
+  id: string;
+  _id: string;
+  fullName: string;
   name: string;
   email: string;
-  role: 'learner' | 'teacher' | 'admin';
+  passwordHash: string;
+  phone: string;
+  dob: string;
+  location: string;
   avatar: string;
-  phone?: string;
   bio?: string;
+  kycStatus: KYCStatus;
+  maskedIdRef?: string;
+  emailVerified: boolean;
+  phoneVerified: boolean;
   isEmailVerified?: boolean;
+  activeRole: UserRole;
+  role: UserRole; // active role mirror for existing components
+  learnerProfile?: LearnerRoleProfile;
+  teacherProfile?: TeacherRoleProfile;
+  createdAt: string;
 }
 
 export interface Category {
   _id: string;
+  id?: string;
   name: string;
   slug: string;
   description: string;
@@ -22,87 +169,163 @@ export interface Category {
   teacherCount?: number;
 }
 
-export interface AvailabilitySlot {
-  dayOfWeek: number;
-  startTime: string;
-  endTime: string;
-  isAvailable: boolean;
-}
-
-export interface EducationItem {
-  degree: string;
-  fieldOfStudy: string;
-  institution: string;
-  graduationYear: number;
-  grade?: string;
-}
-
-export interface ExperienceInfo {
-  totalYears: number;
-  currentRole: string;
-  company: string;
-  experienceSummary: string;
-}
-
-export interface TeachingInfo {
-  primarySkills: string[];
-  secondarySkills: string[];
-  sampleCourseTitle: string;
-  sampleCourseDescription: string;
-  targetAudience: string;
-  teachingMode: 'online' | 'hybrid' | 'offline';
-  preferredLanguages: string[];
-  weeklyAvailabilityHours: number;
-  expectedHourlyRate: number;
-}
-
-export interface ApplicationDocument {
-  documentType: 'resume' | 'education_cert' | 'experience_cert' | 'portfolio' | 'other';
-  title: string;
-  fileUrl: string;
-  fileName: string;
-  uploadedAt: string;
-}
-
-export interface TeacherProfile {
+export interface TeacherDirectoryItem {
   _id: string;
+  id: string;
+  userId: string;
   user: User;
   title: string;
   bio: string;
   skills: string[];
-  categories: Category[];
   experienceYears: number;
-  qualifications: string[];
-  introVideoUrl?: string;
+  teachingExperience: string;
+  currentProfession: string;
+  previousTeachingExperience: string;
+  mode: 'Online' | 'Offline' | 'Both';
   languages: string[];
+  location: string;
+  availableDays: string[];
+  startTime: string;
+  endTime: string;
+  classDurationMinutes: number;
+  pricePerClass: number;
   hourlyRate: number;
-  availabilitySchedule?: AvailabilitySlot[];
+  monthlyFee: number;
+  hasFreeDemo: boolean;
+  demoDurationMinutes: 15 | 30;
+  verificationStatus: TeacherVerificationStatus;
+  kycStatus: KYCStatus;
+  certificates: TeacherCertificate[];
+  portfolio: PortfolioItem[];
   rating: number;
   numReviews: number;
-  verificationStatus: 'unverified' | 'pending' | 'pending_review' | 'under_verification' | 'approved' | 'verified' | 'rejected' | 'info_required';
-  verificationDocuments?: Array<{
-    title: string;
-    fileUrl: string;
-    uploadedAt: string;
-  }>;
-  verificationNote?: string;
-  adminDecisionNote?: string;
-  subscriptionTier: 'basic' | 'premium' | 'pro';
-  featured: boolean;
-  totalEarnings: number;
+  followersCount: number;
   totalStudentsCount: number;
-  personalInfo?: {
-    fullName?: string;
-    dob?: string;
-    gender?: string;
-    location?: string;
-    intro?: string;
-  };
-  education?: EducationItem[];
-  experience?: ExperienceInfo;
-  teachingInfo?: TeachingInfo;
-  documents?: ApplicationDocument[];
+  featured?: boolean;
+  subscriptionTier?: 'basic' | 'premium' | 'pro';
+  categories: Category[];
+  qualifications: string[];
 }
+
+export type TeacherProfile = TeacherDirectoryItem;
+
+export interface ReelItem {
+  _id: string;
+  id: string;
+  teacherId: string;
+  teacherName: string;
+  teacherAvatar: string;
+  teacherVerified: boolean;
+  title: string;
+  description: string;
+  videoUrl: string;
+  mediaId?: string;
+  thumbnailUrl: string;
+  durationSeconds: number;
+  skillTags: string[];
+  hashtags: string[];
+  likesCount: number;
+  views: number;
+  createdAt: string;
+}
+
+export interface DemoSessionBooking {
+  _id: string;
+  id: string;
+  learnerId: string;
+  learnerFirstName: string;
+  learnerFullName: string;
+  teacherId: string;
+  teacherName: string;
+  teacherAvatar: string;
+  teacherLocation: string;
+  skill: string;
+  courseId?: string;
+  courseTitle?: string;
+  scheduledDate: string; // YYYY-MM-DD
+  timeSlot: string; // e.g. "05:00 PM - 05:30 PM IST"
+  durationMinutes: number;
+  mode: 'Online' | 'Offline';
+  locationNote?: string;
+  meetingLink?: string;
+  status: DemoStatus;
+  suggestedDate?: string;
+  suggestedTimeSlot?: string;
+  rejectionReason?: string;
+  notes?: string;
+  instructorNotes?: string;
+  learnerDecision: DemoDecision;
+  notInterestedReason?: string;
+  completedAt?: string;
+  createdAt: string;
+}
+
+export interface MonthlySubscription {
+  id: string;
+  learnerId: string;
+  learnerName: string;
+  teacherId: string;
+  teacherName: string;
+  teacherAvatar: string;
+  skill: string;
+  courseTitle: string;
+  monthlyPrice: number;
+  startDate: string;
+  nextPaymentDate: string;
+  accessUntilDate?: string;
+  status: SubscriptionStatus;
+  paymentMethodSummary: string;
+  cancelReason?: string;
+  classesAttended: number;
+  totalClassesGoal: number;
+  progressNote?: string;
+  createdAt: string;
+}
+
+export interface SubscriptionPaymentRecord {
+  id: string;
+  transactionId: string; // e.g. DEMO-2026-000123
+  subscriptionId: string;
+  learnerId: string;
+  learnerName: string;
+  teacherId: string;
+  teacherName: string;
+  courseTitle: string;
+  amount: number;
+  methodType: 'UPI' | 'Debit Card' | 'Bank Account';
+  maskedMethod: string;
+  status: 'Paid' | 'Failed';
+  date: string;
+}
+
+export interface TeacherReviewRecord {
+  id: string;
+  teacherId: string;
+  learnerId: string;
+  learnerPublicName: string; // First name + initial only
+  overallRating: number;
+  teachingQuality: number;
+  communication: number;
+  classExperience: number;
+  feedback: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface RoleNotification {
+  _id: string;
+  id: string;
+  userId: string;
+  role: UserRole;
+  title: string;
+  message: string;
+  type: 'demo' | 'booking' | 'payment' | 'review' | 'kyc' | 'certificate' | 'payout' | 'reminder' | 'system';
+  link?: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export type NotificationItem = RoleNotification;
 
 export interface LessonMaterial {
   title: string;
@@ -127,6 +350,7 @@ export interface Lesson {
 
 export interface Course {
   _id: string;
+  id?: string;
   teacher: User;
   title: string;
   slug: string;
@@ -148,6 +372,7 @@ export interface Course {
   enrolledCount: number;
   tags: string[];
   createdAt: string;
+  hasDemo?: boolean;
 }
 
 export interface VideoShowcase {
@@ -258,17 +483,6 @@ export interface Assignment {
   maxScore: number;
 }
 
-export interface NotificationItem {
-  _id: string;
-  recipient: string;
-  title: string;
-  message: string;
-  type: 'booking' | 'payment' | 'live_class' | 'course' | 'assignment' | 'subscription' | 'system';
-  link?: string;
-  isRead: boolean;
-  createdAt: string;
-}
-
 export interface SubscriptionPlan {
   id: 'basic' | 'premium' | 'pro';
   name: string;
@@ -284,25 +498,6 @@ export interface SubscriptionPlan {
     priorityDiscovery: boolean;
     analyticsEnabled: boolean;
   };
-}
-
-export interface LearnerProfile {
-  _id?: string;
-  user?: User;
-  savedCourses?: any[];
-  savedTeachers?: any[];
-  savedVideos?: any[];
-  phone?: string;
-  location?: string;
-  educationalBackground?: string;
-  currentProfession?: string;
-  skillsInterestedIn?: string[];
-  currentSkillLevel?: 'beginner' | 'intermediate' | 'advanced';
-  learningGoals?: string;
-  preferredLearningMode?: 'online' | 'hybrid' | 'offline';
-  preferredLanguages?: string[];
-  availableDays?: string[];
-  availableTimings?: string;
 }
 
 export interface DemoBooking {
@@ -324,4 +519,3 @@ export interface DemoBooking {
   completedAt?: string;
   createdAt: string;
 }
-

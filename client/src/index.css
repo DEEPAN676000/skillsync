@@ -2,9 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-cream: #F7F0E5;
+  --bg-canvas: #FFFDF8;
+  --ink: #292523;
+  --learner: #2F5D46;
+  --learner-bg: #A9B99C;
+  --learner-hover: #95A687;
+  --teacher: #D98778;
+  --teacher-deep: #702F40;
+  --mustard: #E9C66D;
+  --status-success-bg: #DCFCE7;
+  --status-success-text: #166534;
+  --status-pending-bg: #FEF3C7;
+  --status-pending-text: #92400E;
+  --status-error-bg: #FEE2E2;
+  --status-error-text: #991B1B;
+  --status-info-bg: #DBEAFE;
+  --status-info-text: #1E40AF;
+  --status-neutral-bg: #F3F4F6;
+  --status-neutral-text: #374151;
+}
+
 @layer base {
+  html, body {
+    overflow-x: hidden;
+  }
+
   body {
-    @apply bg-cream text-ink font-sans antialiased;
+    @apply bg-cream text-ink font-sans antialiased text-base;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     background-color: #F7F0E5;
     background-image: 
@@ -16,6 +42,24 @@
 
   h1, h2, h3, h4 {
     @apply font-display tracking-tight text-ink;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2.5px solid #702F40;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -40,7 +84,6 @@
 /* Editorial & Handmade Scrapbook Utilities                       */
 /* ------------------------------------------------------------- */
 
-/* Gingham fabric pattern backgrounds */
 .bg-gingham-sage {
   background-color: #F7F0E5;
   background-image: 
@@ -65,7 +108,6 @@
   background-size: 20px 20px;
 }
 
-/* Handmade scrapbook card */
 .scrapbook-card {
   background-color: #FFFDF8;
   border: 2px solid #292523;
@@ -90,7 +132,6 @@
   box-shadow: 4px 4px 0px #D98778;
 }
 
-/* Washi tape decorative strips */
 .tape-strip {
   position: relative;
 }
@@ -101,7 +142,7 @@
   left: 20%;
   width: 65px;
   height: 20px;
-  background-color: rgba(233, 198, 109, 0.9); /* mustard tape */
+  background-color: rgba(233, 198, 109, 0.9);
   border-left: 2px dashed rgba(41, 37, 35, 0.35);
   border-right: 2px dashed rgba(41, 37, 35, 0.35);
   transform: rotate(-2.5deg);
@@ -124,7 +165,6 @@
   transform: rotate(1deg);
 }
 
-/* Typography styles */
 .font-bungee {
   font-family: 'Bungee', sans-serif;
   letter-spacing: 0.02em;
@@ -148,7 +188,6 @@
   letter-spacing: 0.05em;
 }
 
-/* Museum placard label */
 .museum-placard {
   font-family: 'Space Grotesk', monospace;
   text-transform: uppercase;
@@ -163,7 +202,6 @@
   align-items: center;
 }
 
-/* Solid Heading Highlight Marker */
 .highlighter-sage {
   background: linear-gradient(180deg, transparent 65%, #CAD5C1 65%);
 }
@@ -176,13 +214,13 @@
   background: linear-gradient(180deg, transparent 65%, #E8ABA0 65%);
 }
 
-/* Handmade Studio Action Buttons */
 .btn-studio {
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 700;
   border: 2px solid #292523;
   box-shadow: 3px 3px 0px #292523;
   transition: all 0.15s ease;
+  min-height: 44px;
 }
 .btn-studio:hover {
   transform: translate(-1.5px, -1.5px);
@@ -201,6 +239,7 @@
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 700;
   transition: all 0.15s ease;
+  min-height: 44px;
 }
 .btn-learner:hover {
   background-color: #95A687;
@@ -220,6 +259,7 @@
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 700;
   transition: all 0.15s ease;
+  min-height: 44px;
 }
 .btn-teacher:hover {
   background-color: #C87262;

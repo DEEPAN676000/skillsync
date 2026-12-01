@@ -5,47 +5,88 @@ import {
   Users,
   Sparkles,
   Radio,
-  LogIn,
   LayoutDashboard,
-  User as UserIcon,
   ChevronDown,
   LogOut,
   Menu,
   X,
   Compass,
   GraduationCap,
+  ArrowLeftRight,
+  RotateCcw,
+  Bell,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.js';
+import { useNotifications } from '../../context/NotificationContext.js';
+import { useToast } from '../../context/ToastContext.js';
 import { NotificationBell } from './NotificationBell.js';
+import { DemoBanner } from './DemoBanner.js';
 
 export const Navbar: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { user, activeRole, switchRole, logout, resetDemoData } = useAuth();
+  const { otherRoleUnreadCount } = useNotifications();
+  const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
 
   const isActive = (path: string) => location.pathname === path;
+  const isTeacherMode = Boolean(user && activeRole === 'teacher');
 
   const handleLogout = () => {
     logout();
-    navigate('/');
     setUserDropdownOpen(false);
+    setMobileMenuOpen(false);
+    showToast('Logged out successfully', 'info');
+    navigate('/');
+  };
+
+  const handleResetDemo = () => {
+    if (window.confirm('Reset all demo data to initial sample state?')) {
+      resetDemoData();
+      setUserDropdownOpen(false);
+      setMobileMenuOpen(false);
+      showToast('Demo data reset', 'info');
+      navigate('/');
+    }
   };
 
   const getDashboardLink = () => {
     if (!user) return '/login';
-    if (user.role === 'admin') return '/dashboard/admin';
-    if (user.role === 'teacher') return '/dashboard/teacher';
-    return '/dashboard/learner';
+    return activeRole === 'teacher' ? '/dashboard/teacher' : '/dashboard/learner';
   };
+
+  const handleSwitchOrBecomeOtherRole = () => {
+    if (!user) return;
+    const targetRole = activeRole === 'learner' ? 'teacher' : 'learner';
+    const hasTargetProfile =
+      targetRole === 'teacher' ? Boolean(user.teacherProfile) : Boolean(user.learnerProfile);
+
+    if (hasTargetProfile) {
+      switchRole(targetRole);
+      showToast(
+        targetRole === 'teacher' ? 'Switched to Teacher mode' : 'Switched to Learner mode',
+        'success'
+      );
+      navigate(targetRole === 'teacher' ? '/dashboard/teacher' : '/dashboard/learner');
+    } else {
+      navigate(targetRole === 'teacher' ? '/register/teacher' : '/register/learner');
+    }
+    setUserDropdownOpen(false);
+    setMobileMenuOpen(false);
+  };
+
+  const becomeLabel = isTeacherMode ? 'Become a Learner' : 'Become a Teacher';
+  const myDashboardLabel = isTeacherMode ? 'My Teacher Dashboard' : 'My Learner Dashboard';
 
   return (
     <header className="sticky top-0 z-40 w-full bg-[#F7F0E5]/95 backdrop-blur-md border-b-2 border-ink transition-all">
+      <DemoBanner />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-20">
-          {/* Brand Logo: Clean Studio Mark */}
-          <Link to="/" className="flex items-center gap-3 group">
+        <div className="flex items-center justify-between h-16 sm:h-20 gap-3">
+          {/* Brand Logo: returns to entry page explicitly */}
+          <Link to="/?view=entry" className="flex items-center gap-2.5 group shrink-0">
             <div className="w-10 h-10 bg-burgundy border-2 border-ink shadow-brutal-sm flex items-center justify-center text-softwhite group-hover:rotate-3 transition-transform">
               <span className="font-bungee text-lg text-mustard">S</span>
             </div>
@@ -54,110 +95,142 @@ export const Navbar: React.FC = () => {
                 <span className="font-bungee text-xl tracking-tight text-ink group-hover:text-burgundy transition-colors">
                   SKILLSYNC
                 </span>
-                <span className="px-1.5 py-0.5 text-[9px] font-mono uppercase bg-mustard border border-ink text-ink font-bold tracking-wider -rotate-1 shadow-brutal-sm">
-                  ATELIER
+                <span className="px-1.5 py-0.5 text-[9px] font-mono uppercase bg-mustard border border-ink text-ink font-bold tracking-wider -rotate-1 shadow-brutal-sm hidden sm:inline-block">
+                  STUDIO
                 </span>
               </div>
-              <span className="text-[10px] font-mono tracking-wider uppercase text-ink-muted">
-                Creative Learning Studio
+              <span className="text-[10px] font-mono tracking-wider uppercase text-ink-muted hidden sm:block">
+                Learn & Teach Skills
               </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2 font-mono text-xs uppercase tracking-wider font-bold">
-            <Link
-              to="/explore"
-              className={`px-3 py-2 border transition flex items-center gap-1.5 ${
-                isActive('/explore')
-                  ? 'bg-sage text-ink border-ink shadow-brutal-sm -rotate-1'
-                  : 'border-transparent text-ink hover:bg-[#EFE4D2] hover:border-ink/40'
-              }`}
-            >
-              <Palette className="w-3.5 h-3.5 text-ink" />
-              Gallery
-            </Link>
-            <Link
-              to="/teachers"
-              className={`px-3 py-2 border transition flex items-center gap-1.5 ${
-                isActive('/teachers')
-                  ? 'bg-terracotta text-softwhite border-ink shadow-brutal-sm rotate-1'
-                  : 'border-transparent text-ink hover:bg-[#EFE4D2] hover:border-ink/40'
-              }`}
-            >
-              <Users className="w-3.5 h-3.5 text-ink" />
-              Resident Artists
-            </Link>
+          {/* Desktop Navigation Links — Strict Role Separation */}
+          <nav
+            aria-label="Main navigation"
+            className="hidden lg:flex items-center gap-2 font-mono text-xs uppercase tracking-wider font-bold"
+          >
+            {/* Find Teachers: Learner / Guest ONLY (hidden in Teacher Mode) */}
+            {!isTeacherMode && (
+              <Link
+                to="/teachers"
+                className={`px-3.5 py-2 border transition flex items-center gap-1.5 min-h-[40px] ${
+                  isActive('/teachers')
+                    ? 'bg-[#2F5D46] text-softwhite border-ink shadow-brutal-sm'
+                    : 'border-transparent text-ink hover:bg-[#EFE4D2] hover:border-ink/40'
+                }`}
+              >
+                <Users className="w-3.5 h-3.5" />
+                Find Teachers
+              </Link>
+            )}
+
+            {/* Reels: Both roles */}
             <Link
               to="/showcase"
-              className={`px-3 py-2 border transition flex items-center gap-1.5 ${
-                isActive('/showcase')
-                  ? 'bg-mustard text-ink border-ink shadow-brutal-sm -rotate-1'
+              className={`px-3.5 py-2 border transition flex items-center gap-1.5 min-h-[40px] ${
+                isActive('/showcase') || isActive('/reels')
+                  ? 'bg-mustard text-ink border-ink shadow-brutal-sm'
                   : 'border-transparent text-ink hover:bg-[#EFE4D2] hover:border-ink/40'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5 text-burgundy" />
-              Graffiti Wall
+              Reels
             </Link>
+
+            {/* Live: Both roles */}
             <Link
               to="/live"
-              className={`px-3 py-2 border transition flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 border transition flex items-center gap-1.5 min-h-[40px] ${
                 isActive('/live')
-                  ? 'bg-burgundy text-softwhite border-ink shadow-brutal-sm rotate-1'
+                  ? isTeacherMode
+                    ? 'bg-terracotta text-softwhite border-ink shadow-brutal-sm'
+                    : 'bg-burgundy text-softwhite border-ink shadow-brutal-sm'
                   : 'border-transparent text-ink hover:bg-[#EFE4D2] hover:border-ink/40'
               }`}
             >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-terracotta opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-terracotta"></span>
-              </span>
-              Live Ateliers
+              <Radio className="w-3.5 h-3.5 text-terracotta" />
+              Live
             </Link>
+
+            {/* Courses: Learner / Guest only */}
+            {!isTeacherMode && (
+              <Link
+                to="/explore"
+                className={`px-3.5 py-2 border transition flex items-center gap-1.5 min-h-[40px] ${
+                  isActive('/explore')
+                    ? 'bg-[#2F5D46] text-softwhite border-ink shadow-brutal-sm'
+                    : 'border-transparent text-ink hover:bg-[#EFE4D2] hover:border-ink/40'
+                }`}
+              >
+                <Palette className="w-3.5 h-3.5" />
+                Courses
+              </Link>
+            )}
           </nav>
 
-          {/* Action CTAs & Auth Controls */}
+          {/* Action CTAs: Notifications, Dashboard, Profile Menu */}
           <div className="hidden md:flex items-center gap-2.5">
             {user ? (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 <NotificationBell />
 
                 <Link
                   to={getDashboardLink()}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-ink bg-sage border-2 border-ink shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] transition"
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl font-mono text-xs font-bold uppercase tracking-wider border-2 border-ink shadow-brutal-sm transition ${
+                    isTeacherMode
+                      ? 'bg-terracotta text-softwhite hover:bg-terracotta-hover'
+                      : 'bg-[#2F5D46] text-softwhite hover:bg-[#244A37]'
+                  }`}
                 >
-                  <LayoutDashboard className="w-4 h-4 text-ink" />
-                  Dashboard
+                  <LayoutDashboard className="w-4 h-4" />
+                  <span>{isTeacherMode ? 'Teacher Dashboard' : 'Learner Dashboard'}</span>
                 </Link>
 
-                {/* User Dropdown */}
+                {/* Profile Icon & Account Menu (with Become a Learner / Become a Teacher) */}
                 <div className="relative">
                   <button
+                    type="button"
+                    aria-label="Open profile menu"
+                    aria-expanded={userDropdownOpen}
                     onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                    className="flex items-center gap-2 p-1 bg-softwhite border-2 border-ink shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] transition"
+                    className="relative flex items-center gap-1.5 p-1 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl shadow-brutal-sm hover:bg-cream-dark transition"
                   >
                     <img
                       src={user.avatar}
-                      alt={user.name}
-                      className="w-8 h-8 object-cover border border-ink"
+                      alt={user.fullName}
+                      className="w-8 h-8 rounded-lg object-cover border border-ink"
                     />
-                    <ChevronDown className="w-3.5 h-3.5 text-ink" />
+                    <ChevronDown className="w-3.5 h-3.5 text-ink mr-1" />
+                    {otherRoleUnreadCount > 0 && (
+                      <span
+                        title="Unread notifications in your other role"
+                        className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-mustard border border-ink"
+                      />
+                    )}
                   </button>
 
                   {userDropdownOpen && (
                     <div
-                      className="absolute right-0 mt-2 w-64 bg-softwhite border-2 border-ink shadow-brutal-lg z-50 py-3 divide-y-2 divide-ink/10"
+                      className="absolute right-0 mt-2 w-64 bg-softwhite border-2 border-ink rounded-2xl shadow-brutal-lg z-50 py-3 divide-y-2 divide-ink/10"
                       onMouseLeave={() => setUserDropdownOpen(false)}
                     >
                       <div className="px-4 pb-2.5">
                         <div className="flex items-center justify-between mb-1">
                           <span className="text-[10px] font-mono uppercase tracking-widest text-ink-muted">
-                            Account
+                            Signed in as
                           </span>
-                          <span className="px-1.5 py-0.2 font-mono text-[9px] font-bold uppercase bg-mustard border border-ink text-ink">
-                            {user.role}
+                          <span
+                            className={`px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase border border-ink ${
+                              isTeacherMode
+                                ? 'bg-terracotta text-softwhite'
+                                : 'bg-[#2F5D46] text-softwhite'
+                            }`}
+                          >
+                            {activeRole}
                           </span>
                         </div>
-                        <p className="text-sm font-bold text-ink truncate">{user.name}</p>
+                        <p className="text-sm font-bold text-ink truncate">{user.fullName}</p>
                         <p className="text-xs font-mono text-ink-muted truncate">{user.email}</p>
                       </div>
 
@@ -165,27 +238,51 @@ export const Navbar: React.FC = () => {
                         <Link
                           to={getDashboardLink()}
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-1.5 font-mono text-xs font-bold text-ink hover:bg-sage transition"
+                          className="flex items-center gap-2.5 px-4 py-2 font-mono text-xs font-bold text-ink hover:bg-cream transition"
                         >
-                          <LayoutDashboard className="w-4 h-4 text-ink" />
-                          Enter Atelier
+                          <LayoutDashboard className="w-4 h-4" />
+                          {myDashboardLabel}
                         </Link>
-                        {user.role === 'teacher' && (
-                          <Link
-                            to={`/teachers/${user.id}`}
-                            onClick={() => setUserDropdownOpen(false)}
-                            className="flex items-center gap-2.5 px-4 py-1.5 font-mono text-xs font-bold text-ink hover:bg-terracotta hover:text-softwhite transition"
-                          >
-                            <UserIcon className="w-4 h-4" />
-                            Artist Profile
-                          </Link>
-                        )}
+
+                        <button
+                          type="button"
+                          onClick={handleSwitchOrBecomeOtherRole}
+                          className="w-full flex items-center justify-between px-4 py-2 font-mono text-xs font-bold text-ink hover:bg-cream transition text-left"
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <ArrowLeftRight className="w-4 h-4 text-burgundy" />
+                            {becomeLabel}
+                          </span>
+                          {otherRoleUnreadCount > 0 && (
+                            <span className="px-1.5 py-0.5 rounded-full bg-mustard border border-ink text-[10px]">
+                              {otherRoleUnreadCount}
+                            </span>
+                          )}
+                        </button>
+
+                        <Link
+                          to="/notifications"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2 font-mono text-xs font-bold text-ink hover:bg-cream transition"
+                        >
+                          <Bell className="w-4 h-4" />
+                          Notifications
+                        </Link>
                       </div>
 
-                      <div className="pt-2 px-3">
+                      <div className="pt-2 px-3 space-y-2">
                         <button
+                          type="button"
+                          onClick={handleResetDemo}
+                          className="w-full flex items-center justify-center gap-2 py-2 font-mono text-xs font-bold text-ink bg-cream hover:bg-mustard transition border border-ink rounded-lg"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          Reset Demo Data
+                        </button>
+                        <button
+                          type="button"
                           onClick={handleLogout}
-                          className="w-full flex items-center justify-center gap-2 py-1.5 font-mono text-xs font-bold text-softwhite bg-ink hover:bg-burgundy transition border border-ink"
+                          className="w-full flex items-center justify-center gap-2 py-2 font-mono text-xs font-bold text-softwhite bg-ink hover:bg-burgundy transition border border-ink rounded-lg"
                         >
                           <LogOut className="w-3.5 h-3.5" />
                           Log Out
@@ -196,26 +293,26 @@ export const Navbar: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <Link
                   to="/login"
-                  className="px-3 py-2 font-mono text-xs font-bold uppercase tracking-wider text-ink hover:bg-[#EFE4D2] border border-ink/40 transition"
+                  className="px-3.5 py-2 min-h-[44px] inline-flex items-center font-mono text-xs font-bold uppercase tracking-wider text-ink hover:bg-[#EFE4D2] border-2 border-ink/40 rounded-xl transition"
                 >
-                  Enter Atelier
+                  Log In
                 </Link>
                 <Link
                   to="/register/teacher"
-                  className="px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-softwhite bg-terracotta border-2 border-ink shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-brutal transition flex items-center gap-1.5"
+                  className="px-3.5 py-2 min-h-[44px] rounded-xl font-mono text-xs font-bold uppercase tracking-wider text-softwhite bg-terracotta border-2 border-ink shadow-brutal-sm hover:translate-y-[-1px] transition flex items-center gap-1.5"
                 >
-                  <GraduationCap className="w-3.5 h-3.5" />
-                  Start Teaching
+                  <GraduationCap className="w-4 h-4" />
+                  Teach
                 </Link>
                 <Link
-                  to="/join"
-                  className="px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-ink bg-sage border-2 border-ink shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-brutal transition flex items-center gap-1.5"
+                  to="/register/learner"
+                  className="px-3.5 py-2 min-h-[44px] rounded-xl font-mono text-xs font-bold uppercase tracking-wider text-softwhite bg-[#2F5D46] border-2 border-ink shadow-brutal-sm hover:translate-y-[-1px] transition flex items-center gap-1.5"
                 >
-                  <Compass className="w-3.5 h-3.5" />
-                  Join Atelier
+                  <Compass className="w-4 h-4" />
+                  Learn
                 </Link>
               </div>
             )}
@@ -225,9 +322,11 @@ export const Navbar: React.FC = () => {
           <div className="flex lg:hidden items-center gap-2">
             {user && <NotificationBell />}
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 border-2 border-ink bg-softwhite text-ink shadow-brutal-sm hover:bg-mustard transition"
+              className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center border-2 border-ink rounded-xl bg-softwhite text-ink shadow-brutal-sm hover:bg-mustard transition"
               aria-label="Toggle Navigation Menu"
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -235,41 +334,45 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Drawer Menu — Strict Role Separation */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t-2 border-ink bg-[#F7F0E5] px-4 pt-3 pb-6 space-y-2.5 shadow-brutal-xl">
-          <Link
-            to="/explore"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-2 px-3 py-2.5 font-mono text-xs uppercase font-bold text-ink hover:bg-sage border border-ink bg-softwhite"
-          >
-            <Palette className="w-4 h-4 text-burgundy" />
-            Gallery
-          </Link>
-          <Link
-            to="/teachers"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-2 px-3 py-2.5 font-mono text-xs uppercase font-bold text-ink hover:bg-terracotta hover:text-softwhite border border-ink bg-softwhite"
-          >
-            <Users className="w-4 h-4 text-terracotta" />
-            Resident Artists
-          </Link>
+          {!isTeacherMode && (
+            <Link
+              to="/teachers"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 px-3 py-3 min-h-[44px] font-mono text-xs uppercase font-bold text-ink border-2 border-ink rounded-xl bg-softwhite"
+            >
+              <Users className="w-4 h-4 text-[#2F5D46]" />
+              Find Teachers
+            </Link>
+          )}
           <Link
             to="/showcase"
             onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-2 px-3 py-2.5 font-mono text-xs uppercase font-bold text-ink hover:bg-mustard border border-ink bg-softwhite"
+            className="flex items-center gap-2 px-3 py-3 min-h-[44px] font-mono text-xs uppercase font-bold text-ink border-2 border-ink rounded-xl bg-softwhite"
           >
             <Sparkles className="w-4 h-4 text-burgundy" />
-            Graffiti Wall
+            Reels
           </Link>
           <Link
             to="/live"
             onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-2 px-3 py-2.5 font-mono text-xs uppercase font-bold text-ink hover:bg-burgundy hover:text-softwhite border border-ink bg-softwhite"
+            className="flex items-center gap-2 px-3 py-3 min-h-[44px] font-mono text-xs uppercase font-bold text-ink border-2 border-ink rounded-xl bg-softwhite"
           >
             <Radio className="w-4 h-4 text-terracotta" />
-            Live Ateliers
+            Live
           </Link>
+          {!isTeacherMode && (
+            <Link
+              to="/explore"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 px-3 py-3 min-h-[44px] font-mono text-xs uppercase font-bold text-ink border-2 border-ink rounded-xl bg-softwhite"
+            >
+              <Palette className="w-4 h-4 text-[#2F5D46]" />
+              Courses
+            </Link>
+          )}
 
           <div className="pt-3 border-t border-ink/20 flex flex-col gap-2">
             {!user ? (
@@ -277,23 +380,23 @@ export const Navbar: React.FC = () => {
                 <Link
                   to="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center py-2.5 font-mono text-xs uppercase font-bold text-ink bg-[#EFE4D2] border border-ink"
+                  className="w-full text-center py-3 min-h-[44px] font-mono text-xs uppercase font-bold text-ink bg-softwhite border-2 border-ink rounded-xl"
                 >
-                  Enter Atelier
+                  Log In
                 </Link>
                 <Link
                   to="/register/teacher"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center py-2.5 font-mono text-xs uppercase font-bold text-softwhite bg-terracotta border-2 border-ink shadow-brutal-sm"
+                  className="w-full text-center py-3 min-h-[44px] font-mono text-xs uppercase font-bold text-softwhite bg-terracotta border-2 border-ink rounded-xl shadow-brutal-sm"
                 >
                   Start Teaching
                 </Link>
                 <Link
-                  to="/join"
+                  to="/register/learner"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center py-2.5 font-mono text-xs uppercase font-bold text-ink bg-sage border-2 border-ink shadow-brutal-sm"
+                  className="w-full text-center py-3 min-h-[44px] font-mono text-xs uppercase font-bold text-softwhite bg-[#2F5D46] border-2 border-ink rounded-xl shadow-brutal-sm"
                 >
-                  Join Atelier
+                  Start Learning
                 </Link>
               </>
             ) : (
@@ -301,16 +404,30 @@ export const Navbar: React.FC = () => {
                 <Link
                   to={getDashboardLink()}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center py-2.5 font-mono text-xs uppercase font-bold text-ink bg-sage border-2 border-ink"
+                  className={`w-full text-center py-3 min-h-[44px] font-mono text-xs uppercase font-bold border-2 border-ink rounded-xl ${
+                    isTeacherMode ? 'bg-terracotta text-softwhite' : 'bg-[#2F5D46] text-softwhite'
+                  }`}
                 >
-                  Dashboard
+                  {myDashboardLabel}
                 </Link>
                 <button
-                  onClick={() => {
-                    handleLogout();
-                    setMobileMenuOpen(false);
-                  }}
-                  className="w-full py-2 font-mono text-xs uppercase font-bold text-softwhite bg-ink border border-ink"
+                  type="button"
+                  onClick={handleSwitchOrBecomeOtherRole}
+                  className="w-full text-center py-3 min-h-[44px] font-mono text-xs uppercase font-bold text-ink bg-softwhite border-2 border-ink rounded-xl"
+                >
+                  {becomeLabel}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetDemo}
+                  className="w-full text-center py-3 min-h-[44px] font-mono text-xs uppercase font-bold text-ink bg-mustard border-2 border-ink rounded-xl"
+                >
+                  Reset Demo Data
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full text-center py-3 min-h-[44px] font-mono text-xs uppercase font-bold text-softwhite bg-ink border-2 border-ink rounded-xl"
                 >
                   Log Out
                 </button>
@@ -322,4 +439,3 @@ export const Navbar: React.FC = () => {
     </header>
   );
 };
-export default Navbar;

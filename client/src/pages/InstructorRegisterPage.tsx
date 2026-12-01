@@ -1,1098 +1,1865 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext.js';
-import API from '../services/api.js';
+import { useNavigate, Link } from 'react-router-dom';
 import {
   GraduationCap,
-  Briefcase,
-  User,
-  BookOpen,
-  FileText,
-  CheckCircle,
-  Clock,
-  AlertCircle,
-  Plus,
-  Trash2,
+  Sparkles,
   ArrowRight,
   ArrowLeft,
-  Sparkles,
+  Eye,
+  EyeOff,
+  CheckCircle2,
   ShieldCheck,
-  Upload,
-  Info,
-  DollarSign,
-  Globe,
-  Video,
+  Plus,
+  Trash2,
+  RefreshCw,
+  Loader2,
+  AlertCircle,
+  Edit2,
+  X,
+  Film,
+  Image as ImageIcon,
 } from 'lucide-react';
-import { EducationItem, ApplicationDocument } from '../types/index.js';
+import { useAuth } from '../context/AuthContext.js';
+import { useToast } from '../context/ToastContext.js';
+import storageService from '../services/storageService.js';
+import sessionMedia from '../services/sessionMedia.js';
+import { ALL_SKILLS_LIST } from '../mockData/index.js';
+import { KYCStatus, TeacherCertificate, PortfolioItem, CertificateAICheckResult } from '../types/index.js';
+import {
+  calculateAge,
+  formatCurrencyINR,
+  formatDateIST,
+  getPasswordStrength,
+  isValidEmail,
+  isValidFullName,
+  isValidIndianPhone,
+  isValidPassword,
+  maskAadhaarRef,
+} from '../utils/formatters.js';
+import { Stepper } from '../components/common/Stepper.js';
+import { FormField } from '../components/common/FormField.js';
+import { FileUpload, UploadedFileMeta } from '../components/common/FileUpload.js';
+import { StatusPill } from '../components/common/StatusPill.js';
+import { Button } from '../components/common/Button.js';
+import { Modal } from '../components/common/Modal.js';
+
+const DRAFT_KEY = 'skillsync_teacher_draft';
+
+const CERT_TYPES = [
+  'Educational Certificates',
+  'Professional Certificates',
+  'Course Completion Certificates',
+  'Dance Certificates',
+  'Music Certificates',
+  'Workshop Certificates',
+  'Experience Certificates',
+  'Other Supporting Documents',
+];
+
+const DAYS_LIST = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const LANGUAGES_LIST = ['English', 'Hindi', 'Tamil', 'Kannada', 'Marathi', 'Telugu', 'Bengali', 'Malayalam'];
 
 export const InstructorRegisterPage: React.FC = () => {
-  const { user, login } = useAuth();
+  const { user, refreshUser } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-
-  // If already applied or existing status
-  const [existingStatus, setExistingStatus] = useState<string | null>(null);
-  const [adminNote, setAdminNote] = useState<string>('');
-  const [loadingStatus, setLoadingStatus] = useState(true);
-
-  // Multi-Step Progress State (Steps 1 through 4 corresponding directly to requested sections)
-  const [currentStep, setCurrentStep] = useState(1);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
-  const [successMsg, setSuccessMsg] = useState('');
-  const [demoSuccessMsg, setDemoSuccessMsg] = useState('');
-
-  // Section 1: Account Information
-  const [personalInfo, setPersonalInfo] = useState({
-    fullName: user?.name || '',
-    email: user?.email || '',
-    password: '',
-    phone: user?.phone || '',
-    dob: '1990-05-15',
-    gender: 'Female',
-    location: '',
-    avatar: user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300',
-    intro: user?.bio || '',
-  });
-
-  // Section 2: Professional Background
-  const [experience, setExperience] = useState({
-    totalYears: 5,
-    currentRole: 'Master Artist & Instructor',
-    company: 'Independent Studio Atelier',
-    teachingExperience: '7+ years conducting workshops, masterclasses and 1-on-1 private apprenticeships.',
-    experienceSummary: 'Concert and exhibition background with focused mentorship in fine craft and technical precision.',
-  });
-
-  const [educationList, setEducationList] = useState<EducationItem[]>([
-    {
-      degree: "Master's Degree",
-      fieldOfStudy: 'Fine Arts / Music Performance',
-      institution: 'State Academy of Arts',
-      graduationYear: new Date().getFullYear() - 5,
-      grade: 'Distinction',
-    },
-  ]);
-
-  // Section 3: Teaching Portfolio & Credentials
-  const [portfolio, setPortfolio] = useState({
-    previousWorkSummary: 'Exhibited in international galleries and performed with municipal philharmonic chamber groups.',
-    portfolioUrl: 'https://portfolio.elenarostova.studio',
-    socialUrl: 'https://instagram.com/elena_atelier',
-    certificates: 'State Conservatory Diploma, International Master Mentor Certification',
-  });
-
-  const [documents, setDocuments] = useState<ApplicationDocument[]>([
-    {
-      documentType: 'resume',
-      title: 'Curriculum Vitae / Resume',
-      fileUrl: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
-      fileName: 'Instructor_CV.pdf',
-      uploadedAt: new Date().toISOString(),
-    },
-  ]);
-
-  // Section 4: Teaching Preferences & Rates
-  const [teachingInfo, setTeachingInfo] = useState({
-    primarySkills: ['Violin Technique', 'Acoustic Bowing'],
-    secondarySkills: ['Music Theory', 'Ear Training'],
-    sampleCourseTitle: 'Mastering the Violin: Posture to Expressive Vibrato',
-    sampleCourseDescription: 'Comprehensive step-by-step masterclass covering ergonomic posture, intonation, and tone.',
-    targetAudience: 'Beginners & intermediate practitioners',
-    teachingMode: 'online' as 'online' | 'hybrid' | 'offline',
-    preferredLanguages: ['English', 'Italian'],
-    availableDays: 'Monday, Wednesday, Friday, Saturday',
-    preferredTimings: 'Afternoon & Evening (2 PM - 7 PM)',
-    classDuration: '60 minutes',
-    expectedHourlyRate: 1200,
-  });
-
-  const [newPrimarySkill, setNewPrimarySkill] = useState('');
-  const [newSecondarySkill, setNewSecondarySkill] = useState('');
-  const [declarationAgreed, setDeclarationAgreed] = useState(true);
-
-  // DEMO PASS AUTOFILL: MASTER TEACHER (ELENA ROSTOVA)
-  const handleAutofillTeacher = () => {
-    setExistingStatus(null);
-    setPersonalInfo({
-      fullName: 'Elena Rostova',
-      email: 'elena.violin@skillsync.com',
-      password: 'password123',
-      phone: '+91 98111 22334',
-      dob: '1990-05-15',
-      gender: 'Female',
-      location: 'Vienna, Austria',
-      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=300',
-      intro: 'Concert Violinist & Master Music Educator with over 12 years of performance and conservatory mentorship experience.',
-    });
-    setExperience({
-      totalYears: 12,
-      currentRole: 'Concertmaster & Senior Music Educator',
-      company: 'Vienna Chamber Philharmonic',
-      teachingExperience: '12+ years conducting violin masterclasses worldwide, conservatory auditions prep, and 1-on-1 ateliers.',
-      experienceSummary: 'Former lead soloist with European orchestras, passionate about teaching ergonomic posture and authentic vibrato.',
-    });
-    setEducationList([
-      {
-        degree: 'Master of Music',
-        fieldOfStudy: 'Violin Performance',
-        institution: 'The Juilliard School',
-        graduationYear: 2014,
-        grade: 'Distinction',
-      },
-      {
-        degree: 'Bachelor of Arts',
-        fieldOfStudy: 'Music Theory & Pedagogy',
-        institution: 'Royal Academy of Music',
-        graduationYear: 2012,
-        grade: 'First Class',
-      },
-    ]);
-    setPortfolio({
-      previousWorkSummary: 'Lead violin on 6 recorded chamber albums; performed over 300 international concerts across Europe and Asia.',
-      portfolioUrl: 'https://elena-rostova.music',
-      socialUrl: 'https://instagram.com/elena_violin_atelier',
-      certificates: 'Juilliard Master Diploma, European String Teachers Association Fellow',
-    });
-    setTeachingInfo({
-      primarySkills: ['Violin Technique', 'Bowing Mastery', 'Classical Repertoire'],
-      secondarySkills: ['Music Theory', 'Ear Training', 'Audition Preparation'],
-      sampleCourseTitle: 'Mastering the Violin: Posture to Expressive Vibrato',
-      sampleCourseDescription: 'Comprehensive step-by-step masterclass covering ergonomic posture, tone production, and expressive vibrato.',
-      targetAudience: 'Beginner & intermediate violinists',
-      teachingMode: 'online',
-      preferredLanguages: ['English', 'German', 'Italian'],
-      availableDays: 'Monday, Wednesday, Friday, Saturday',
-      preferredTimings: 'Afternoon (2 PM - 6 PM)',
-      classDuration: '60 minutes',
-      expectedHourlyRate: 1500,
-    });
-    setDocuments([
-      {
-        documentType: 'resume',
-        title: 'Elena_Rostova_Curriculum_Vitae.pdf',
-        fileUrl: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
-        fileName: 'Elena_Rostova_CV.pdf',
-        uploadedAt: '2026-01-10T00:00:00.000Z',
-      },
-    ]);
-    setDeclarationAgreed(true);
-    setErrorMsg('');
-    setDemoSuccessMsg('Sample teacher details loaded! All fields across all sections are editable.');
-  };
 
   useEffect(() => {
-    if (searchParams.get('demo') === 'elena' || searchParams.get('autofill') === 'true') {
-      handleAutofillTeacher();
+    if (user && user.teacherProfile) {
+      navigate('/dashboard/teacher', { replace: true });
     }
-  }, [searchParams]);
+  }, [user, navigate]);
 
-  // Check if current user has an application
+  const isAddingRoleToExisting = Boolean(user && !user.teacherProfile);
+
+  const loadDraft = () => {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  };
+  const draft = !isAddingRoleToExisting ? loadDraft() : null;
+
+  // Steps 1..6 + Step 7 = Final Review & Submit
+  const [step, setStep] = useState<number>(isAddingRoleToExisting ? 3 : draft?.step || 1);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Step 1: Personal Info
+  const [fullName, setFullName] = useState(user?.fullName || draft?.fullName || '');
+  const [email, setEmail] = useState(user?.email || draft?.email || '');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [phone, setPhone] = useState(user?.phone || draft?.phone || '');
+  const [dob, setDob] = useState(user?.dob || draft?.dob || '');
+  const [location, setLocation] = useState(user?.location || draft?.location || '');
+  const [avatarFile, setAvatarFile] = useState<UploadedFileMeta | null>(draft?.avatarFile || null);
+  const [bio, setBio] = useState(user?.bio || draft?.bio || '');
+
+  // Step 2: Identity Verification (KYC + Email/Phone demo OTP 123456)
+  const [emailVerified, setEmailVerified] = useState(Boolean(user?.emailVerified));
+  const [emailCodeSent, setEmailCodeSent] = useState(false);
+  const [emailOtp, setEmailOtp] = useState('');
+  const [phoneVerified, setPhoneVerified] = useState(Boolean(user?.phoneVerified));
+  const [phoneCodeSent, setPhoneCodeSent] = useState(false);
+  const [phoneOtp, setPhoneOtp] = useState('');
+  const [aadhaarDigits, setAadhaarDigits] = useState('');
+  const [maskedIdRef, setMaskedIdRef] = useState(user?.maskedIdRef || '');
+  const [idDocFile, setIdDocFile] = useState<UploadedFileMeta | null>(null);
+  const [selfieFile, setSelfieFile] = useState<UploadedFileMeta | null>(null);
+  const [kycStatus, setKycStatus] = useState<KYCStatus>(user?.kycStatus || 'Not Started');
+  const [kycVerifying, setKycVerifying] = useState(false);
+
+  // Step 3: Teaching Information
+  const [skills, setSkills] = useState<string[]>(draft?.skills || ['Music']);
+  const [customSkill, setCustomSkill] = useState('');
+  const [experienceYears, setExperienceYears] = useState<string>(draft?.experienceYears || '3');
+  const [teachingExperience, setTeachingExperience] = useState(draft?.teachingExperience || '');
+  const [currentProfession, setCurrentProfession] = useState(draft?.currentProfession || '');
+  const [previousTeachingExperience, setPreviousTeachingExperience] = useState(draft?.previousTeachingExperience || '');
+  const [mode, setMode] = useState<'Online' | 'Offline' | 'Both'>(draft?.mode || 'Online');
+  const [languages, setLanguages] = useState<string[]>(draft?.languages || ['English']);
+  const [availableDays, setAvailableDays] = useState<string[]>(draft?.availableDays || ['Monday', 'Wednesday', 'Saturday']);
+  const [startTime, setStartTime] = useState(draft?.startTime || '10:00');
+  const [endTime, setEndTime] = useState(draft?.endTime || '19:00');
+  const [classDurationMinutes, setClassDurationMinutes] = useState<number>(draft?.classDurationMinutes || 60);
+
+  // Step 4: Certificates + Automatic AI-Assisted Preliminary Checking
+  const [certificates, setCertificates] = useState<TeacherCertificate[]>(draft?.certificates || []);
+  const [certName, setCertName] = useState('');
+  const [certOrg, setCertOrg] = useState('');
+  const [certDate, setCertDate] = useState('');
+  const [certType, setCertType] = useState(CERT_TYPES[0]);
+  const [certFile, setCertFile] = useState<UploadedFileMeta | null>(null);
+  const [certAiChecking, setCertAiChecking] = useState(false);
+  const [pendingCertAiCheck, setPendingCertAiCheck] = useState<CertificateAICheckResult | null>(null);
+  const [editingCertId, setEditingCertId] = useState<string | null>(null);
+  const [confirmRemoveCertId, setConfirmRemoveCertId] = useState<string | null>(null);
+
+  // Step 5: Portfolio
+  const [portfolio, setPortfolio] = useState<PortfolioItem[]>(draft?.portfolio || []);
+  const [portTitle, setPortTitle] = useState('');
+  const [portCategory, setPortCategory] = useState('Work image');
+  const [portCaption, setPortCaption] = useState('');
+  const [portFile, setPortFile] = useState<UploadedFileMeta | null>(null);
+  const [lightboxItem, setLightboxItem] = useState<PortfolioItem | null>(null);
+
+  // Step 6: Fees
+  const [pricePerClass, setPricePerClass] = useState<string>(draft?.pricePerClass || '600');
+  const [monthlyFee, setMonthlyFee] = useState<string>(draft?.monthlyFee || '1800');
+  const [hasFreeDemo, setHasFreeDemo] = useState<boolean>(draft?.hasFreeDemo ?? true);
+  const [demoDurationMinutes, setDemoDurationMinutes] = useState<15 | 30>(draft?.demoDurationMinutes || 30);
+
+  // Draft save (non-sensitive only)
   useEffect(() => {
-    const fetchApplication = async () => {
-      try {
-        if (!user) {
-          setLoadingStatus(false);
-          return;
-        }
-        const res = await API.get('/teachers/my-application');
-        if (res.data?.hasApplication && res.data?.verificationStatus) {
-          setExistingStatus(res.data.verificationStatus);
-          setAdminNote(res.data.adminDecisionNote || '');
-        }
-      } catch (err) {
-        console.warn('Could not fetch existing application', err);
-      } finally {
-        setLoadingStatus(false);
+    if (isAddingRoleToExisting || submitted) return;
+    try {
+      sessionStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({
+          step: Math.min(step, 6),
+          fullName,
+          email,
+          phone,
+          dob,
+          location,
+          avatarFile,
+          bio,
+          skills,
+          experienceYears,
+          teachingExperience,
+          currentProfession,
+          previousTeachingExperience,
+          mode,
+          languages,
+          availableDays,
+          startTime,
+          endTime,
+          classDurationMinutes,
+          certificates,
+          portfolio,
+          pricePerClass,
+          monthlyFee,
+          hasFreeDemo,
+          demoDurationMinutes,
+        })
+      );
+    } catch {
+      // ignore
+    }
+  }, [
+    step,
+    fullName,
+    email,
+    phone,
+    dob,
+    location,
+    avatarFile,
+    bio,
+    skills,
+    experienceYears,
+    teachingExperience,
+    currentProfession,
+    previousTeachingExperience,
+    mode,
+    languages,
+    availableDays,
+    startTime,
+    endTime,
+    classDurationMinutes,
+    certificates,
+    portfolio,
+    pricePerClass,
+    monthlyFee,
+    hasFreeDemo,
+    demoDurationMinutes,
+    isAddingRoleToExisting,
+    submitted,
+  ]);
+
+  useEffect(() => {
+    const isDirty = Boolean(fullName || bio || email) && !submitted;
+    const onUnload = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = '';
       }
     };
-    fetchApplication();
-  }, [user]);
+    window.addEventListener('beforeunload', onUnload);
+    return () => window.removeEventListener('beforeunload', onUnload);
+  }, [fullName, bio, email, submitted]);
 
-  // Education Helpers
-  const handleAddEducation = () => {
-    setEducationList([
-      ...educationList,
+  // Quick Demo Autofill (Sample unregistered teacher across all 6 steps)
+  const handleFillSampleTeacher = () => {
+    const rand = Math.floor(100 + Math.random() * 899);
+    setFullName('Kavya Nair');
+    setEmail(`kavya.teacher${rand}@skillsync.demo`);
+    setPassword('Teacher123');
+    setConfirmPassword('Teacher123');
+    setPhone(`98${Math.floor(10000000 + Math.random() * 89999999)}`);
+    setDob('1992-07-18');
+    setLocation('Bengaluru, Karnataka');
+    setBio('Classical Bharatanatyam and watercolor artist with 8 years of live workshop and 1-on-1 teaching experience.');
+
+    setEmailVerified(true);
+    setPhoneVerified(true);
+    setMaskedIdRef(`XXXX XXXX ${Math.floor(1000 + Math.random() * 8999)}`);
+    setIdDocFile({
+      mediaId: 'sample_tid',
+      fileName: 'teacher_id_doc.pdf',
+      fileType: 'application/pdf',
+      fileSize: 150000,
+    });
+    setSelfieFile({
+      mediaId: 'sample_tselfie',
+      fileName: 'teacher_selfie.jpg',
+      fileType: 'image/jpeg',
+      fileSize: 112000,
+    });
+    setKycStatus('Verified');
+
+    setSkills(['Bharatanatyam', 'Watercolor', 'Drawing']);
+    setExperienceYears('8');
+    setCurrentProfession('Dance & Visual Arts Educator');
+    setTeachingExperience('8 years teaching children and working professionals both online and in studio.');
+    setPreviousTeachingExperience('Lead faculty at Kala Studio Bengaluru for 5 years.');
+    setMode('Both');
+    setLanguages(['English', 'Hindi', 'Malayalam']);
+    setAvailableDays(['Tuesday', 'Thursday', 'Saturday', 'Sunday']);
+    setStartTime('09:00');
+    setEndTime('20:00');
+    setClassDurationMinutes(60);
+
+    setCertificates([
       {
-        degree: '',
-        fieldOfStudy: '',
-        institution: '',
-        graduationYear: new Date().getFullYear(),
-        grade: '',
+        id: 'cert_sample_1',
+        name: 'Nritya Praveen Classical Certificate',
+        issuingOrganization: 'Kalakshetra Arts Academy',
+        issueDate: '2016-05-12',
+        type: 'Dance Certificates',
+        fileName: 'nritya_praveen.pdf',
+        status: 'Verified',
+        aiCheck: {
+          status: 'Completed',
+          indicator: 'Unable to determine',
+          aiProbabilityEstimate: 14,
+          summary: 'Preliminary check found consistent layout and typography (Demo check).',
+          checkedAt: new Date().toISOString(),
+        },
+        uploadedAt: new Date().toISOString(),
       },
     ]);
+
+    setPortfolio([
+      {
+        id: 'port_sample_1',
+        title: 'Studio Movement Study',
+        type: 'image',
+        categoryTag: 'Performance video',
+        caption: 'Classical rhythm and posture workshop session.',
+        mediaUrl: 'https://images.unsplash.com/photo-1547153760-18fc86324498?auto=format&fit=crop&q=80&w=600',
+        createdAt: new Date().toISOString(),
+      },
+    ]);
+
+    setPricePerClass('550');
+    setMonthlyFee('1800');
+    setHasFreeDemo(true);
+    setDemoDurationMinutes(30);
+    setErrors({});
+    setFormError('');
+    showToast('Sample teacher details filled', 'success');
   };
 
-  const handleRemoveEducation = (index: number) => {
-    if (educationList.length > 1) {
-      setEducationList(educationList.filter((_, i) => i !== index));
-    }
-  };
+  const age = calculateAge(dob);
+  const strength = getPasswordStrength(password);
 
-  const handleEducationChange = (index: number, field: keyof EducationItem, value: any) => {
-    const updated = [...educationList];
-    (updated[index] as any)[field] = value;
-    setEducationList(updated);
-  };
-
-  // Skill Tag Helpers
-  const handleAddPrimarySkill = () => {
-    if (newPrimarySkill.trim() && !teachingInfo.primarySkills.includes(newPrimarySkill.trim())) {
-      setTeachingInfo({
-        ...teachingInfo,
-        primarySkills: [...teachingInfo.primarySkills, newPrimarySkill.trim()],
-      });
-      setNewPrimarySkill('');
-    }
-  };
-
-  const handleRemovePrimarySkill = (tag: string) => {
-    setTeachingInfo({
-      ...teachingInfo,
-      primarySkills: teachingInfo.primarySkills.filter((s) => s !== tag),
-    });
-  };
-
-  // Step Validation
-  const validateStep = (step: number): boolean => {
-    setErrorMsg('');
-    if (step === 1) {
-      if (!personalInfo.fullName.trim() || !personalInfo.email.trim()) {
-        setErrorMsg('Please enter your full legal name and email address.');
+  const validateStep1 = (): boolean => {
+    if (isAddingRoleToExisting) {
+      if (age < 18) {
+        setFormError('Teachers must be 18 or older.');
         return false;
       }
-      if (!user && !personalInfo.password) {
-        setErrorMsg('Please enter a secure password.');
-        return false;
-      }
-    } else if (step === 2) {
-      if (!experience.currentRole.trim() || !experience.company.trim()) {
-        setErrorMsg('Please provide your current profession and organization/studio.');
-        return false;
-      }
-    } else if (step === 3) {
-      if (teachingInfo.primarySkills.length === 0) {
-        setErrorMsg('Please add at least one primary skill you can teach.');
-        return false;
+      return true;
+    }
+    const e: Record<string, string> = {};
+    if (!isValidFullName(fullName)) e.fullName = 'Enter 2–60 letters and spaces only.';
+    if (!isValidEmail(email)) e.email = 'Enter a valid email address.';
+    if (!isValidPassword(password)) e.password = 'At least 8 characters with a letter and a number.';
+    if (password !== confirmPassword) e.confirmPassword = 'Passwords do not match.';
+    if (!isValidIndianPhone(phone)) e.phone = 'Enter a valid 10-digit Indian mobile number.';
+    if (!dob || age < 18 || age > 100) e.dob = 'Teachers must be 18 or older.';
+    if (!location.trim()) e.location = 'Location is required.';
+    if (bio.trim().length < 30 || bio.trim().length > 300) {
+      e.bio = 'Bio must be between 30 and 300 characters.';
+    }
+
+    const dupMsg = storageService.checkDuplicateIdentity({ email, phone });
+    if (dupMsg && !e.email && !e.phone) {
+      setFormError(dupMsg);
+      setErrors(e);
+      return false;
+    }
+
+    setErrors(e);
+    setFormError('');
+    return Object.keys(e).length === 0;
+  };
+
+  const validateStep3 = (): boolean => {
+    const e: Record<string, string> = {};
+    if (skills.length === 0) e.skills = 'Select at least one skill to teach.';
+    const expNum = Number(experienceYears);
+    if (experienceYears === '' || isNaN(expNum) || !Number.isInteger(expNum) || expNum < 0 || expNum > 60) {
+      e.experienceYears = 'Enter whole years between 0 and 60.';
+    }
+    if (!currentProfession.trim()) e.currentProfession = 'Enter your current profession.';
+    if (teachingExperience.trim().length > 300) e.teachingExperience = 'Maximum 300 characters.';
+    if (previousTeachingExperience.trim().length > 300) e.previousTeachingExperience = 'Maximum 300 characters.';
+    if (languages.length === 0) e.languages = 'Select at least one language.';
+    if (availableDays.length === 0) e.availableDays = 'Select at least one available day.';
+    if (!startTime || !endTime || endTime <= startTime) {
+      e.timings = 'End time must be after start time.';
+    }
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const validateStep6 = (): boolean => {
+    const e: Record<string, string> = {};
+    const ppc = Number(pricePerClass);
+    const mf = Number(monthlyFee);
+    if (pricePerClass === '' || isNaN(ppc) || ppc < 0 || ppc > 100000) {
+      e.pricePerClass = 'Enter a fee between ₹0 and ₹1,00,000.';
+    }
+    if (monthlyFee === '' || isNaN(mf) || mf < 0 || mf > 100000) {
+      e.monthlyFee = 'Enter a monthly fee between ₹0 and ₹1,00,000.';
+    }
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const handleNext = () => {
+    setFormError('');
+    if (step === 1 && !validateStep1()) return;
+    if (step === 3 && !validateStep3()) return;
+    if (step === 6 && !validateStep6()) return;
+    setStep((s) => Math.min(7, s + 1));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleVerifyIdentity = () => {
+    const cleanDigits = aadhaarDigits.replace(/\D/g, '');
+    if (cleanDigits.length !== 12 || !idDocFile || !selfieFile) return;
+
+    const ref = maskAadhaarRef(cleanDigits);
+    const dupMsg = storageService.checkDuplicateIdentity({ maskedIdRef: ref });
+    if (dupMsg) {
+      setFormError(dupMsg);
+      return;
+    }
+
+    setMaskedIdRef(ref);
+    setAadhaarDigits('');
+    setKycStatus('Under Review');
+    setKycVerifying(true);
+    showToast('KYC verification started', 'info');
+
+    setTimeout(() => {
+      setKycStatus('Verified');
+      setKycVerifying(false);
+      showToast('Identity verified', 'success');
+    }, 3000);
+  };
+
+  const handleCertFileUpload = (meta: UploadedFileMeta | null) => {
+    setCertFile(meta);
+    setPendingCertAiCheck(null);
+    if (!meta) {
+      setCertAiChecking(false);
+      return;
+    }
+    // Immediately trigger automatic AI-assisted preliminary checking simulation
+    setCertAiChecking(true);
+    setTimeout(() => {
+      const checkRes = storageService.generateCertificateAICheck(meta.fileName, meta.fileSize);
+      setPendingCertAiCheck(checkRes);
+      setCertAiChecking(false);
+    }, 1400);
+  };
+
+  const handleSaveCertificate = () => {
+    const ce: Record<string, string> = {};
+    if (!certName.trim()) ce.certName = 'Certificate name is required.';
+    if (!certOrg.trim()) ce.certOrg = 'Issuing organization is required.';
+    if (!certDate) {
+      ce.certDate = 'Issue date is required.';
+    } else if (new Date(certDate) > new Date()) {
+      ce.certDate = 'Issue date cannot be in the future.';
+    }
+    if (!certFile) ce.certFile = 'Upload a PDF, JPG, or PNG certificate.';
+
+    if (Object.keys(ce).length > 0) {
+      setErrors(ce);
+      return;
+    }
+
+    // Important: AI detection must NEVER auto-reject a certificate.
+    // Separate verification status rule (demo: "test" in title triggers manual "Document is not clear" rejection).
+    const isRejectedTest = certName.toLowerCase().includes('test');
+    const status: TeacherCertificate['status'] = isRejectedTest ? 'Rejected' : 'Pending Review';
+    const aiCheckResult =
+      pendingCertAiCheck || storageService.generateCertificateAICheck(certFile!.fileName, certFile!.fileSize);
+
+    const item: TeacherCertificate = {
+      id: editingCertId || `cert_${Date.now()}`,
+      name: certName.trim(),
+      issuingOrganization: certOrg.trim(),
+      issueDate: certDate,
+      type: certType,
+      fileName: certFile!.fileName,
+      status,
+      rejectionReason: isRejectedTest ? 'Document is not clear.' : undefined,
+      aiCheck: aiCheckResult,
+      uploadedAt: new Date().toISOString(),
+    };
+
+    if (editingCertId) {
+      setCertificates((prev) => prev.map((c) => (c.id === editingCertId ? item : c)));
+      setEditingCertId(null);
+    } else {
+      setCertificates((prev) => [...prev, item]);
+      // Simulate Pending Review -> Under Review -> Verified separately from AI check
+      if (!isRejectedTest) {
+        setTimeout(() => {
+          setCertificates((prev) =>
+            prev.map((c) => (c.id === item.id ? { ...c, status: 'Under Review' } : c))
+          );
+        }, 1200);
+        setTimeout(() => {
+          setCertificates((prev) =>
+            prev.map((c) => (c.id === item.id ? { ...c, status: 'Verified' } : c))
+          );
+        }, 3000);
       }
     }
-    return true;
+
+    setCertName('');
+    setCertOrg('');
+    setCertDate('');
+    setCertFile(null);
+    setPendingCertAiCheck(null);
+    setCertAiChecking(false);
+    setErrors({});
+    showToast(
+      isRejectedTest ? 'Certificate flagged in manual review' : 'Certificate added with AI preview check',
+      isRejectedTest ? 'error' : 'success'
+    );
   };
 
-  const handleNextStep = () => {
-    if (validateStep(currentStep)) {
-      setCurrentStep((prev) => Math.min(prev + 1, 4));
-      window.scrollTo({ top: 150, behavior: 'smooth' });
+  const handleAddPortfolioItem = () => {
+    if (portfolio.length >= 12) {
+      setErrors({ port: 'Maximum 12 portfolio items allowed.' });
+      return;
     }
+    if (!portTitle.trim() || !portFile) {
+      setErrors({ port: 'Add a title and upload an image or video.' });
+      return;
+    }
+    const blobUrl = sessionMedia.getUrl(portFile.mediaId) || undefined;
+    const isVid = portFile.fileType.startsWith('video/') || /\.(mp4|webm)$/i.test(portFile.fileName);
+
+    const newItem: PortfolioItem = {
+      id: `port_${Date.now()}`,
+      title: portTitle.trim(),
+      type: isVid ? 'video' : 'image',
+      categoryTag: portCategory,
+      caption: portCaption.trim() || portTitle.trim(),
+      mediaUrl: blobUrl,
+      fileName: portFile.fileName,
+      mediaId: portFile.mediaId,
+      createdAt: new Date().toISOString(),
+    };
+
+    setPortfolio((prev) => [...prev, newItem]);
+    setPortTitle('');
+    setPortCaption('');
+    setPortFile(null);
+    setErrors({});
+    showToast('Portfolio item added', 'success');
   };
 
-  const handlePrevStep = () => {
-    setCurrentStep((prev) => Math.max(prev - 1, 1));
-    window.scrollTo({ top: 150, behavior: 'smooth' });
-  };
+  const overallVerificationStatus =
+    kycStatus === 'Verified' && certificates.some((c) => c.status === 'Verified')
+      ? 'Verified'
+      : certificates.length > 0 || kycStatus !== 'Not Started'
+      ? 'In Review'
+      : 'Incomplete';
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validateStep(currentStep)) return;
-
-    setIsSubmitting(true);
-    setErrorMsg('');
+  const handleSubmitFinal = () => {
+    if (!validateStep6()) {
+      setStep(6);
+      return;
+    }
+    setSubmitting(true);
+    setFormError('');
 
     try {
-      if (!user) {
-        await API.post('/auth/register', {
-          name: personalInfo.fullName,
-          email: personalInfo.email,
-          phone: personalInfo.phone,
-          password: personalInfo.password,
-          role: 'teacher',
-          avatar: personalInfo.avatar,
-        });
-        await login(personalInfo.email, personalInfo.password);
-      }
-
-      const payload = {
-        personalInfo,
-        education: educationList,
-        experience,
-        teachingInfo,
+      const teacherProfileData = {
+        title: `${skills[0] || 'Skill'} Instructor & Mentor`,
+        bio: bio.trim(),
+        skills,
+        experienceYears: Number(experienceYears) || 0,
+        teachingExperience: teachingExperience.trim(),
+        currentProfession: currentProfession.trim(),
+        previousTeachingExperience: previousTeachingExperience.trim(),
+        mode,
+        languages,
+        location: location.trim(),
+        availableDays,
+        startTime,
+        endTime,
+        classDurationMinutes,
+        pricePerClass: Number(pricePerClass) || 0,
+        monthlyFee: Number(monthlyFee) || 0,
+        hasFreeDemo,
+        demoDurationMinutes,
+        verificationStatus: overallVerificationStatus as any,
+        certificates,
         portfolio,
-        documents,
       };
 
-      await API.post('/teachers/apply', payload);
-      setSuccessMsg('Your instructor application has been submitted for verification!');
-      setExistingStatus('pending_review');
+      if (isAddingRoleToExisting && user) {
+        storageService.activateTeacherRoleForExistingUser(user.id, teacherProfileData, bio.trim());
+        refreshUser();
+        setSubmitted(true);
+        showToast('Teacher profile activated!', 'success');
+        navigate('/dashboard/teacher');
+        return;
+      }
+
+      const avatarPreview = avatarFile ? sessionMedia.getUrl(avatarFile.mediaId) || undefined : undefined;
+      const created = storageService.registerTeacher({
+        fullName,
+        email,
+        password,
+        phone,
+        dob,
+        location,
+        avatar: avatarPreview,
+        bio: bio.trim(),
+        kycStatus,
+        maskedIdRef: maskedIdRef || undefined,
+        emailVerified,
+        phoneVerified,
+        teacherProfileData,
+      });
+
+      if (kycStatus === 'Under Review') {
+        setTimeout(() => {
+          storageService.updateKycStatus(created.id, 'Verified', maskedIdRef);
+          refreshUser();
+        }, 3000);
+      }
+
+      sessionStorage.removeItem(DRAFT_KEY);
+      refreshUser();
+      setSubmitted(true);
+      showToast('Teacher profile submitted!', 'success');
+      navigate('/dashboard/teacher');
     } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || err.message || 'Failed to submit teacher application.');
+      setFormError(err.message || 'Could not submit teacher profile.');
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
     }
   };
 
-  if (loadingStatus) {
-    return (
-      <div className="min-h-[80vh] flex items-center justify-center bg-cream">
-        <div className="p-8 bg-softwhite border-2 border-ink shadow-brutal text-center font-mono text-sm text-ink">
-          <Sparkles className="w-8 h-8 text-burgundy mx-auto animate-spin mb-3" />
-          Loading Instructor Atelier Dossier...
-        </div>
-      </div>
-    );
-  }
+  const stepDefinitions = [
+    { id: 1, label: 'Personal' },
+    { id: 2, label: 'KYC Check' },
+    { id: 3, label: 'Teaching' },
+    { id: 4, label: 'Certificates' },
+    { id: 5, label: 'Portfolio' },
+    { id: 6, label: 'Fees' },
+  ];
 
-  // If already submitted and status is active
-  if (existingStatus && existingStatus !== 'info_required') {
-    return (
-      <div className="min-h-[85vh] bg-cream py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mx-auto bg-softwhite border-2 border-ink shadow-[6px_6px_0px_#D98778] rounded-2xl p-8 sm:p-10 space-y-8">
-          <div className="flex items-center justify-between pb-6 border-b-2 border-ink/10">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-0.5 bg-terracotta text-softwhite border border-ink text-xs font-mono font-bold uppercase tracking-wider mb-2 shadow-brutal-sm">
-                Application #SS-TCH
-              </div>
-              <h1 className="font-bungee text-2xl sm:text-3xl text-ink">
-                APPLICATION STATUS
-              </h1>
-            </div>
-            <div className="w-12 h-12 rounded-xl bg-burgundy border-2 border-ink flex items-center justify-center text-mustard shadow-brutal-sm">
-              <GraduationCap className="w-6 h-6 text-mustard" />
-            </div>
-          </div>
+  const kycTrackerPoints = [
+    { label: 'Email', done: emailVerified },
+    { label: 'Phone', done: phoneVerified },
+    { label: 'Identity', done: Boolean(maskedIdRef && idDocFile) },
+    { label: 'Selfie', done: Boolean(selfieFile) },
+  ];
 
-          <div className="space-y-4 bg-cream/50 p-6 rounded-xl border border-ink/20">
-            <h3 className="font-mono text-xs uppercase tracking-widest font-bold text-ink">
-              Verification Milestones
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-4 border-2 border-ink rounded-xl bg-sage text-ink shadow-brutal-sm">
-                <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase">
-                  <CheckCircle className="w-4 h-4 text-ink" />
-                  <span>1. Submitted</span>
-                </div>
-                <p className="text-[11px] font-mono mt-1 text-ink/80">Application received</p>
-              </div>
-
-              <div className="p-4 border-2 border-ink rounded-xl bg-terracotta text-softwhite shadow-brutal-sm">
-                <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase">
-                  <Clock className="w-4 h-4 text-softwhite" />
-                  <span>2. Verification</span>
-                </div>
-                <p className="text-[11px] font-mono mt-1 text-softwhite/80">Credentials in review</p>
-              </div>
-
-              <div className="p-4 border-2 border-ink rounded-xl bg-cream border-dashed text-ink">
-                <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-ink/60">
-                  <ShieldCheck className="w-4 h-4 text-ink/40" />
-                  <span>3. Studio Pass</span>
-                </div>
-                <p className="text-[11px] font-mono mt-1 text-ink/60">Ready to publish</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-5 bg-cream border-2 border-ink rounded-xl space-y-2">
-            <div className="flex items-center gap-2 text-burgundy font-mono text-sm font-bold uppercase">
-              <Sparkles className="w-5 h-5 text-terracotta" />
-              <span>Application Under Review</span>
-            </div>
-            <p className="font-sans text-ink text-sm leading-relaxed">
-              Our atelier curation team is reviewing your profile. You will receive an in-app and email confirmation once verification is complete.
-            </p>
-            <div className="pt-2 flex gap-3">
-              <Link
-                to="/dashboard/teacher"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-terracotta text-softwhite font-mono text-xs font-bold uppercase tracking-wider border-2 border-ink shadow-brutal hover:bg-terracotta-hover transition"
-              >
-                Go to Teacher Studio
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <button
-                type="button"
-                onClick={() => setExistingStatus(null)}
-                className="px-4 py-2 bg-softwhite border border-ink font-mono text-xs font-bold uppercase hover:bg-cream transition"
-              >
-                Edit Application
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Multi-Section Registration Form
   return (
-    <div className="min-h-screen bg-cream py-10 sm:py-16 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto space-y-8">
-        
-        {/* Header Placard */}
-        <div className="bg-softwhite border-2 border-ink shadow-[6px_6px_0px_#D98778] rounded-2xl p-6 sm:p-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b-2 border-ink/10">
+    <div className="min-h-screen bg-cream py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto bg-softwhite border-2 border-ink shadow-[6px_6px_0px_#D98778] rounded-2xl p-5 sm:p-8 space-y-6">
+        {/* Header */}
+        <div className="text-center space-y-2 border-b-2 border-ink/10 pb-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-terracotta text-softwhite border border-ink font-mono text-xs font-bold uppercase rounded-full shadow-brutal-sm">
+            <GraduationCap className="w-3.5 h-3.5" />
+            {isAddingRoleToExisting ? 'Activate Teacher Profile' : 'Teacher Registration'}
+          </div>
+          <h1 className="font-bungee text-3xl sm:text-4xl text-ink">
+            {isAddingRoleToExisting ? 'BECOME A TEACHER' : 'START TEACHING'}
+          </h1>
+          <p className="font-sans text-sm text-ink-muted max-w-xl mx-auto">
+            Share your skills, set your own availability and fees, and host free demo classes.
+          </p>
+        </div>
+
+        {/* TOP Quick Demo Autofill (New signups only) */}
+        {!isAddingRoleToExisting && (
+          <div className="p-4 rounded-xl bg-terracotta/15 border-2 border-ink flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-0.5 bg-terracotta text-softwhite border border-ink text-xs font-mono font-bold uppercase tracking-wider mb-2 shadow-brutal-sm rotate-[-1deg]">
-                <GraduationCap className="w-3.5 h-3.5" />
-                TEACHER REGISTRATION • INSTRUCTOR
-              </div>
-              <h1 className="font-bungee text-2xl sm:text-4xl text-ink tracking-tight">
-                TEACH A CLASS
-              </h1>
-              <p className="font-sans text-sm text-ink/80 mt-1">
-                Share your craft, publish courses, conduct live ateliers, and offer free demo classes.
+              <p className="font-mono text-xs font-bold uppercase text-ink flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4 text-burgundy" />
+                Quick Demo Registration
+              </p>
+              <p className="font-sans text-xs text-ink/80">
+                Fill all 6 sections with sample teacher details for instant testing.
               </p>
             </div>
-            <div className="font-mono text-xs text-ink bg-mustard border-2 border-ink p-3 rounded-xl shadow-brutal-sm text-center shrink-0">
-              <span className="block text-[10px] uppercase font-bold text-ink-muted">Section</span>
-              <span className="text-xl font-bungee text-burgundy">{currentStep} of 4</span>
-            </div>
-          </div>
-
-          {/* DEMO PASS AUTOFILL AT TOP - BEFORE FORM FIELDS */}
-          <div className="mt-6 p-4 sm:p-5 rounded-xl bg-terracotta/15 border-2 border-ink space-y-2.5 shadow-brutal-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <p className="font-mono text-xs font-bold uppercase flex items-center gap-1.5 text-ink">
-                  <Sparkles className="w-4 h-4 text-burgundy" /> Quick Demo Registration:
-                </p>
-                <p className="font-sans text-xs text-ink/70">
-                  Fill all sections with realistic master instructor details (Elena Rostova).
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleAutofillTeacher}
-                className="px-4 py-2 bg-terracotta hover:bg-terracotta-hover text-softwhite font-mono text-xs font-bold uppercase border-2 border-ink shadow-brutal-sm hover:translate-x-[-1px] hover:translate-y-[-1px] transition shrink-0 flex items-center justify-center gap-2"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-mustard" />
-                FILL SAMPLE TEACHER DETAILS
-              </button>
-            </div>
-
-            {demoSuccessMsg && (
-              <div className="text-xs font-mono font-bold text-ink bg-mustard/40 px-3 py-1.5 rounded border border-ink/30 flex items-center gap-2 mt-2">
-                <CheckCircle className="w-4 h-4 text-burgundy shrink-0" />
-                <span>{demoSuccessMsg}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Section Progress Indicator Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-6 font-mono text-xs font-bold uppercase">
-            {[
-              { num: 1, label: '1. Account Info', icon: User },
-              { num: 2, label: '2. Background', icon: Briefcase },
-              { num: 3, label: '3. Portfolio', icon: FileText },
-              { num: 4, label: '4. Preferences', icon: Clock },
-            ].map((step) => {
-              const Icon = step.icon;
-              const isActive = currentStep === step.num;
-              const isDone = currentStep > step.num;
-              return (
-                <button
-                  key={step.num}
-                  type="button"
-                  onClick={() => {
-                    if (isDone || validateStep(currentStep)) setCurrentStep(step.num);
-                  }}
-                  className={`p-2.5 border-2 border-ink rounded-xl flex items-center justify-center gap-2 transition ${
-                    isActive
-                      ? 'bg-terracotta text-softwhite shadow-brutal-sm -rotate-1'
-                      : isDone
-                      ? 'bg-sage text-ink border-ink'
-                      : 'bg-cream text-ink/50 border-ink/30'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span className="text-[11px] tracking-wider truncate">{step.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {errorMsg && (
-          <div className="p-4 bg-terracotta/20 border-2 border-ink rounded-xl font-mono text-xs text-ink flex items-center gap-3 shadow-brutal-sm">
-            <AlertCircle className="w-5 h-5 text-burgundy flex-shrink-0" />
-            <span>{errorMsg}</span>
+            <Button type="button" variant="teacher" size="sm" onClick={handleFillSampleTeacher}>
+              FILL SAMPLE TEACHER DETAILS
+            </Button>
           </div>
         )}
 
-        {/* Section Form Container */}
-        <div className="bg-softwhite border-2 border-ink shadow-[6px_6px_0px_#D98778] rounded-2xl p-6 sm:p-10">
-          <form onSubmit={handleSubmit} className="space-y-6">
+        {isAddingRoleToExisting && user && (
+          <div className="p-4 rounded-xl bg-[#DCFCE7] border-2 border-[#166534] flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="font-mono text-xs font-bold text-[#166534] uppercase">
+                Signed in as {user.fullName} ({user.email})
+              </p>
+              <p className="font-sans text-xs text-ink">
+                Your basic info and KYC status carry over automatically.
+              </p>
+            </div>
+            <StatusPill status={user.kycStatus} />
+          </div>
+        )}
 
-            {/* SECTION 1: ACCOUNT INFORMATION */}
-            {currentStep === 1 && (
-              <div className="space-y-6">
-                <div className="border-b-2 border-ink/10 pb-4">
-                  <h2 className="font-bungee text-xl text-ink">
-                    Section 1: Account Information
-                  </h2>
-                  <p className="font-sans text-xs text-ink/70 mt-1">
-                    Enter your personal and contact details for verification and student communication.
-                  </p>
-                </div>
+        {/* Stepper (Steps 1-6) */}
+        <Stepper
+          roleTheme="teacher"
+          currentStep={Math.min(step, 6)}
+          onStepClick={(target) => {
+            if (isAddingRoleToExisting && target < 3) return;
+            setStep(target);
+          }}
+          steps={stepDefinitions}
+        />
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Full Legal Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={personalInfo.fullName}
-                      onChange={(e) => setPersonalInfo({ ...personalInfo, fullName: e.target.value })}
-                      placeholder="e.g. Elena Rostova"
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Email Address *
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={personalInfo.email}
-                      onChange={(e) => setPersonalInfo({ ...personalInfo, email: e.target.value })}
-                      disabled={!!user}
-                      placeholder="elena.violin@skillsync.com"
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg disabled:opacity-60"
-                    />
-                  </div>
-
-                  {!user && (
-                    <div>
-                      <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                        Create Password *
-                      </label>
-                      <input
-                        type="password"
-                        required
-                        value={personalInfo.password}
-                        onChange={(e) => setPersonalInfo({ ...personalInfo, password: e.target.value })}
-                        placeholder="Minimum 6 characters"
-                        className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                      />
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Contact Phone Number
-                    </label>
-                    <input
-                      type="tel"
-                      value={personalInfo.phone}
-                      onChange={(e) => setPersonalInfo({ ...personalInfo, phone: e.target.value })}
-                      placeholder="+91 98111 22334"
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Date of Birth
-                    </label>
-                    <input
-                      type="date"
-                      value={personalInfo.dob}
-                      onChange={(e) => setPersonalInfo({ ...personalInfo, dob: e.target.value })}
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Gender
-                    </label>
-                    <select
-                      value={personalInfo.gender}
-                      onChange={(e) => setPersonalInfo({ ...personalInfo, gender: e.target.value })}
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    >
-                      <option value="Female">Female</option>
-                      <option value="Male">Male</option>
-                      <option value="Non-binary">Non-binary</option>
-                      <option value="Prefer not to say">Prefer not to say</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Location (City, Country)
-                    </label>
-                    <input
-                      type="text"
-                      value={personalInfo.location}
-                      onChange={(e) => setPersonalInfo({ ...personalInfo, location: e.target.value })}
-                      placeholder="e.g. Vienna, Austria or Mumbai, India"
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Profile Picture URL
-                    </label>
-                    <input
-                      type="url"
-                      value={personalInfo.avatar}
-                      onChange={(e) => setPersonalInfo({ ...personalInfo, avatar: e.target.value })}
-                      placeholder="https://..."
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
-                </div>
-              </div>
+        {formError && (
+          <div
+            role="alert"
+            className="p-4 rounded-xl bg-red-50 border-2 border-red-700 text-red-900 font-mono text-xs font-bold flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{formError}</span>
+            </div>
+            {formError.includes('log in') && (
+              <Link to="/login" className="underline text-burgundy shrink-0">
+                Log In →
+              </Link>
             )}
+          </div>
+        )}
 
-            {/* SECTION 2: PROFESSIONAL BACKGROUND */}
-            {currentStep === 2 && (
-              <div className="space-y-6">
-                <div className="border-b-2 border-ink/10 pb-4">
-                  <h2 className="font-bungee text-xl text-ink">
-                    Section 2: Professional Background
-                  </h2>
-                  <p className="font-sans text-xs text-ink/70 mt-1">
-                    Highlight your industry tenure, coaching experience, and technical specializations.
-                  </p>
+        {/* STEP 1: PERSONAL INFO */}
+        {step === 1 && (
+          <div className="space-y-4">
+            <h2 className="font-bungee text-xl text-ink">1. Personal Information</h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormField label="Full Legal Name" htmlFor="t-name" required error={errors.fullName}>
+                <input
+                  id="t-name"
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="e.g. Kavya Nair"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                />
+              </FormField>
+
+              <FormField label="Email Address" htmlFor="t-email" required error={errors.email}>
+                <input
+                  id="t-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="kavya@example.com"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                />
+              </FormField>
+
+              <FormField
+                label="Password"
+                htmlFor="t-pass"
+                required
+                error={errors.password}
+                helperText="Min 8 characters with a letter and a number."
+              >
+                <div className="relative">
+                  <input
+                    id="t-pass"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full px-3.5 pr-11 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2 top-1.5 p-2 text-ink/60"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Current Profession *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={experience.currentRole}
-                      onChange={(e) => setExperience({ ...experience, currentRole: e.target.value })}
-                      placeholder="e.g. Concertmaster & Lead Violin Mentor"
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
+                {password && (
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <div className="flex-1 grid grid-cols-3 gap-1">
+                      {[1, 2, 3].map((b) => (
+                        <div
+                          key={b}
+                          className={`h-1.5 rounded-full ${
+                            strength.score >= b
+                              ? strength.score === 1
+                                ? 'bg-red-600'
+                                : strength.score === 2
+                                ? 'bg-amber-500'
+                                : 'bg-emerald-600'
+                              : 'bg-ink/15'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="font-mono text-[10px] font-bold">{strength.label}</span>
                   </div>
+                )}
+              </FormField>
 
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Company / Organization / Studio *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={experience.company}
-                      onChange={(e) => setExperience({ ...experience, company: e.target.value })}
-                      placeholder="e.g. Vienna Chamber Philharmonic / Self-employed"
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
+              <FormField label="Confirm Password" htmlFor="t-cpass" required error={errors.confirmPassword}>
+                <input
+                  id="t-cpass"
+                  type={showPassword ? 'text' : 'password'}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                />
+              </FormField>
 
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Years of Experience *
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      max="50"
-                      value={experience.totalYears}
-                      onChange={(e) => setExperience({ ...experience, totalYears: Number(e.target.value) })}
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
+              <FormField label="Phone Number" htmlFor="t-phone" required error={errors.phone}>
+                <input
+                  id="t-phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="10-digit Indian mobile"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                />
+              </FormField>
 
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Teaching Experience Overview
-                    </label>
-                    <input
-                      type="text"
-                      value={experience.teachingExperience}
-                      onChange={(e) => setExperience({ ...experience, teachingExperience: e.target.value })}
-                      placeholder="e.g. 10+ years conducting workshops and private mentorship"
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
+              <FormField
+                label="Date of Birth (18+ Required)"
+                htmlFor="t-dob"
+                required
+                error={errors.dob}
+              >
+                <input
+                  id="t-dob"
+                  type="date"
+                  max={new Date().toISOString().split('T')[0]}
+                  value={dob}
+                  onChange={(e) => setDob(e.target.value)}
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                />
+              </FormField>
 
-                  <div className="sm:col-span-2">
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Short Professional Bio
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={personalInfo.intro}
-                      onChange={(e) => setPersonalInfo({ ...personalInfo, intro: e.target.value })}
-                      placeholder="Share your artistic journey, teaching philosophy, and what students can expect from your classes..."
-                      className="w-full p-3 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
+              <FormField label="Location (City, State)" htmlFor="t-loc" required error={errors.location} className="sm:col-span-2">
+                <input
+                  id="t-loc"
+                  type="text"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="e.g. Bengaluru, Karnataka"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                />
+              </FormField>
+            </div>
+
+            <FormField
+              label={`Short Professional Bio (${bio.length}/300)`}
+              htmlFor="t-bio"
+              required
+              error={errors.bio}
+              helperText="Write 30–300 characters explaining your teaching style."
+            >
+              <textarea
+                id="t-bio"
+                rows={3}
+                maxLength={300}
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                placeholder="Share your teaching background and how you guide learners..."
+                className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+              />
+            </FormField>
+
+            <FileUpload
+              label="Profile Picture (Optional)"
+              accept=".jpg,.jpeg,.png,.webp"
+              allowedMimePrefixes={['image/jpeg', 'image/png', 'image/webp']}
+              allowedExtensionsLabel="JPG, PNG or WEBP"
+              maxSizeMB={2}
+              value={avatarFile}
+              onChange={setAvatarFile}
+              compact
+            />
+
+            <div className="flex justify-end pt-3">
+              <Button type="button" variant="teacher" onClick={handleNext} icon={<ArrowRight className="w-4 h-4" />}>
+                Next: Identity Verification
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 2: IDENTITY VERIFICATION (KYC) */}
+        {step === 2 && (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-bungee text-xl text-ink">2. Identity Verification (KYC)</h2>
+              <StatusPill status={kycStatus} size="md" />
+            </div>
+
+            {/* 4-Point KYC Tracker */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {kycTrackerPoints.map((pt, idx) => (
+                <div
+                  key={pt.label}
+                  className={`p-3 rounded-xl border-2 flex items-center justify-between ${
+                    pt.done ? 'bg-[#DCFCE7] border-[#166534]' : 'bg-cream border-ink/30'
+                  }`}
+                >
+                  <span className="font-mono text-xs font-bold text-ink">
+                    {idx + 1}. {pt.label}
+                  </span>
+                  {pt.done ? (
+                    <CheckCircle2 className="w-4 h-4 text-[#166534]" />
+                  ) : (
+                    <span className="w-3.5 h-3.5 rounded-full border border-ink/40" />
+                  )}
                 </div>
+              ))}
+            </div>
 
-                {/* Educational Qualifications List */}
-                <div className="space-y-3 pt-4 border-t-2 border-ink/10">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-mono text-xs font-bold uppercase text-ink">
-                      Degrees & Diplomas
-                    </h3>
-                    <button
+            <div className="p-3 bg-mustard/25 border-2 border-ink rounded-xl flex items-center gap-2 font-mono text-xs font-bold text-ink">
+              <ShieldCheck className="w-4 h-4 text-burgundy shrink-0" />
+              <span>Demo only. No real SMS, email, or Aadhaar verification occurs. Use demo code 123456.</span>
+            </div>
+
+            {/* Email & Phone Mock OTP Verification */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold uppercase">Email Status</span>
+                  <StatusPill status={emailVerified ? 'Verified' : 'Not Verified'} />
+                </div>
+                {!emailVerified && (
+                  <div className="space-y-2">
+                    <Button
                       type="button"
-                      onClick={handleAddEducation}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 bg-mustard text-ink border-2 border-ink font-mono text-xs font-bold uppercase shadow-brutal-sm hover:bg-mustard-hover transition"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        setEmailCodeSent(true);
+                        showToast('Demo code: 123456', 'info');
+                      }}
                     >
-                      <Plus className="w-3.5 h-3.5" />
-                      Add Degree
-                    </button>
+                      Send code
+                    </Button>
+                    {emailCodeSent && (
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={emailOtp}
+                          onChange={(e) => setEmailOtp(e.target.value)}
+                          placeholder="Enter 123456"
+                          className="flex-1 px-3 py-1.5 bg-softwhite border border-ink rounded-lg font-mono text-xs"
+                        />
+                        <Button
+                          type="button"
+                          variant="teacher"
+                          size="sm"
+                          onClick={() => {
+                            if (emailOtp.trim() === '123456') {
+                              setEmailVerified(true);
+                              showToast('Email verified', 'success');
+                            } else {
+                              showToast('Enter code 123456', 'error');
+                            }
+                          }}
+                        >
+                          Verify
+                        </Button>
+                      </div>
+                    )}
                   </div>
+                )}
+              </div>
 
-                  {educationList.map((edu, index) => (
-                    <div
-                      key={index}
-                      className="p-4 bg-cream/70 border-2 border-ink rounded-xl grid grid-cols-1 sm:grid-cols-3 gap-3 relative"
+              <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold uppercase">Phone Status</span>
+                  <StatusPill status={phoneVerified ? 'Verified' : 'Not Verified'} />
+                </div>
+                {!phoneVerified && (
+                  <div className="space-y-2">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        setPhoneCodeSent(true);
+                        showToast('Demo code: 123456', 'info');
+                      }}
                     >
-                      <div>
-                        <label className="block font-mono text-[10px] font-bold uppercase text-ink mb-0.5">
-                          Degree / Qualification
-                        </label>
+                      Send code
+                    </Button>
+                    {phoneCodeSent && (
+                      <div className="flex gap-2">
                         <input
                           type="text"
-                          value={edu.degree}
-                          onChange={(e) => handleEducationChange(index, 'degree', e.target.value)}
-                          placeholder="e.g. Master of Music"
-                          className="w-full px-2.5 py-1.5 bg-softwhite border border-ink text-xs font-sans text-ink rounded"
+                          value={phoneOtp}
+                          onChange={(e) => setPhoneOtp(e.target.value)}
+                          placeholder="Enter 123456"
+                          className="flex-1 px-3 py-1.5 bg-softwhite border border-ink rounded-lg font-mono text-xs"
                         />
+                        <Button
+                          type="button"
+                          variant="teacher"
+                          size="sm"
+                          onClick={() => {
+                            if (phoneOtp.trim() === '123456') {
+                              setPhoneVerified(true);
+                              showToast('Phone verified', 'success');
+                            } else {
+                              showToast('Enter code 123456', 'error');
+                            }
+                          }}
+                        >
+                          Verify
+                        </Button>
                       </div>
-                      <div>
-                        <label className="block font-mono text-[10px] font-bold uppercase text-ink mb-0.5">
-                          Institution
-                        </label>
-                        <input
-                          type="text"
-                          value={edu.institution}
-                          onChange={(e) => handleEducationChange(index, 'institution', e.target.value)}
-                          placeholder="e.g. The Juilliard School"
-                          className="w-full px-2.5 py-1.5 bg-softwhite border border-ink text-xs font-sans text-ink rounded"
-                        />
-                      </div>
-                      <div className="flex items-end gap-2">
-                        <div className="flex-1">
-                          <label className="block font-mono text-[10px] font-bold uppercase text-ink mb-0.5">
-                            Graduation Year
-                          </label>
-                          <input
-                            type="number"
-                            value={edu.graduationYear}
-                            onChange={(e) => handleEducationChange(index, 'graduationYear', Number(e.target.value))}
-                            className="w-full px-2.5 py-1.5 bg-softwhite border border-ink text-xs font-sans text-ink rounded"
-                          />
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <FormField
+              label="Aadhaar Number (Mock 12-Digit Check)"
+              htmlFor="t-aadhaar"
+              helperText={maskedIdRef ? `Masked reference: ${maskedIdRef}` : 'Full number is never saved.'}
+            >
+              <input
+                id="t-aadhaar"
+                type="text"
+                inputMode="numeric"
+                disabled={kycStatus !== 'Not Started'}
+                value={
+                  kycStatus === 'Not Started'
+                    ? aadhaarDigits.replace(/\D/g, '').slice(0, 12).replace(/(\d{4})(?=\d)/g, '$1 ')
+                    : maskedIdRef || 'XXXX XXXX 1234'
+                }
+                onChange={(e) => setAadhaarDigits(e.target.value.replace(/\D/g, '').slice(0, 12))}
+                placeholder="Enter 12 digits"
+                className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-mono text-sm tracking-widest"
+              />
+            </FormField>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FileUpload
+                label="Identity Document *"
+                accept=".jpg,.jpeg,.png,.pdf"
+                allowedMimePrefixes={['image/jpeg', 'image/png', 'application/pdf']}
+                allowedExtensionsLabel="JPG, PNG or PDF"
+                maxSizeMB={5}
+                value={idDocFile}
+                onChange={setIdDocFile}
+                compact
+              />
+              <FileUpload
+                label="Selfie Upload *"
+                accept=".jpg,.jpeg,.png,.pdf"
+                allowedMimePrefixes={['image/jpeg', 'image/png', 'application/pdf']}
+                allowedExtensionsLabel="JPG, PNG or PDF"
+                maxSizeMB={5}
+                value={selfieFile}
+                onChange={setSelfieFile}
+                compact
+              />
+            </div>
+
+            <div className="flex items-center justify-between p-4 bg-cream border-2 border-ink rounded-xl">
+              <span className="font-mono text-xs font-bold uppercase text-ink">
+                KYC Status: <StatusPill status={kycStatus} className="ml-2" />
+              </span>
+              <Button
+                type="button"
+                variant="teacher"
+                size="sm"
+                disabled={
+                  kycStatus !== 'Not Started' ||
+                  aadhaarDigits.replace(/\D/g, '').length !== 12 ||
+                  !idDocFile ||
+                  !selfieFile ||
+                  kycVerifying
+                }
+                onClick={handleVerifyIdentity}
+                icon={kycVerifying ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+              >
+                {kycVerifying ? 'Verifying...' : 'VERIFY IDENTITY'}
+              </Button>
+            </div>
+
+            <div className="flex justify-between pt-3">
+              <Button type="button" variant="secondary" onClick={() => setStep(1)} icon={<ArrowLeft className="w-4 h-4" />}>
+                Back
+              </Button>
+              <Button type="button" variant="teacher" onClick={handleNext} icon={<ArrowRight className="w-4 h-4" />}>
+                Next: Teaching Info
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 3: TEACHING INFORMATION */}
+        {step === 3 && (
+          <div className="space-y-5">
+            <h2 className="font-bungee text-xl text-ink">3. Teaching Information</h2>
+
+            <div className="space-y-2.5">
+              <label className="block font-mono text-xs font-bold text-ink uppercase">
+                Skills or Subjects You Teach <span className="text-red-700">*</span>
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {ALL_SKILLS_LIST.map((s) => {
+                  const active = skills.includes(s);
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() =>
+                        setSkills((prev) => (prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]))
+                      }
+                      className={`px-3 py-1.5 min-h-[38px] rounded-xl font-mono text-xs font-bold border-2 transition ${
+                        active
+                          ? 'bg-terracotta text-softwhite border-ink shadow-brutal-sm'
+                          : 'bg-cream text-ink border-ink/30 hover:border-ink'
+                      }`}
+                    >
+                      {active ? '✓ ' : '+ '}
+                      {s}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={customSkill}
+                  onChange={(e) => setCustomSkill(e.target.value)}
+                  placeholder="Add custom skill"
+                  className="flex-1 px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    const t = customSkill.trim();
+                    if (t.length >= 2 && !skills.includes(t)) {
+                      setSkills((p) => [...p, t]);
+                      setCustomSkill('');
+                    }
+                  }}
+                >
+                  Add
+                </Button>
+              </div>
+              {errors.skills && <p className="text-xs font-semibold text-red-700">{errors.skills}</p>}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <FormField label="Years of Experience" htmlFor="t-exp" required error={errors.experienceYears}>
+                <input
+                  id="t-exp"
+                  type="number"
+                  min={0}
+                  max={60}
+                  value={experienceYears}
+                  onChange={(e) => setExperienceYears(e.target.value)}
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                />
+              </FormField>
+
+              <FormField label="Current Profession" htmlFor="t-prof" required error={errors.currentProfession}>
+                <input
+                  id="t-prof"
+                  type="text"
+                  value={currentProfession}
+                  onChange={(e) => setCurrentProfession(e.target.value)}
+                  placeholder="e.g. Violinist"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                />
+              </FormField>
+
+              <FormField label="Teaching Mode" htmlFor="t-mode">
+                <select
+                  id="t-mode"
+                  value={mode}
+                  onChange={(e) => setMode(e.target.value as any)}
+                  className="w-full px-3 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                >
+                  <option value="Online">Online</option>
+                  <option value="Offline">Offline</option>
+                  <option value="Both">Both</option>
+                </select>
+              </FormField>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormField label={`Teaching Experience (${teachingExperience.length}/300)`} htmlFor="t-texp" error={errors.teachingExperience}>
+                <textarea
+                  id="t-texp"
+                  rows={2}
+                  maxLength={300}
+                  value={teachingExperience}
+                  onChange={(e) => setTeachingExperience(e.target.value)}
+                  placeholder="Who do you teach and what methods do you use?"
+                  className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                />
+              </FormField>
+
+              <FormField label={`Previous Teaching Experience (${previousTeachingExperience.length}/300)`} htmlFor="t-pexp" error={errors.previousTeachingExperience}>
+                <textarea
+                  id="t-pexp"
+                  rows={2}
+                  maxLength={300}
+                  value={previousTeachingExperience}
+                  onChange={(e) => setPreviousTeachingExperience(e.target.value)}
+                  placeholder="Studios, workshops, or institutions..."
+                  className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                />
+              </FormField>
+            </div>
+
+            {/* Languages Known */}
+            <div className="space-y-2">
+              <label className="block font-mono text-xs font-bold text-ink uppercase">
+                Languages Known <span className="text-red-700">*</span>
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {LANGUAGES_LIST.map((lang) => {
+                  const active = languages.includes(lang);
+                  return (
+                    <button
+                      key={lang}
+                      type="button"
+                      onClick={() =>
+                        setLanguages((prev) => (prev.includes(lang) ? prev.filter((x) => x !== lang) : [...prev, lang]))
+                      }
+                      className={`px-3 py-1.5 rounded-xl font-mono text-xs font-bold border-2 ${
+                        active ? 'bg-burgundy text-softwhite border-ink' : 'bg-cream text-ink border-ink/30'
+                      }`}
+                    >
+                      {lang}
+                    </button>
+                  );
+                })}
+              </div>
+              {errors.languages && <p className="text-xs font-semibold text-red-700">{errors.languages}</p>}
+            </div>
+
+            {/* Available Days & Timings */}
+            <div className="space-y-3">
+              <label className="block font-mono text-xs font-bold text-ink uppercase">
+                Available Days <span className="text-red-700">*</span>
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {DAYS_LIST.map((d) => {
+                  const active = availableDays.includes(d);
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() =>
+                        setAvailableDays((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]))
+                      }
+                      className={`px-3 py-2 rounded-xl font-mono text-xs font-bold border-2 ${
+                        active ? 'bg-terracotta text-softwhite border-ink' : 'bg-cream text-ink border-ink/30'
+                      }`}
+                    >
+                      {d.slice(0, 3)}
+                    </button>
+                  );
+                })}
+              </div>
+              {errors.availableDays && <p className="text-xs font-semibold text-red-700">{errors.availableDays}</p>}
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                <FormField label="Start Time" htmlFor="t-start">
+                  <input
+                    id="t-start"
+                    type="time"
+                    value={startTime}
+                    onChange={(e) => setStartTime(e.target.value)}
+                    className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-mono text-sm"
+                  />
+                </FormField>
+                <FormField label="End Time" htmlFor="t-end" error={errors.timings}>
+                  <input
+                    id="t-end"
+                    type="time"
+                    value={endTime}
+                    onChange={(e) => setEndTime(e.target.value)}
+                    className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-mono text-sm"
+                  />
+                </FormField>
+                <FormField label="Class Duration" htmlFor="t-dur">
+                  <select
+                    id="t-dur"
+                    value={classDurationMinutes}
+                    onChange={(e) => setClassDurationMinutes(Number(e.target.value))}
+                    className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                  >
+                    <option value={30}>30 minutes</option>
+                    <option value={45}>45 minutes</option>
+                    <option value={60}>60 minutes</option>
+                    <option value={90}>90 minutes</option>
+                  </select>
+                </FormField>
+              </div>
+            </div>
+
+            <div className="flex justify-between pt-3">
+              {!isAddingRoleToExisting ? (
+                <Button type="button" variant="secondary" onClick={() => setStep(2)} icon={<ArrowLeft className="w-4 h-4" />}>
+                  Back
+                </Button>
+              ) : (
+                <Link to="/dashboard/learner">
+                  <Button type="button" variant="secondary">Cancel</Button>
+                </Link>
+              )}
+              <Button type="button" variant="teacher" onClick={handleNext} icon={<ArrowRight className="w-4 h-4" />}>
+                Next: Certificates
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 4: CERTIFICATE VERIFICATION */}
+        {step === 4 && (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-bungee text-xl text-ink">4. Certificate Upload & AI Check</h2>
+              <StatusPill status={overallVerificationStatus} size="md" />
+            </div>
+            <p className="font-sans text-xs text-ink-muted">
+              Upload your teaching certificates (PDF, JPG, PNG). An automatic AI-assisted preliminary check runs on upload (mock demo only — it does not reject certificates).
+            </p>
+
+            {/* Existing Certificates */}
+            {certificates.length > 0 && (
+              <div className="space-y-3">
+                {certificates.map((cert) => (
+                  <div key={cert.id} className="p-4 bg-cream border-2 border-ink rounded-xl space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-sans font-bold text-sm text-ink">{cert.name}</span>
+                          <StatusPill status={cert.status} />
                         </div>
-                        {educationList.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveEducation(index)}
-                            className="p-1.5 bg-terracotta text-softwhite border border-ink rounded hover:bg-burgundy transition"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                        <p className="font-mono text-xs text-ink-muted">
+                          {cert.issuingOrganization} • {cert.type} • {formatDateIST(cert.issueDate)}
+                        </p>
+                        <p className="font-mono text-[11px] text-ink/70">File: {cert.fileName}</p>
+                        {cert.status === 'Rejected' && (
+                          <p className="font-sans text-xs font-semibold text-red-700">
+                            Reason: {cert.rejectionReason || 'Document is not clear.'} — Please replace and resubmit.
+                          </p>
                         )}
                       </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
 
-            {/* SECTION 3: TEACHING PORTFOLIO */}
-            {currentStep === 3 && (
-              <div className="space-y-6">
-                <div className="border-b-2 border-ink/10 pb-4">
-                  <h2 className="font-bungee text-xl text-ink">
-                    Section 3: Teaching Portfolio & Credentials
-                  </h2>
-                  <p className="font-sans text-xs text-ink/70 mt-1">
-                    Showcase previous work, certificates, social portfolio links, and skills you teach.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="sm:col-span-2">
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Summary of Previous Work / Exhibitions / Performances
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={portfolio.previousWorkSummary}
-                      onChange={(e) => setPortfolio({ ...portfolio, previousWorkSummary: e.target.value })}
-                      placeholder="e.g. Lead violin on 6 recorded chamber albums, international concert soloist..."
-                      className="w-full p-3 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Certificates or Qualifications
-                    </label>
-                    <input
-                      type="text"
-                      value={portfolio.certificates}
-                      onChange={(e) => setPortfolio({ ...portfolio, certificates: e.target.value })}
-                      placeholder="e.g. Juilliard Diploma, ESTA Fellow"
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Portfolio / Website URL
-                    </label>
-                    <input
-                      type="url"
-                      value={portfolio.portfolioUrl}
-                      onChange={(e) => setPortfolio({ ...portfolio, portfolioUrl: e.target.value })}
-                      placeholder="https://yourportfolio.com"
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Social Media or Professional Links
-                    </label>
-                    <input
-                      type="url"
-                      value={portfolio.socialUrl}
-                      onChange={(e) => setPortfolio({ ...portfolio, socialUrl: e.target.value })}
-                      placeholder="https://instagram.com/yourhandle or linkedin"
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
-                </div>
-
-                {/* Skills You Can Teach */}
-                <div className="space-y-3 pt-4 border-t-2 border-ink/10">
-                  <label className="block font-mono text-xs font-bold uppercase text-ink">
-                    Skills You Can Teach (Tags) *
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={newPrimarySkill}
-                      onChange={(e) => setNewPrimarySkill(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddPrimarySkill())}
-                      placeholder="Add skill (e.g. Classical Bowing, Oil Glazing)"
-                      className="flex-1 px-3 py-2 bg-cream border-2 border-ink font-sans text-xs text-ink rounded-lg outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleAddPrimarySkill}
-                      className="px-4 py-2 bg-terracotta text-softwhite font-mono text-xs font-bold uppercase border-2 border-ink shadow-brutal-sm hover:bg-terracotta-hover transition rounded-lg"
-                    >
-                      Add Skill
-                    </button>
-                  </div>
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {teachingInfo.primarySkills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 bg-terracotta/20 text-ink border border-ink font-mono text-xs font-bold rounded-lg"
-                      >
-                        {skill}
+                      <div className="flex items-center gap-2 shrink-0">
                         <button
                           type="button"
-                          onClick={() => handleRemovePrimarySkill(skill)}
-                          className="hover:text-burgundy text-sm"
+                          onClick={() => {
+                            setEditingCertId(cert.id);
+                            setCertName(cert.name);
+                            setCertOrg(cert.issuingOrganization);
+                            setCertDate(cert.issueDate);
+                            setCertType(cert.type);
+                            setPendingCertAiCheck(cert.aiCheck || null);
+                          }}
+                          className="px-3 py-1.5 min-h-[36px] bg-softwhite hover:bg-mustard border border-ink rounded-lg font-mono text-xs font-bold inline-flex items-center gap-1"
                         >
-                          ×
+                          <RefreshCw className="w-3.5 h-3.5" />
+                          {cert.status === 'Rejected' ? 'Replace & Resubmit' : 'Replace'}
                         </button>
-                      </span>
-                    ))}
+                        <button
+                          type="button"
+                          onClick={() => setConfirmRemoveCertId(cert.id)}
+                          className="px-3 py-1.5 min-h-[36px] bg-red-50 hover:bg-red-100 border border-red-700 text-red-800 rounded-lg font-mono text-xs font-bold inline-flex items-center gap-1"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" /> Remove
+                        </button>
+                      </div>
+                    </div>
+
+                    {cert.aiCheck && (
+                      <div className="p-3 bg-softwhite border border-ink/30 rounded-lg space-y-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-mono text-[11px] font-bold uppercase text-burgundy">
+                            AI-Assisted Preliminary Check: {cert.aiCheck.indicator}
+                          </span>
+                          <span className="font-mono text-[10px] text-ink-muted">
+                            Est. {cert.aiCheck.aiProbabilityEstimate}% • Demo only
+                          </span>
+                        </div>
+                        <p className="font-sans text-xs text-ink/80">{cert.aiCheck.summary}</p>
+                        <p className="font-sans text-[11px] text-ink-muted">
+                          Notice: Estimate only. Cannot prove authenticity and does not auto-reject certificates.
+                        </p>
+                      </div>
+                    )}
                   </div>
-                </div>
+                ))}
               </div>
             )}
 
-            {/* SECTION 4: TEACHING PREFERENCES */}
-            {currentStep === 4 && (
-              <div className="space-y-6">
-                <div className="border-b-2 border-ink/10 pb-4">
-                  <h2 className="font-bungee text-xl text-ink">
-                    Section 4: Teaching Preferences & Rates
-                  </h2>
-                  <p className="font-sans text-xs text-ink/70 mt-1">
-                    Set your schedule, class format, session length, and hourly earnings.
+            {/* Add / Replace Certificate Form */}
+            <div className="p-4 sm:p-5 bg-cream/60 border-2 border-dashed border-ink/40 rounded-xl space-y-4">
+              <h3 className="font-mono text-xs font-bold uppercase text-ink">
+                {editingCertId ? 'Replace Certificate' : 'Add a Certificate'}
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField label="Certificate Name" htmlFor="c-name" required error={errors.certName}>
+                  <input
+                    id="c-name"
+                    type="text"
+                    value={certName}
+                    onChange={(e) => setCertName(e.target.value)}
+                    placeholder="e.g. Grade 8 Violin Certificate"
+                    className="w-full px-3 py-2 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl font-sans text-sm"
+                  />
+                </FormField>
+                <FormField label="Issuing Organization" htmlFor="c-org" required error={errors.certOrg}>
+                  <input
+                    id="c-org"
+                    type="text"
+                    value={certOrg}
+                    onChange={(e) => setCertOrg(e.target.value)}
+                    placeholder="e.g. Trinity College London"
+                    className="w-full px-3 py-2 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl font-sans text-sm"
+                  />
+                </FormField>
+                <FormField label="Issue Date" htmlFor="c-date" required error={errors.certDate}>
+                  <input
+                    id="c-date"
+                    type="date"
+                    max={new Date().toISOString().split('T')[0]}
+                    value={certDate}
+                    onChange={(e) => setCertDate(e.target.value)}
+                    className="w-full px-3 py-2 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl font-sans text-sm"
+                  />
+                </FormField>
+                <FormField label="Certificate Type" htmlFor="c-type">
+                  <select
+                    id="c-type"
+                    value={certType}
+                    onChange={(e) => setCertType(e.target.value)}
+                    className="w-full px-3 py-2 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl font-sans text-sm"
+                  >
+                    {CERT_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </FormField>
+              </div>
+
+              <FileUpload
+                label="Upload Certificate File *"
+                accept=".pdf,.jpg,.jpeg,.png"
+                allowedMimePrefixes={['application/pdf', 'image/jpeg', 'image/png']}
+                allowedExtensionsLabel="PDF, JPG or PNG"
+                maxSizeMB={5}
+                value={certFile}
+                onChange={handleCertFileUpload}
+                error={errors.certFile}
+                compact
+              />
+
+              {/* Automatic AI-Assisted Checking Progress & Result Preview */}
+              {certAiChecking && (
+                <div className="p-3.5 bg-blue-50 border-2 border-blue-700 rounded-xl flex items-center gap-3 font-mono text-xs font-bold text-blue-900">
+                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                  <span>Running automatic AI-assisted preliminary check (Demo)...</span>
+                </div>
+              )}
+
+              {pendingCertAiCheck && !certAiChecking && (
+                <div className="p-3.5 bg-mustard/25 border-2 border-ink rounded-xl space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-bold uppercase text-burgundy">
+                      AI-Assisted Check Result: {pendingCertAiCheck.indicator}
+                    </span>
+                    <StatusPill status="Checked (Demo)" tone="info" />
+                  </div>
+                  <p className="font-sans text-xs text-ink">{pendingCertAiCheck.summary}</p>
+                  <p className="font-sans text-[11px] text-ink-muted">
+                    Demo estimate only. Does not prove a document is fake and never blocks submission.
                   </p>
                 </div>
+              )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Online / Offline Teaching Mode *
-                    </label>
-                    <select
-                      value={teachingInfo.teachingMode}
-                      onChange={(e) => setTeachingInfo({ ...teachingInfo, teachingMode: e.target.value as any })}
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={certAiChecking}
+                  onClick={handleSaveCertificate}
+                  icon={<Plus className="w-4 h-4" />}
+                >
+                  {editingCertId ? 'Save Replacement' : 'Add Certificate'}
+                </Button>
+                {editingCertId && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setEditingCertId(null);
+                      setCertName('');
+                      setCertOrg('');
+                      setCertDate('');
+                      setCertFile(null);
+                    }}
+                  >
+                    Cancel Edit
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            <div className="flex justify-between pt-3">
+              <Button type="button" variant="secondary" onClick={() => setStep(3)} icon={<ArrowLeft className="w-4 h-4" />}>
+                Back
+              </Button>
+              <Button type="button" variant="teacher" onClick={handleNext} icon={<ArrowRight className="w-4 h-4" />}>
+                Next: Portfolio
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 5: PORTFOLIO */}
+        {step === 5 && (
+          <div className="space-y-5">
+            <h2 className="font-bungee text-xl text-ink">5. Portfolio ({portfolio.length}/12)</h2>
+            <p className="font-sans text-xs text-ink-muted">
+              Showcase demo videos, work images, past projects, or a short introduction.
+            </p>
+
+            {portfolio.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {portfolio.map((item) => (
+                  <div key={item.id} className="bg-cream border-2 border-ink rounded-xl overflow-hidden flex flex-col justify-between">
+                    <button
+                      type="button"
+                      onClick={() => setLightboxItem(item)}
+                      className="relative h-36 bg-ink/10 flex items-center justify-center overflow-hidden group"
                     >
-                      <option value="online">Online (Live Video Classes)</option>
-                      <option value="hybrid">Hybrid (Self-paced + Live Reviews)</option>
-                      <option value="offline">In-person Studio Sessions</option>
-                    </select>
+                      {item.mediaUrl ? (
+                        item.type === 'video' ? (
+                          <video src={item.mediaUrl} className="w-full h-full object-cover" />
+                        ) : (
+                          <img src={item.mediaUrl} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition" />
+                        )
+                      ) : (
+                        <div className="text-center p-3">
+                          {item.type === 'video' ? <Film className="w-7 h-7 mx-auto text-burgundy" /> : <ImageIcon className="w-7 h-7 mx-auto text-burgundy" />}
+                          <span className="font-mono text-[10px] block mt-1">{item.fileName}</span>
+                        </div>
+                      )}
+                    </button>
+                    <div className="p-3 space-y-1">
+                      <span className="font-mono text-[10px] uppercase font-bold text-burgundy">{item.categoryTag}</span>
+                      <p className="font-sans text-xs font-bold text-ink truncate">{item.title}</p>
+                      <p className="font-sans text-[11px] text-ink-muted line-clamp-1">{item.caption}</p>
+                      <button
+                        type="button"
+                        onClick={() => setPortfolio((p) => p.filter((x) => x.id !== item.id))}
+                        className="mt-1 inline-flex items-center gap-1 text-xs font-mono font-bold text-red-700 hover:underline"
+                      >
+                        <Trash2 className="w-3 h-3" /> Delete
+                      </button>
+                    </div>
                   </div>
-
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Expected Teaching Fee (₹ per Hour) *
-                    </label>
-                    <input
-                      type="number"
-                      min="100"
-                      step="50"
-                      value={teachingInfo.expectedHourlyRate}
-                      onChange={(e) => setTeachingInfo({ ...teachingInfo, expectedHourlyRate: Number(e.target.value) })}
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Available Days
-                    </label>
-                    <input
-                      type="text"
-                      value={teachingInfo.availableDays}
-                      onChange={(e) => setTeachingInfo({ ...teachingInfo, availableDays: e.target.value })}
-                      placeholder="e.g. Monday, Wednesday, Friday"
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Preferred Timings
-                    </label>
-                    <input
-                      type="text"
-                      value={teachingInfo.preferredTimings}
-                      onChange={(e) => setTeachingInfo({ ...teachingInfo, preferredTimings: e.target.value })}
-                      placeholder="e.g. Afternoon (2 PM - 6 PM)"
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Standard Class Duration
-                    </label>
-                    <input
-                      type="text"
-                      value={teachingInfo.classDuration}
-                      onChange={(e) => setTeachingInfo({ ...teachingInfo, classDuration: e.target.value })}
-                      placeholder="e.g. 60 minutes"
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Languages for Teaching
-                    </label>
-                    <input
-                      type="text"
-                      value={teachingInfo.preferredLanguages.join(', ')}
-                      onChange={(e) => setTeachingInfo({ ...teachingInfo, preferredLanguages: e.target.value.split(',').map(s => s.trim()) })}
-                      placeholder="e.g. English, Italian, Hindi"
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                      Sample Course / Workshop Title
-                    </label>
-                    <input
-                      type="text"
-                      value={teachingInfo.sampleCourseTitle}
-                      onChange={(e) => setTeachingInfo({ ...teachingInfo, sampleCourseTitle: e.target.value })}
-                      placeholder="e.g. Mastering the Violin: Posture to Expressive Vibrato"
-                      className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink font-sans text-xs text-ink focus:bg-softwhite outline-none rounded-lg"
-                    />
-                  </div>
-                </div>
-
-                {/* Declaration Agreement */}
-                <div className="p-4 bg-cream/80 border-2 border-ink rounded-xl space-y-2">
-                  <label className="flex items-start gap-2.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={declarationAgreed}
-                      onChange={(e) => setDeclarationAgreed(e.target.checked)}
-                      className="mt-0.5 w-4 h-4 text-terracotta border-ink rounded"
-                    />
-                    <span className="font-sans text-xs text-ink">
-                      I confirm that the teaching qualifications and portfolio details provided are accurate and reflect my genuine craft. I agree to conduct free live demo classes for enrolled prospective learners.
-                    </span>
-                  </label>
-                </div>
+                ))}
               </div>
             )}
 
-            {/* Step Navigation Controls */}
-            <div className="pt-6 border-t-2 border-ink/10 flex items-center justify-between gap-4">
-              {currentStep > 1 ? (
-                <button
-                  type="button"
-                  onClick={handlePrevStep}
-                  className="px-5 py-3 bg-cream border-2 border-ink font-mono text-xs font-bold uppercase text-ink hover:bg-cream-dark transition flex items-center gap-2 rounded-xl"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  Previous Section
-                </button>
-              ) : (
-                <div />
-              )}
-
-              {currentStep < 4 ? (
-                <button
-                  type="button"
-                  onClick={handleNextStep}
-                  className="px-6 py-3.5 bg-terracotta text-softwhite hover:bg-terracotta-hover border-2 border-ink shadow-brutal hover:shadow-brutal-lg transition font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2 rounded-xl"
-                >
-                  Next: Section {currentStep + 1}
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              ) : (
-                <button
-                  type="submit"
-                  disabled={isSubmitting || !declarationAgreed}
-                  className="px-8 py-3.5 bg-terracotta text-softwhite hover:bg-terracotta-hover border-2 border-ink shadow-brutal hover:shadow-brutal-lg transition font-mono text-sm font-bold uppercase tracking-wider disabled:opacity-50 flex items-center gap-2 rounded-xl"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Sparkles className="w-4 h-4 animate-spin text-mustard" />
-                      <span>Submitting Application...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Submit Teacher Dossier</span>
-                      <CheckCircle className="w-4 h-4 text-mustard" />
-                    </>
-                  )}
-                </button>
-              )}
+            <div className="p-4 bg-cream/60 border-2 border-dashed border-ink/40 rounded-xl space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField label="Item Title" htmlFor="p-title">
+                  <input
+                    id="p-title"
+                    type="text"
+                    value={portTitle}
+                    onChange={(e) => setPortTitle(e.target.value)}
+                    placeholder="e.g. Studio Watercolor Demo"
+                    className="w-full px-3 py-2 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl font-sans text-sm"
+                  />
+                </FormField>
+                <FormField label="Type" htmlFor="p-cat">
+                  <select
+                    id="p-cat"
+                    value={portCategory}
+                    onChange={(e) => setPortCategory(e.target.value)}
+                    className="w-full px-3 py-2 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl font-sans text-sm"
+                  >
+                    <option value="Work image">Image of your work</option>
+                    <option value="Teaching demo video">Teaching demo video</option>
+                    <option value="Previous project">Previous project</option>
+                    <option value="Performance video">Performance video</option>
+                    <option value="Short introduction">Short introduction</option>
+                  </select>
+                </FormField>
+              </div>
+              <FormField label="Caption" htmlFor="p-cap">
+                <input
+                  id="p-cap"
+                  type="text"
+                  value={portCaption}
+                  onChange={(e) => setPortCaption(e.target.value)}
+                  placeholder="Short note about this work..."
+                  className="w-full px-3 py-2 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl font-sans text-sm"
+                />
+              </FormField>
+              <FileUpload
+                label="Upload Image (max 5 MB) or Video (max 50 MB)"
+                accept=".jpg,.jpeg,.png,.webp,.mp4,.webm"
+                allowedMimePrefixes={['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm']}
+                allowedExtensionsLabel="JPG, PNG, WEBP, MP4 or WEBM"
+                maxSizeMB={50}
+                value={portFile}
+                onChange={setPortFile}
+                compact
+              />
+              {errors.port && <p className="text-xs font-semibold text-red-700">{errors.port}</p>}
+              <Button type="button" variant="secondary" size="sm" onClick={handleAddPortfolioItem} icon={<Plus className="w-4 h-4" />}>
+                Add to Portfolio
+              </Button>
             </div>
-          </form>
-        </div>
 
-        <div className="text-center font-mono text-xs text-ink-muted">
-          Already verified as a teacher?{' '}
-          <Link to="/login" className="font-bold text-burgundy underline hover:text-terracotta">
-            Sign In to Teacher Studio
-          </Link>
-        </div>
+            <div className="flex justify-between pt-3">
+              <Button type="button" variant="secondary" onClick={() => setStep(4)} icon={<ArrowLeft className="w-4 h-4" />}>
+                Back
+              </Button>
+              <Button type="button" variant="teacher" onClick={handleNext} icon={<ArrowRight className="w-4 h-4" />}>
+                Next: Teaching Fees
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 6: TEACHING FEES */}
+        {step === 6 && (
+          <div className="space-y-5">
+            <h2 className="font-bungee text-xl text-ink">6. Teaching Fees</h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+              <div className="space-y-4">
+                <FormField label="Price Per Class (₹)" htmlFor="f-ppc" required error={errors.pricePerClass}>
+                  <input
+                    id="f-ppc"
+                    type="number"
+                    min={0}
+                    max={100000}
+                    value={pricePerClass}
+                    onChange={(e) => setPricePerClass(e.target.value)}
+                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-mono text-sm"
+                  />
+                </FormField>
+
+                <FormField label="Monthly Subscription Price (₹)" htmlFor="f-month" required error={errors.monthlyFee}>
+                  <input
+                    id="f-month"
+                    type="number"
+                    min={0}
+                    max={100000}
+                    value={monthlyFee}
+                    onChange={(e) => setMonthlyFee(e.target.value)}
+                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-mono text-sm"
+                  />
+                </FormField>
+
+                <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="font-mono text-xs font-bold uppercase text-ink">Free Demo Available</p>
+                      <p className="font-sans text-xs text-ink-muted">Recommended so learners can try a session first.</p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={hasFreeDemo}
+                      onChange={(e) => setHasFreeDemo(e.target.checked)}
+                      aria-label="Free Demo Available"
+                      className="w-5 h-5 accent-[#D98778]"
+                    />
+                  </div>
+
+                  {hasFreeDemo && (
+                    <FormField label="Demo Duration" htmlFor="f-demodur">
+                      <select
+                        id="f-demodur"
+                        value={demoDurationMinutes}
+                        onChange={(e) => setDemoDurationMinutes(Number(e.target.value) as 15 | 30)}
+                        className="w-full px-3 py-2 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl font-sans text-sm"
+                      >
+                        <option value={15}>15 minutes</option>
+                        <option value={30}>30 minutes</option>
+                      </select>
+                    </FormField>
+                  )}
+                </div>
+              </div>
+
+              {/* Learner Fee Preview Card */}
+              <div className="p-5 bg-softwhite border-2 border-ink rounded-2xl shadow-brutal space-y-4">
+                <div className="flex items-center justify-between border-b border-ink/15 pb-2">
+                  <span className="font-mono text-xs font-bold uppercase text-ink-muted">Fee Preview (Learner View)</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-mustard border border-ink font-mono text-[10px] font-bold uppercase">
+                    {hasFreeDemo ? `${demoDurationMinutes}m Free Demo` : 'No Free Demo'}
+                  </span>
+                </div>
+                <div className="flex items-baseline justify-between">
+                  <div>
+                    <span className="font-bungee text-3xl text-ink">{formatCurrencyINR(Number(monthlyFee) || 0)}</span>
+                    <span className="font-mono text-xs text-ink-muted"> / month</span>
+                  </div>
+                  <div className="text-right font-mono text-xs text-ink-muted">
+                    {formatCurrencyINR(Number(pricePerClass) || 0)} per {classDurationMinutes}m class
+                  </div>
+                </div>
+                <p className="font-sans text-xs text-ink/80">
+                  Mode: <strong>{mode}</strong> • Available: <strong>{availableDays.map((d) => d.slice(0, 3)).join(', ')}</strong>
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-between pt-3">
+              <Button type="button" variant="secondary" onClick={() => setStep(5)} icon={<ArrowLeft className="w-4 h-4" />}>
+                Back
+              </Button>
+              <Button type="button" variant="teacher" onClick={handleNext} icon={<ArrowRight className="w-4 h-4" />}>
+                Review & Submit
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 7: FINAL REVIEW & SUBMIT */}
+        {step === 7 && (
+          <div className="space-y-5">
+            <h2 className="font-bungee text-xl text-ink">Review and Submit</h2>
+            <p className="font-sans text-sm text-ink-muted">Check your details before submitting your teacher profile.</p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold uppercase">1. Personal Info</span>
+                  {!isAddingRoleToExisting && (
+                    <button type="button" onClick={() => setStep(1)} className="text-xs font-mono font-bold text-burgundy inline-flex items-center gap-1 hover:underline">
+                      <Edit2 className="w-3 h-3" /> Edit
+                    </button>
+                  )}
+                </div>
+                <p className="font-sans text-sm font-bold">{fullName}</p>
+                <p className="font-sans text-xs text-ink-muted">{email} • {location}</p>
+                <p className="font-sans text-xs text-ink/80 line-clamp-2">{bio}</p>
+              </div>
+
+              <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold uppercase">2. KYC & Verification</span>
+                  {!isAddingRoleToExisting && (
+                    <button type="button" onClick={() => setStep(2)} className="text-xs font-mono font-bold text-burgundy inline-flex items-center gap-1 hover:underline">
+                      <Edit2 className="w-3 h-3" /> Edit
+                    </button>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 pt-1">
+                  <StatusPill status={kycStatus} />
+                  {maskedIdRef && <span className="font-mono text-xs">{maskedIdRef}</span>}
+                </div>
+              </div>
+
+              <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold uppercase">3. Teaching Info</span>
+                  <button type="button" onClick={() => setStep(3)} className="text-xs font-mono font-bold text-burgundy inline-flex items-center gap-1 hover:underline">
+                    <Edit2 className="w-3 h-3" /> Edit
+                  </button>
+                </div>
+                <p className="font-sans text-xs font-bold">{skills.join(', ')}</p>
+                <p className="font-sans text-xs text-ink-muted">{experienceYears} years • {mode} • {classDurationMinutes} min</p>
+              </div>
+
+              <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold uppercase">4 & 5. Certificates & Portfolio</span>
+                  <button type="button" onClick={() => setStep(4)} className="text-xs font-mono font-bold text-burgundy inline-flex items-center gap-1 hover:underline">
+                    <Edit2 className="w-3 h-3" /> Edit
+                  </button>
+                </div>
+                <p className="font-sans text-xs">{certificates.length} certificate(s) • {portfolio.length} portfolio item(s)</p>
+                <StatusPill status={overallVerificationStatus} />
+              </div>
+
+              <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-1.5 md:col-span-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold uppercase">6. Teaching Fees</span>
+                  <button type="button" onClick={() => setStep(6)} className="text-xs font-mono font-bold text-burgundy inline-flex items-center gap-1 hover:underline">
+                    <Edit2 className="w-3 h-3" /> Edit
+                  </button>
+                </div>
+                <p className="font-sans text-sm font-bold">
+                  {formatCurrencyINR(Number(monthlyFee) || 0)}/month • {formatCurrencyINR(Number(pricePerClass) || 0)}/class • Free Demo: {hasFreeDemo ? 'ON' : 'OFF'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-between pt-4 border-t border-ink/10">
+              <Button type="button" variant="secondary" onClick={() => setStep(6)} icon={<ArrowLeft className="w-4 h-4" />}>
+                Back
+              </Button>
+              <Button type="button" variant="teacher" loading={submitting} onClick={handleSubmitFinal} icon={<CheckCircle2 className="w-4 h-4" />}>
+                SUBMIT TEACHER PROFILE
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* Confirm Certificate Removal Modal */}
+      <Modal
+        isOpen={Boolean(confirmRemoveCertId)}
+        onClose={() => setConfirmRemoveCertId(null)}
+        title="Remove Certificate?"
+        maxWidth="sm"
+      >
+        <div className="space-y-4">
+          <p className="font-sans text-sm text-ink">Are you sure you want to remove this certificate?</p>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setConfirmRemoveCertId(null)}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              onClick={() => {
+                setCertificates((prev) => prev.filter((c) => c.id !== confirmRemoveCertId));
+                setConfirmRemoveCertId(null);
+                showToast('Certificate removed', 'info');
+              }}
+            >
+              Remove
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Portfolio Lightbox Modal */}
+      <Modal
+        isOpen={Boolean(lightboxItem)}
+        onClose={() => setLightboxItem(null)}
+        title={lightboxItem?.title || 'Portfolio Preview'}
+        maxWidth="2xl"
+      >
+        {lightboxItem && (
+          <div className="space-y-3">
+            {lightboxItem.mediaUrl ? (
+              lightboxItem.type === 'video' ? (
+                <video src={lightboxItem.mediaUrl} controls className="w-full max-h-[420px] rounded-xl border border-ink bg-ink" />
+              ) : (
+                <img src={lightboxItem.mediaUrl} alt={lightboxItem.title} className="w-full max-h-[420px] object-contain rounded-xl border border-ink" />
+              )
+            ) : (
+              <p className="font-sans text-sm text-ink-muted py-8 text-center">
+                Preview not available after refresh. Please upload again.
+              </p>
+            )}
+            <p className="font-sans text-sm text-ink">{lightboxItem.caption}</p>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 };
-export default InstructorRegisterPage;
