@@ -2,7 +2,8 @@
 
 > **"Discover Skills. Share Talent. Grow Together."**
 
-SkillSync is a production-ready, full-stack, two-way skill-sharing marketplace connecting passionate mentors and teachers with ambitious learners worldwide. Built with a modern, high-performance architecture, SkillSync enables teachers to monetize their talent through recorded masterclasses, live interactive video sessions, and showcase reels, while learners enjoy personalized learning pathways, interactive quizzes, assignments, and verified ratings.
+SkillSync is a creative skill-sharing platform that connects people who want to learn new skills with experienced individuals who want to teach them.
+The platform creates a collaborative learning community where anyone can become a teacher, a learner, or both. From discovering new skills to attending live classes, watching short learning reels and sharing feedback, SkillSync makes skill development more accessible and interactive.
 
 ---
 
