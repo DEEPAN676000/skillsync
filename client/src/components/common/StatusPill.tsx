@@ -16,17 +16,17 @@ const STATUS_TONE_MAP: Record<string, StatusTone> = {
 
   pending: 'pending',
   'pending review': 'pending',
-  'pending_review': 'pending',
+  pending_review: 'pending',
   'under review': 'pending',
-  'under_review': 'pending',
+  under_review: 'pending',
   'in review': 'pending',
-  'in_review': 'pending',
+  in_review: 'pending',
   'verification in progress': 'pending',
   requested: 'pending',
   processing: 'pending',
   checking: 'info',
-  'live now': 'error',
-  live: 'error',
+  'live now': 'success',
+  live: 'success',
   rescheduled: 'info',
   scheduled: 'info',
 
@@ -40,7 +40,7 @@ const STATUS_TONE_MAP: Record<string, StatusTone> = {
   ended: 'neutral',
   'not started': 'neutral',
   'not interested': 'neutral',
-  'not_interested': 'neutral',
+  not_interested: 'neutral',
   'on hold': 'pending',
 };
 
@@ -61,11 +61,11 @@ export const StatusPill: React.FC<StatusPillProps> = ({
   const resolvedTone: StatusTone = tone || STATUS_TONE_MAP[normalized] || 'neutral';
 
   const toneClasses: Record<StatusTone, string> = {
-    success: 'bg-[#DCFCE7] text-[#166534] border-[#166534]',
-    pending: 'bg-[#FEF3C7] text-[#92400E] border-[#92400E]',
-    error: 'bg-[#FEE2E2] text-[#991B1B] border-[#991B1B]',
-    info: 'bg-[#DBEAFE] text-[#1E40AF] border-[#1E40AF]',
-    neutral: 'bg-[#F3F4F6] text-[#374151] border-[#4B5563]',
+    success: 'bg-[#D7FF38] text-[#111111] border-[#111111]',
+    pending: 'bg-[#F7F7F7] text-[#111111] border-[#8655FF]',
+    error: 'bg-[#111111] text-[#FFFFFF] border-[#111111]',
+    info: 'bg-[#8655FF] text-[#FFFFFF] border-[#8655FF]',
+    neutral: 'bg-[#F7F7F7] text-[#888888] border-[#E5E5E5]',
   };
 
   const Icon =
@@ -79,13 +79,13 @@ export const StatusPill: React.FC<StatusPillProps> = ({
       ? Info
       : Ban;
 
-  const sizeClass = size === 'sm' ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-xs';
+  const sizeClass = size === 'sm' ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]';
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border font-mono font-bold uppercase tracking-wide whitespace-nowrap ${toneClasses[resolvedTone]} ${sizeClass} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-none border font-mono font-bold uppercase tracking-wider whitespace-nowrap ${toneClasses[resolvedTone]} ${sizeClass} ${className}`}
     >
-      <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      <Icon className="w-3 h-3 shrink-0" aria-hidden="true" />
       <span>{status}</span>
     </span>
   );

@@ -81,7 +81,7 @@ export interface ITeacherProfile extends Document {
     sampleCourseCategory?: string;
     sampleCourseDifficulty?: string;
     expectedCourseDuration?: string;
-    preferredMode?: 'online' | 'offline' | 'both';
+    preferredMode?: 'online';
     languagesKnown?: string[];
     availableDays?: string[];
     availableTimings?: string;
@@ -251,7 +251,7 @@ const TeacherProfileSchema = new Schema<ITeacherProfile>(
       expectedCourseDuration: String,
       preferredMode: {
         type: String,
-        enum: ['online', 'offline', 'both'],
+        enum: ['online'],
         default: 'online',
       },
       languagesKnown: [String],

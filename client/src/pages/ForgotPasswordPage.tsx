@@ -21,18 +21,18 @@ export const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[75vh] bg-cream flex items-center justify-center py-12 px-4">
+    <div className="min-h-[75vh] bg-[#FFFFFF] cyber-grid-bg flex items-center justify-center py-12 px-4">
       <Card padding="lg" className="max-w-md w-full space-y-6">
         <div className="text-center space-y-2">
-          <h1 className="font-bungee text-2xl sm:text-3xl text-ink">FORGOT PASSWORD</h1>
-          <p className="font-sans text-xs text-ink-muted">
+          <h1 className="font-anton text-3xl sm:text-4xl uppercase text-[#111111]">FORGOT PASSWORD</h1>
+          <p className="font-sans text-xs text-[#888888]">
             Demo screen — enter your email to simulate a reset link.
           </p>
         </div>
 
         {submitted ? (
-          <div className="p-5 rounded-xl bg-[#DCFCE7] border-2 border-[#166534] text-center space-y-3">
-            <CheckCircle2 className="w-8 h-8 text-[#166534] mx-auto" />
+          <div className="p-5 rounded-none bg-[#D7FF38] border border-[#111111] text-center space-y-3">
+            <CheckCircle2 className="w-8 h-8 text-[#111111] mx-auto" />
             <p className="font-sans text-sm font-bold text-ink">Reset link sent</p>
             <p className="font-sans text-xs text-ink/80">
               If an account exists for <strong>{email}</strong>, password reset instructions have been prepared (Demo mode).
@@ -66,7 +66,7 @@ export const ForgotPasswordPage: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full pl-9 pr-3 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm text-ink"
+                  className="w-full pl-9 pr-3 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs text-[#111111] outline-none"
                 />
               </div>
             </div>

@@ -18,6 +18,7 @@ import {
   X,
   Film,
   Image as ImageIcon,
+  Video,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.js';
 import { useToast } from '../context/ToastContext.js';
@@ -122,7 +123,7 @@ export const InstructorRegisterPage: React.FC = () => {
   const [teachingExperience, setTeachingExperience] = useState(draft?.teachingExperience || '');
   const [currentProfession, setCurrentProfession] = useState(draft?.currentProfession || '');
   const [previousTeachingExperience, setPreviousTeachingExperience] = useState(draft?.previousTeachingExperience || '');
-  const [mode, setMode] = useState<'Online' | 'Offline' | 'Both'>(draft?.mode || 'Online');
+  const mode = 'Online' as const;
   const [languages, setLanguages] = useState<string[]>(draft?.languages || ['English']);
   const [availableDays, setAvailableDays] = useState<string[]>(draft?.availableDays || ['Monday', 'Wednesday', 'Saturday']);
   const [startTime, setStartTime] = useState(draft?.startTime || '10:00');
@@ -146,6 +147,7 @@ export const InstructorRegisterPage: React.FC = () => {
   const [portTitle, setPortTitle] = useState('');
   const [portCategory, setPortCategory] = useState('Work image');
   const [portCaption, setPortCaption] = useState('');
+  const [portUrl, setPortUrl] = useState('');
   const [portFile, setPortFile] = useState<UploadedFileMeta | null>(null);
   const [lightboxItem, setLightboxItem] = useState<PortfolioItem | null>(null);
 
@@ -266,9 +268,8 @@ export const InstructorRegisterPage: React.FC = () => {
     setSkills(['Bharatanatyam', 'Watercolor', 'Drawing']);
     setExperienceYears('8');
     setCurrentProfession('Dance & Visual Arts Educator');
-    setTeachingExperience('8 years teaching children and working professionals both online and in studio.');
+    setTeachingExperience('8 years teaching children and working professionals in live online classes.');
     setPreviousTeachingExperience('Lead faculty at Kala Studio Bengaluru for 5 years.');
-    setMode('Both');
     setLanguages(['English', 'Hindi', 'Malayalam']);
     setAvailableDays(['Tuesday', 'Thursday', 'Saturday', 'Sunday']);
     setStartTime('09:00');
@@ -507,28 +508,33 @@ export const InstructorRegisterPage: React.FC = () => {
       setErrors({ port: 'Maximum 12 portfolio items allowed.' });
       return;
     }
-    if (!portTitle.trim() || !portFile) {
-      setErrors({ port: 'Add a title and upload an image or video.' });
+    const cleanUrl = portUrl.trim();
+    if (!portTitle.trim() || (!portFile && !cleanUrl)) {
+      setErrors({ port: 'Add a title and either upload a file or enter a portfolio link.' });
       return;
     }
-    const blobUrl = sessionMedia.getUrl(portFile.mediaId) || undefined;
-    const isVid = portFile.fileType.startsWith('video/') || /\.(mp4|webm)$/i.test(portFile.fileName);
+    const blobUrl = portFile ? sessionMedia.getUrl(portFile.mediaId) || undefined : undefined;
+    const isVid = portFile
+      ? portFile.fileType.startsWith('video/') || /\.(mp4|webm)$/i.test(portFile.fileName)
+      : false;
 
     const newItem: PortfolioItem = {
       id: `port_${Date.now()}`,
       title: portTitle.trim(),
-      type: isVid ? 'video' : 'image',
+      type: cleanUrl && !portFile ? 'link' : isVid ? 'video' : 'image',
       categoryTag: portCategory,
       caption: portCaption.trim() || portTitle.trim(),
       mediaUrl: blobUrl,
-      fileName: portFile.fileName,
-      mediaId: portFile.mediaId,
+      externalUrl: cleanUrl || undefined,
+      fileName: portFile?.fileName,
+      mediaId: portFile?.mediaId,
       createdAt: new Date().toISOString(),
     };
 
     setPortfolio((prev) => [...prev, newItem]);
     setPortTitle('');
     setPortCaption('');
+    setPortUrl('');
     setPortFile(null);
     setErrors({});
     showToast('Portfolio item added', 'success');
@@ -636,31 +642,31 @@ export const InstructorRegisterPage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-cream py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto bg-softwhite border-2 border-ink shadow-[6px_6px_0px_#D98778] rounded-2xl p-5 sm:p-8 space-y-6">
+    <div className="min-h-screen bg-[#FFFFFF] cyber-grid-bg py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto bg-[#FFFFFF] border border-[#111111] rounded-none p-5 sm:p-8 space-y-6">
         {/* Header */}
-        <div className="text-center space-y-2 border-b-2 border-ink/10 pb-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-terracotta text-softwhite border border-ink font-mono text-xs font-bold uppercase rounded-full shadow-brutal-sm">
+        <div className="text-center space-y-2 border-b border-[#E5E5E5] pb-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#D7FF38] text-[#111111] border border-[#111111] font-mono text-[10px] font-bold uppercase tracking-widest rounded-none">
             <GraduationCap className="w-3.5 h-3.5" />
-            {isAddingRoleToExisting ? 'Activate Teacher Profile' : 'Teacher Registration'}
+            {isAddingRoleToExisting ? '/ACTIVATE TEACHER PROFILE' : '/01 TEACHER REGISTRATION'}
           </div>
-          <h1 className="font-bungee text-3xl sm:text-4xl text-ink">
+          <h1 className="font-anton text-4xl sm:text-5xl uppercase text-[#111111] leading-none">
             {isAddingRoleToExisting ? 'BECOME A TEACHER' : 'START TEACHING'}
           </h1>
-          <p className="font-sans text-sm text-ink-muted max-w-xl mx-auto">
-            Share your skills, set your own availability and fees, and host free demo classes.
+          <p className="font-sans text-sm text-[#888888] max-w-xl mx-auto">
+            Share your skills online, set your own availability and fees, and host free live demo classes.
           </p>
         </div>
 
         {/* TOP Quick Demo Autofill (New signups only) */}
         {!isAddingRoleToExisting && (
-          <div className="p-4 rounded-xl bg-terracotta/15 border-2 border-ink flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="p-4 rounded-none bg-[#F7F7F7] border border-[#111111] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
-              <p className="font-mono text-xs font-bold uppercase text-ink flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-burgundy" />
+              <p className="font-mono text-xs font-bold uppercase text-[#111111] flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4 text-[#8655FF]" />
                 Quick Demo Registration
               </p>
-              <p className="font-sans text-xs text-ink/80">
+              <p className="font-sans text-xs text-[#888888]">
                 Fill all 6 sections with sample teacher details for instant testing.
               </p>
             </div>
@@ -671,12 +677,12 @@ export const InstructorRegisterPage: React.FC = () => {
         )}
 
         {isAddingRoleToExisting && user && (
-          <div className="p-4 rounded-xl bg-[#DCFCE7] border-2 border-[#166534] flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-none bg-[#D7FF38] border border-[#111111] flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-mono text-xs font-bold text-[#166534] uppercase">
+              <p className="font-mono text-xs font-bold text-[#111111] uppercase">
                 Signed in as {user.fullName} ({user.email})
               </p>
-              <p className="font-sans text-xs text-ink">
+              <p className="font-sans text-xs text-[#111111]">
                 Your basic info and KYC status carry over automatically.
               </p>
             </div>
@@ -698,14 +704,14 @@ export const InstructorRegisterPage: React.FC = () => {
         {formError && (
           <div
             role="alert"
-            className="p-4 rounded-xl bg-red-50 border-2 border-red-700 text-red-900 font-mono text-xs font-bold flex items-center justify-between gap-3"
+            className="p-4 rounded-none bg-[#111111] border border-[#111111] text-[#D7FF38] font-mono text-xs font-bold flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{formError}</span>
             </div>
             {formError.includes('log in') && (
-              <Link to="/login" className="underline text-burgundy shrink-0">
+              <Link to="/login" className="underline text-[#FFFFFF] shrink-0">
                 Log In →
               </Link>
             )}
@@ -715,7 +721,7 @@ export const InstructorRegisterPage: React.FC = () => {
         {/* STEP 1: PERSONAL INFO */}
         {step === 1 && (
           <div className="space-y-4">
-            <h2 className="font-bungee text-xl text-ink">1. Personal Information</h2>
+            <h2 className="font-anton text-2xl uppercase text-[#111111]">01 // PERSONAL INFORMATION</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField label="Full Legal Name" htmlFor="t-name" required error={errors.fullName}>
@@ -725,7 +731,7 @@ export const InstructorRegisterPage: React.FC = () => {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="e.g. Kavya Nair"
-                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none focus:bg-[#FFFFFF]"
                 />
               </FormField>
 
@@ -736,7 +742,7 @@ export const InstructorRegisterPage: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="kavya@example.com"
-                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none focus:bg-[#FFFFFF]"
                 />
               </FormField>
 
@@ -753,13 +759,13 @@ export const InstructorRegisterPage: React.FC = () => {
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-3.5 pr-11 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                    className="w-full px-3.5 pr-11 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none focus:bg-[#FFFFFF]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2 top-1.5 p-2 text-ink/60"
+                    className="absolute right-2 top-1.5 p-2 text-[#888888] hover:text-[#111111]"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -770,19 +776,19 @@ export const InstructorRegisterPage: React.FC = () => {
                       {[1, 2, 3].map((b) => (
                         <div
                           key={b}
-                          className={`h-1.5 rounded-full ${
+                          className={`h-1.5 rounded-none ${
                             strength.score >= b
                               ? strength.score === 1
-                                ? 'bg-red-600'
+                                ? 'bg-[#111111]'
                                 : strength.score === 2
-                                ? 'bg-amber-500'
-                                : 'bg-emerald-600'
-                              : 'bg-ink/15'
+                                ? 'bg-[#8655FF]'
+                                : 'bg-[#D7FF38] border border-[#111111]'
+                              : 'bg-[#E5E5E5]'
                           }`}
                         />
                       ))}
                     </div>
-                    <span className="font-mono text-[10px] font-bold">{strength.label}</span>
+                    <span className="font-mono text-[10px] font-bold uppercase text-[#888888]">{strength.label}</span>
                   </div>
                 )}
               </FormField>
@@ -793,7 +799,7 @@ export const InstructorRegisterPage: React.FC = () => {
                   type={showPassword ? 'text' : 'password'}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none focus:bg-[#FFFFFF]"
                 />
               </FormField>
 
@@ -804,7 +810,7 @@ export const InstructorRegisterPage: React.FC = () => {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="10-digit Indian mobile"
-                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none focus:bg-[#FFFFFF]"
                 />
               </FormField>
 
@@ -820,18 +826,18 @@ export const InstructorRegisterPage: React.FC = () => {
                   max={new Date().toISOString().split('T')[0]}
                   value={dob}
                   onChange={(e) => setDob(e.target.value)}
-                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none focus:bg-[#FFFFFF]"
                 />
               </FormField>
 
-              <FormField label="Location (City, State)" htmlFor="t-loc" required error={errors.location} className="sm:col-span-2">
+              <FormField label="Address (City, State)" htmlFor="t-loc" required error={errors.location} className="sm:col-span-2">
                 <input
                   id="t-loc"
                   type="text"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  placeholder="e.g. Bengaluru, Karnataka"
-                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                  placeholder="e.g. Koramangala, Bengaluru, Karnataka"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none focus:bg-[#FFFFFF]"
                 />
               </FormField>
             </div>
@@ -850,7 +856,7 @@ export const InstructorRegisterPage: React.FC = () => {
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Share your teaching background and how you guide learners..."
-                className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                className="w-full px-3.5 py-2.5 bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none focus:bg-[#FFFFFF]"
               />
             </FormField>
 
@@ -877,7 +883,7 @@ export const InstructorRegisterPage: React.FC = () => {
         {step === 2 && (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-bungee text-xl text-ink">2. Identity Verification (KYC)</h2>
+              <h2 className="font-anton text-2xl uppercase text-[#111111]">02 // IDENTITY VERIFICATION (KYC)</h2>
               <StatusPill status={kycStatus} size="md" />
             </div>
 
@@ -886,32 +892,32 @@ export const InstructorRegisterPage: React.FC = () => {
               {kycTrackerPoints.map((pt, idx) => (
                 <div
                   key={pt.label}
-                  className={`p-3 rounded-xl border-2 flex items-center justify-between ${
-                    pt.done ? 'bg-[#DCFCE7] border-[#166534]' : 'bg-cream border-ink/30'
+                  className={`p-3 rounded-none border flex items-center justify-between ${
+                    pt.done ? 'bg-[#D7FF38] border-[#111111]' : 'bg-[#F7F7F7] border-[#E5E5E5]'
                   }`}
                 >
-                  <span className="font-mono text-xs font-bold text-ink">
+                  <span className="font-mono text-xs font-bold uppercase text-[#111111]">
                     {idx + 1}. {pt.label}
                   </span>
                   {pt.done ? (
-                    <CheckCircle2 className="w-4 h-4 text-[#166534]" />
+                    <CheckCircle2 className="w-4 h-4 text-[#111111]" />
                   ) : (
-                    <span className="w-3.5 h-3.5 rounded-full border border-ink/40" />
+                    <span className="w-3.5 h-3.5 rounded-none border border-[#888888]" />
                   )}
                 </div>
               ))}
             </div>
 
-            <div className="p-3 bg-mustard/25 border-2 border-ink rounded-xl flex items-center gap-2 font-mono text-xs font-bold text-ink">
-              <ShieldCheck className="w-4 h-4 text-burgundy shrink-0" />
+            <div className="p-3 bg-[#D7FF38] border border-[#111111] rounded-none flex items-center gap-2 font-mono text-xs font-bold text-[#111111]">
+              <ShieldCheck className="w-4 h-4 text-[#111111] shrink-0" />
               <span>Demo only. No real SMS, email, or Aadhaar verification occurs. Use demo code 123456.</span>
             </div>
 
             {/* Email & Phone Mock OTP Verification */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-2.5">
+              <div className="p-4 bg-[#F7F7F7] border border-[#111111] rounded-none space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold uppercase">Email Status</span>
+                  <span className="font-mono text-xs font-bold uppercase text-[#111111]">Email Status</span>
                   <StatusPill status={emailVerified ? 'Verified' : 'Not Verified'} />
                 </div>
                 {!emailVerified && (
@@ -934,7 +940,7 @@ export const InstructorRegisterPage: React.FC = () => {
                           value={emailOtp}
                           onChange={(e) => setEmailOtp(e.target.value)}
                           placeholder="Enter 123456"
-                          className="flex-1 px-3 py-1.5 bg-softwhite border border-ink rounded-lg font-mono text-xs"
+                          className="flex-1 px-3 py-1.5 bg-[#FFFFFF] border border-[#111111] rounded-none font-mono text-xs outline-none"
                         />
                         <Button
                           type="button"
@@ -957,9 +963,9 @@ export const InstructorRegisterPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-2.5">
+              <div className="p-4 bg-[#F7F7F7] border border-[#111111] rounded-none space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold uppercase">Phone Status</span>
+                  <span className="font-mono text-xs font-bold uppercase text-[#111111]">Phone Status</span>
                   <StatusPill status={phoneVerified ? 'Verified' : 'Not Verified'} />
                 </div>
                 {!phoneVerified && (
@@ -982,7 +988,7 @@ export const InstructorRegisterPage: React.FC = () => {
                           value={phoneOtp}
                           onChange={(e) => setPhoneOtp(e.target.value)}
                           placeholder="Enter 123456"
-                          className="flex-1 px-3 py-1.5 bg-softwhite border border-ink rounded-lg font-mono text-xs"
+                          className="flex-1 px-3 py-1.5 bg-[#FFFFFF] border border-[#111111] rounded-none font-mono text-xs outline-none"
                         />
                         <Button
                           type="button"
@@ -1023,7 +1029,7 @@ export const InstructorRegisterPage: React.FC = () => {
                 }
                 onChange={(e) => setAadhaarDigits(e.target.value.replace(/\D/g, '').slice(0, 12))}
                 placeholder="Enter 12 digits"
-                className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-mono text-sm tracking-widest"
+                className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-sm tracking-widest outline-none"
               />
             </FormField>
 
@@ -1050,8 +1056,8 @@ export const InstructorRegisterPage: React.FC = () => {
               />
             </div>
 
-            <div className="flex items-center justify-between p-4 bg-cream border-2 border-ink rounded-xl">
-              <span className="font-mono text-xs font-bold uppercase text-ink">
+            <div className="flex items-center justify-between p-4 bg-[#F7F7F7] border border-[#111111] rounded-none">
+              <span className="font-mono text-xs font-bold uppercase text-[#111111]">
                 KYC Status: <StatusPill status={kycStatus} className="ml-2" />
               </span>
               <Button
@@ -1086,11 +1092,11 @@ export const InstructorRegisterPage: React.FC = () => {
         {/* STEP 3: TEACHING INFORMATION */}
         {step === 3 && (
           <div className="space-y-5">
-            <h2 className="font-bungee text-xl text-ink">3. Teaching Information</h2>
+            <h2 className="font-anton text-2xl uppercase text-[#111111]">03 // TEACHING INFORMATION</h2>
 
             <div className="space-y-2.5">
-              <label className="block font-mono text-xs font-bold text-ink uppercase">
-                Skills or Subjects You Teach <span className="text-red-700">*</span>
+              <label className="block font-mono text-xs font-bold text-[#111111] uppercase">
+                Skills or Subjects You Teach <span className="text-[#8655FF]">*</span>
               </label>
               <div className="flex flex-wrap gap-2">
                 {ALL_SKILLS_LIST.map((s) => {
@@ -1102,10 +1108,10 @@ export const InstructorRegisterPage: React.FC = () => {
                       onClick={() =>
                         setSkills((prev) => (prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]))
                       }
-                      className={`px-3 py-1.5 min-h-[38px] rounded-xl font-mono text-xs font-bold border-2 transition ${
+                      className={`px-3 py-1.5 min-h-[38px] rounded-none font-mono text-xs font-bold uppercase border transition ${
                         active
-                          ? 'bg-terracotta text-softwhite border-ink shadow-brutal-sm'
-                          : 'bg-cream text-ink border-ink/30 hover:border-ink'
+                          ? 'bg-[#8655FF] text-[#FFFFFF] border-[#111111]'
+                          : 'bg-[#F7F7F7] text-[#111111] border-[#E5E5E5] hover:border-[#111111]'
                       }`}
                     >
                       {active ? '✓ ' : '+ '}
@@ -1120,7 +1126,7 @@ export const InstructorRegisterPage: React.FC = () => {
                   value={customSkill}
                   onChange={(e) => setCustomSkill(e.target.value)}
                   placeholder="Add custom skill"
-                  className="flex-1 px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                  className="flex-1 px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
                 />
                 <Button
                   type="button"
@@ -1137,7 +1143,7 @@ export const InstructorRegisterPage: React.FC = () => {
                   Add
                 </Button>
               </div>
-              {errors.skills && <p className="text-xs font-semibold text-red-700">{errors.skills}</p>}
+              {errors.skills && <p className="font-mono text-xs font-bold text-[#111111] bg-[#D7FF38] px-2 py-1 border border-[#111111]">{errors.skills}</p>}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -1149,7 +1155,7 @@ export const InstructorRegisterPage: React.FC = () => {
                   max={60}
                   value={experienceYears}
                   onChange={(e) => setExperienceYears(e.target.value)}
-                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-sm outline-none"
                 />
               </FormField>
 
@@ -1160,21 +1166,18 @@ export const InstructorRegisterPage: React.FC = () => {
                   value={currentProfession}
                   onChange={(e) => setCurrentProfession(e.target.value)}
                   placeholder="e.g. Violinist"
-                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
                 />
               </FormField>
 
-              <FormField label="Teaching Mode" htmlFor="t-mode">
-                <select
-                  id="t-mode"
-                  value={mode}
-                  onChange={(e) => setMode(e.target.value as any)}
-                  className="w-full px-3 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
-                >
-                  <option value="Online">Online</option>
-                  <option value="Offline">Offline</option>
-                  <option value="Both">Both</option>
-                </select>
+              <FormField label="Teaching Mode">
+                <div className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase text-[#111111] flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2">
+                    <Video className="w-4 h-4 text-[#111111]" />
+                    <span>Online</span>
+                  </span>
+                  <CheckCircle2 className="w-4 h-4 text-[#111111]" />
+                </div>
               </FormField>
             </div>
 
@@ -1187,7 +1190,7 @@ export const InstructorRegisterPage: React.FC = () => {
                   value={teachingExperience}
                   onChange={(e) => setTeachingExperience(e.target.value)}
                   placeholder="Who do you teach and what methods do you use?"
-                  className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                  className="w-full px-3 py-2 bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
                 />
               </FormField>
 
@@ -1199,15 +1202,15 @@ export const InstructorRegisterPage: React.FC = () => {
                   value={previousTeachingExperience}
                   onChange={(e) => setPreviousTeachingExperience(e.target.value)}
                   placeholder="Studios, workshops, or institutions..."
-                  className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                  className="w-full px-3 py-2 bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
                 />
               </FormField>
             </div>
 
             {/* Languages Known */}
             <div className="space-y-2">
-              <label className="block font-mono text-xs font-bold text-ink uppercase">
-                Languages Known <span className="text-red-700">*</span>
+              <label className="block font-mono text-xs font-bold text-[#111111] uppercase">
+                Languages Known <span className="text-[#8655FF]">*</span>
               </label>
               <div className="flex flex-wrap gap-2">
                 {LANGUAGES_LIST.map((lang) => {
@@ -1219,8 +1222,8 @@ export const InstructorRegisterPage: React.FC = () => {
                       onClick={() =>
                         setLanguages((prev) => (prev.includes(lang) ? prev.filter((x) => x !== lang) : [...prev, lang]))
                       }
-                      className={`px-3 py-1.5 rounded-xl font-mono text-xs font-bold border-2 ${
-                        active ? 'bg-burgundy text-softwhite border-ink' : 'bg-cream text-ink border-ink/30'
+                      className={`px-3 py-1.5 rounded-none font-mono text-xs font-bold uppercase border ${
+                        active ? 'bg-[#111111] text-[#D7FF38] border-[#111111]' : 'bg-[#F7F7F7] text-[#111111] border-[#E5E5E5] hover:border-[#111111]'
                       }`}
                     >
                       {lang}
@@ -1228,13 +1231,13 @@ export const InstructorRegisterPage: React.FC = () => {
                   );
                 })}
               </div>
-              {errors.languages && <p className="text-xs font-semibold text-red-700">{errors.languages}</p>}
+              {errors.languages && <p className="font-mono text-xs font-bold text-[#111111] bg-[#D7FF38] px-2 py-1 border border-[#111111]">{errors.languages}</p>}
             </div>
 
             {/* Available Days & Timings */}
             <div className="space-y-3">
-              <label className="block font-mono text-xs font-bold text-ink uppercase">
-                Available Days <span className="text-red-700">*</span>
+              <label className="block font-mono text-xs font-bold text-[#111111] uppercase">
+                Available Days <span className="text-[#8655FF]">*</span>
               </label>
               <div className="flex flex-wrap gap-2">
                 {DAYS_LIST.map((d) => {
@@ -1246,8 +1249,8 @@ export const InstructorRegisterPage: React.FC = () => {
                       onClick={() =>
                         setAvailableDays((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]))
                       }
-                      className={`px-3 py-2 rounded-xl font-mono text-xs font-bold border-2 ${
-                        active ? 'bg-terracotta text-softwhite border-ink' : 'bg-cream text-ink border-ink/30'
+                      className={`px-3 py-2 rounded-none font-mono text-xs font-bold uppercase border ${
+                        active ? 'bg-[#8655FF] text-[#FFFFFF] border-[#111111]' : 'bg-[#F7F7F7] text-[#111111] border-[#E5E5E5] hover:border-[#111111]'
                       }`}
                     >
                       {d.slice(0, 3)}
@@ -1255,7 +1258,7 @@ export const InstructorRegisterPage: React.FC = () => {
                   );
                 })}
               </div>
-              {errors.availableDays && <p className="text-xs font-semibold text-red-700">{errors.availableDays}</p>}
+              {errors.availableDays && <p className="font-mono text-xs font-bold text-[#111111] bg-[#D7FF38] px-2 py-1 border border-[#111111]">{errors.availableDays}</p>}
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
                 <FormField label="Start Time" htmlFor="t-start">
@@ -1264,7 +1267,7 @@ export const InstructorRegisterPage: React.FC = () => {
                     type="time"
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-mono text-sm"
+                    className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-sm outline-none"
                   />
                 </FormField>
                 <FormField label="End Time" htmlFor="t-end" error={errors.timings}>
@@ -1273,7 +1276,7 @@ export const InstructorRegisterPage: React.FC = () => {
                     type="time"
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-mono text-sm"
+                    className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-sm outline-none"
                   />
                 </FormField>
                 <FormField label="Class Duration" htmlFor="t-dur">
@@ -1281,7 +1284,7 @@ export const InstructorRegisterPage: React.FC = () => {
                     id="t-dur"
                     value={classDurationMinutes}
                     onChange={(e) => setClassDurationMinutes(Number(e.target.value))}
-                    className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                    className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase outline-none"
                   >
                     <option value={30}>30 minutes</option>
                     <option value={45}>45 minutes</option>
@@ -1313,10 +1316,10 @@ export const InstructorRegisterPage: React.FC = () => {
         {step === 4 && (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-bungee text-xl text-ink">4. Certificate Upload & AI Check</h2>
+              <h2 className="font-anton text-2xl uppercase text-[#111111]">04 // CERTIFICATE UPLOAD &amp; AI CHECK</h2>
               <StatusPill status={overallVerificationStatus} size="md" />
             </div>
-            <p className="font-sans text-xs text-ink-muted">
+            <p className="font-sans text-xs text-[#888888]">
               Upload your teaching certificates (PDF, JPG, PNG). An automatic AI-assisted preliminary check runs on upload (mock demo only — it does not reject certificates).
             </p>
 
@@ -1324,19 +1327,19 @@ export const InstructorRegisterPage: React.FC = () => {
             {certificates.length > 0 && (
               <div className="space-y-3">
                 {certificates.map((cert) => (
-                  <div key={cert.id} className="p-4 bg-cream border-2 border-ink rounded-xl space-y-3">
+                  <div key={cert.id} className="p-4 bg-[#F7F7F7] border border-[#111111] rounded-none space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-sans font-bold text-sm text-ink">{cert.name}</span>
+                          <span className="font-sans font-bold text-sm text-[#111111]">{cert.name}</span>
                           <StatusPill status={cert.status} />
                         </div>
-                        <p className="font-mono text-xs text-ink-muted">
+                        <p className="font-mono text-xs text-[#888888]">
                           {cert.issuingOrganization} • {cert.type} • {formatDateIST(cert.issueDate)}
                         </p>
-                        <p className="font-mono text-[11px] text-ink/70">File: {cert.fileName}</p>
+                        <p className="font-mono text-[11px] text-[#111111]">FILE: {cert.fileName}</p>
                         {cert.status === 'Rejected' && (
-                          <p className="font-sans text-xs font-semibold text-red-700">
+                          <p className="font-mono text-xs font-bold text-[#111111] bg-[#D7FF38] px-2 py-1 border border-[#111111]">
                             Reason: {cert.rejectionReason || 'Document is not clear.'} — Please replace and resubmit.
                           </p>
                         )}
@@ -1353,7 +1356,7 @@ export const InstructorRegisterPage: React.FC = () => {
                             setCertType(cert.type);
                             setPendingCertAiCheck(cert.aiCheck || null);
                           }}
-                          className="px-3 py-1.5 min-h-[36px] bg-softwhite hover:bg-mustard border border-ink rounded-lg font-mono text-xs font-bold inline-flex items-center gap-1"
+                          className="px-3 py-1.5 min-h-[36px] bg-[#FFFFFF] hover:bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase inline-flex items-center gap-1"
                         >
                           <RefreshCw className="w-3.5 h-3.5" />
                           {cert.status === 'Rejected' ? 'Replace & Resubmit' : 'Replace'}
@@ -1361,7 +1364,7 @@ export const InstructorRegisterPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setConfirmRemoveCertId(cert.id)}
-                          className="px-3 py-1.5 min-h-[36px] bg-red-50 hover:bg-red-100 border border-red-700 text-red-800 rounded-lg font-mono text-xs font-bold inline-flex items-center gap-1"
+                          className="px-3 py-1.5 min-h-[36px] bg-[#111111] hover:bg-[#8655FF] text-[#FFFFFF] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase inline-flex items-center gap-1"
                         >
                           <Trash2 className="w-3.5 h-3.5" /> Remove
                         </button>
@@ -1369,17 +1372,17 @@ export const InstructorRegisterPage: React.FC = () => {
                     </div>
 
                     {cert.aiCheck && (
-                      <div className="p-3 bg-softwhite border border-ink/30 rounded-lg space-y-1">
+                      <div className="p-3 bg-[#111111] text-[#FFFFFF] border border-[#111111] rounded-none space-y-1">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-mono text-[11px] font-bold uppercase text-burgundy">
+                          <span className="font-mono text-[11px] font-bold uppercase text-[#D7FF38]">
                             AI-Assisted Preliminary Check: {cert.aiCheck.indicator}
                           </span>
-                          <span className="font-mono text-[10px] text-ink-muted">
-                            Est. {cert.aiCheck.aiProbabilityEstimate}% • Demo only
+                          <span className="font-mono text-[10px] text-[#8655FF]">
+                            EST. {cert.aiCheck.aiProbabilityEstimate}% • DEMO ONLY
                           </span>
                         </div>
-                        <p className="font-sans text-xs text-ink/80">{cert.aiCheck.summary}</p>
-                        <p className="font-sans text-[11px] text-ink-muted">
+                        <p className="font-sans text-xs text-[#E5E5E5]">{cert.aiCheck.summary}</p>
+                        <p className="font-mono text-[10px] text-[#888888]">
                           Notice: Estimate only. Cannot prove authenticity and does not auto-reject certificates.
                         </p>
                       </div>
@@ -1390,8 +1393,8 @@ export const InstructorRegisterPage: React.FC = () => {
             )}
 
             {/* Add / Replace Certificate Form */}
-            <div className="p-4 sm:p-5 bg-cream/60 border-2 border-dashed border-ink/40 rounded-xl space-y-4">
-              <h3 className="font-mono text-xs font-bold uppercase text-ink">
+            <div className="p-4 sm:p-5 bg-[#F7F7F7] border border-dashed border-[#111111] rounded-none space-y-4">
+              <h3 className="font-mono text-xs font-bold uppercase text-[#111111]">
                 {editingCertId ? 'Replace Certificate' : 'Add a Certificate'}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1402,7 +1405,7 @@ export const InstructorRegisterPage: React.FC = () => {
                     value={certName}
                     onChange={(e) => setCertName(e.target.value)}
                     placeholder="e.g. Grade 8 Violin Certificate"
-                    className="w-full px-3 py-2 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl font-sans text-sm"
+                    className="w-full px-3 py-2 min-h-[44px] bg-[#FFFFFF] border border-[#111111] rounded-none font-sans text-sm outline-none"
                   />
                 </FormField>
                 <FormField label="Issuing Organization" htmlFor="c-org" required error={errors.certOrg}>
@@ -1412,7 +1415,7 @@ export const InstructorRegisterPage: React.FC = () => {
                     value={certOrg}
                     onChange={(e) => setCertOrg(e.target.value)}
                     placeholder="e.g. Trinity College London"
-                    className="w-full px-3 py-2 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl font-sans text-sm"
+                    className="w-full px-3 py-2 min-h-[44px] bg-[#FFFFFF] border border-[#111111] rounded-none font-sans text-sm outline-none"
                   />
                 </FormField>
                 <FormField label="Issue Date" htmlFor="c-date" required error={errors.certDate}>
@@ -1422,7 +1425,7 @@ export const InstructorRegisterPage: React.FC = () => {
                     max={new Date().toISOString().split('T')[0]}
                     value={certDate}
                     onChange={(e) => setCertDate(e.target.value)}
-                    className="w-full px-3 py-2 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl font-sans text-sm"
+                    className="w-full px-3 py-2 min-h-[44px] bg-[#FFFFFF] border border-[#111111] rounded-none font-sans text-sm outline-none"
                   />
                 </FormField>
                 <FormField label="Certificate Type" htmlFor="c-type">
@@ -1430,7 +1433,7 @@ export const InstructorRegisterPage: React.FC = () => {
                     id="c-type"
                     value={certType}
                     onChange={(e) => setCertType(e.target.value)}
-                    className="w-full px-3 py-2 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl font-sans text-sm"
+                    className="w-full px-3 py-2 min-h-[44px] bg-[#FFFFFF] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase outline-none"
                   >
                     {CERT_TYPES.map((t) => (
                       <option key={t} value={t}>
@@ -1453,25 +1456,34 @@ export const InstructorRegisterPage: React.FC = () => {
                 compact
               />
 
-              {/* Automatic AI-Assisted Checking Progress & Result Preview */}
+              {/* Automatic AI-Assisted Checking Progress & Structured Demo Preview */}
               {certAiChecking && (
-                <div className="p-3.5 bg-blue-50 border-2 border-blue-700 rounded-xl flex items-center gap-3 font-mono text-xs font-bold text-blue-900">
-                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                  <span>Running automatic AI-assisted preliminary check (Demo)...</span>
+                <div className="p-4 bg-[#111111] text-[#D7FF38] border border-[#111111] rounded-none space-y-2">
+                  <div className="flex items-center gap-2.5 font-mono text-xs font-bold uppercase">
+                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                    <span>DOCUMENT UPLOADED: {certFile?.fileName} — AI CHECKING DOCUMENT (FRONTEND DEMO)...</span>
+                  </div>
                 </div>
               )}
 
               {pendingCertAiCheck && !certAiChecking && (
-                <div className="p-3.5 bg-mustard/25 border-2 border-ink rounded-xl space-y-1.5">
+                <div className="p-4 bg-[#111111] border border-[#111111] rounded-none space-y-3 text-[#FFFFFF]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-bold uppercase text-burgundy">
-                      AI-Assisted Check Result: {pendingCertAiCheck.indicator}
+                    <span className="font-mono text-xs font-bold uppercase text-[#D7FF38]">
+                      AI Certificate Verification (Frontend Demo Only)
                     </span>
-                    <StatusPill status="Checked (Demo)" tone="info" />
+                    <StatusPill status="Simulated Check Complete" tone="info" />
                   </div>
-                  <p className="font-sans text-xs text-ink">{pendingCertAiCheck.summary}</p>
-                  <p className="font-sans text-[11px] text-ink-muted">
-                    Demo estimate only. Does not prove a document is fake and never blocks submission.
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono text-[#111111] bg-[#F7F7F7] p-3 rounded-none border border-[#8655FF]">
+                    <p><strong>1. Document Uploaded:</strong> {certFile?.fileName}</p>
+                    <p><strong>2. AI Checking Status:</strong> Completed (Simulated)</p>
+                    <p><strong>3. Extracted Details:</strong> {certName.trim() || certType} {certOrg.trim() ? `• ${certOrg.trim()}` : ''}</p>
+                    <p><strong>4. Name Matching Status:</strong> {fullName.trim() ? `Matched to "${fullName.trim()}" (Demo)` : 'Awaiting applicant name'}</p>
+                    <p><strong>5. Authenticity Review:</strong> Visual clarity scan passed — pending review</p>
+                    <p><strong>6. Verification Result:</strong> {pendingCertAiCheck.indicator}</p>
+                  </div>
+                  <p className="font-mono text-[10px] text-[#888888] uppercase">
+                    Frontend demonstration only — simulates certificate extraction and review without connecting to real government or AI services.
                   </p>
                 </div>
               )}
@@ -1520,41 +1532,60 @@ export const InstructorRegisterPage: React.FC = () => {
         {/* STEP 5: PORTFOLIO */}
         {step === 5 && (
           <div className="space-y-5">
-            <h2 className="font-bungee text-xl text-ink">5. Portfolio ({portfolio.length}/12)</h2>
-            <p className="font-sans text-xs text-ink-muted">
+            <h2 className="font-anton text-2xl uppercase text-[#111111]">05 // PORTFOLIO ({portfolio.length}/12)</h2>
+            <p className="font-sans text-xs text-[#888888]">
               Showcase demo videos, work images, past projects, or a short introduction.
             </p>
 
             {portfolio.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {portfolio.map((item) => (
-                  <div key={item.id} className="bg-cream border-2 border-ink rounded-xl overflow-hidden flex flex-col justify-between">
+                  <div key={item.id} className="bg-[#F7F7F7] border border-[#111111] rounded-none overflow-hidden flex flex-col justify-between">
                     <button
                       type="button"
                       onClick={() => setLightboxItem(item)}
-                      className="relative h-36 bg-ink/10 flex items-center justify-center overflow-hidden group"
+                      className="relative h-36 bg-[#E5E5E5] flex items-center justify-center overflow-hidden group"
                     >
                       {item.mediaUrl ? (
                         item.type === 'video' ? (
                           <video src={item.mediaUrl} className="w-full h-full object-cover" />
                         ) : (
-                          <img src={item.mediaUrl} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition" />
+                          <img src={item.mediaUrl} alt={item.title} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition" />
                         )
+                      ) : item.externalUrl ? (
+                        <div className="text-center p-3">
+                          <span className="px-2 py-0.5 bg-[#D7FF38] text-[#111111] border border-[#111111] rounded-none font-mono text-[10px] font-bold uppercase">
+                            Portfolio Link
+                          </span>
+                          <span className="font-mono text-xs text-[#8655FF] underline block mt-2 truncate max-w-[180px]">
+                            {item.externalUrl}
+                          </span>
+                        </div>
                       ) : (
                         <div className="text-center p-3">
-                          {item.type === 'video' ? <Film className="w-7 h-7 mx-auto text-burgundy" /> : <ImageIcon className="w-7 h-7 mx-auto text-burgundy" />}
+                          {item.type === 'video' ? <Film className="w-7 h-7 mx-auto text-[#8655FF]" /> : <ImageIcon className="w-7 h-7 mx-auto text-[#8655FF]" />}
                           <span className="font-mono text-[10px] block mt-1">{item.fileName}</span>
                         </div>
                       )}
                     </button>
                     <div className="p-3 space-y-1">
-                      <span className="font-mono text-[10px] uppercase font-bold text-burgundy">{item.categoryTag}</span>
-                      <p className="font-sans text-xs font-bold text-ink truncate">{item.title}</p>
-                      <p className="font-sans text-[11px] text-ink-muted line-clamp-1">{item.caption}</p>
+                      <span className="font-mono text-[10px] uppercase font-bold text-[#8655FF]">{item.categoryTag}</span>
+                      <p className="font-sans text-xs font-bold text-[#111111] truncate">{item.title}</p>
+                      <p className="font-sans text-[11px] text-[#888888] line-clamp-1">{item.caption}</p>
+                      {item.externalUrl && (
+                        <a
+                          href={item.externalUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-mono text-[11px] font-bold uppercase text-[#111111] underline block truncate hover:text-[#8655FF]"
+                        >
+                          Open link →
+                        </a>
+                      )}
                       <button
                         type="button"
                         onClick={() => setPortfolio((p) => p.filter((x) => x.id !== item.id))}
-                        className="mt-1 inline-flex items-center gap-1 text-xs font-mono font-bold text-red-700 hover:underline"
+                        className="mt-1 inline-flex items-center gap-1 text-xs font-mono font-bold uppercase text-[#111111] hover:text-[#8655FF]"
                       >
                         <Trash2 className="w-3 h-3" /> Delete
                       </button>
@@ -1564,7 +1595,7 @@ export const InstructorRegisterPage: React.FC = () => {
               </div>
             )}
 
-            <div className="p-4 bg-cream/60 border-2 border-dashed border-ink/40 rounded-xl space-y-4">
+            <div className="p-4 bg-[#F7F7F7] border border-dashed border-[#111111] rounded-none space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField label="Item Title" htmlFor="p-title">
                   <input
@@ -1573,7 +1604,7 @@ export const InstructorRegisterPage: React.FC = () => {
                     value={portTitle}
                     onChange={(e) => setPortTitle(e.target.value)}
                     placeholder="e.g. Studio Watercolor Demo"
-                    className="w-full px-3 py-2 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl font-sans text-sm"
+                    className="w-full px-3 py-2 min-h-[44px] bg-[#FFFFFF] border border-[#111111] rounded-none font-sans text-sm outline-none"
                   />
                 </FormField>
                 <FormField label="Type" htmlFor="p-cat">
@@ -1581,7 +1612,7 @@ export const InstructorRegisterPage: React.FC = () => {
                     id="p-cat"
                     value={portCategory}
                     onChange={(e) => setPortCategory(e.target.value)}
-                    className="w-full px-3 py-2 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl font-sans text-sm"
+                    className="w-full px-3 py-2 min-h-[44px] bg-[#FFFFFF] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase outline-none"
                   >
                     <option value="Work image">Image of your work</option>
                     <option value="Teaching demo video">Teaching demo video</option>
@@ -1598,11 +1629,21 @@ export const InstructorRegisterPage: React.FC = () => {
                   value={portCaption}
                   onChange={(e) => setPortCaption(e.target.value)}
                   placeholder="Short note about this work..."
-                  className="w-full px-3 py-2 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl font-sans text-sm"
+                  className="w-full px-3 py-2 min-h-[44px] bg-[#FFFFFF] border border-[#111111] rounded-none font-sans text-sm outline-none"
+                />
+              </FormField>
+              <FormField label="Portfolio Link (Optional URL)" htmlFor="p-url">
+                <input
+                  id="p-url"
+                  type="url"
+                  value={portUrl}
+                  onChange={(e) => setPortUrl(e.target.value)}
+                  placeholder="https://behance.net/your-work or https://youtube.com/..."
+                  className="w-full px-3 py-2 min-h-[44px] bg-[#FFFFFF] border border-[#111111] rounded-none font-sans text-sm outline-none"
                 />
               </FormField>
               <FileUpload
-                label="Upload Image (max 5 MB) or Video (max 50 MB)"
+                label="Or Upload Image (max 5 MB) / Video (max 50 MB)"
                 accept=".jpg,.jpeg,.png,.webp,.mp4,.webm"
                 allowedMimePrefixes={['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm']}
                 allowedExtensionsLabel="JPG, PNG, WEBP, MP4 or WEBM"
@@ -1611,7 +1652,7 @@ export const InstructorRegisterPage: React.FC = () => {
                 onChange={setPortFile}
                 compact
               />
-              {errors.port && <p className="text-xs font-semibold text-red-700">{errors.port}</p>}
+              {errors.port && <p className="font-mono text-xs font-bold text-[#111111] bg-[#D7FF38] px-2 py-1 border border-[#111111]">{errors.port}</p>}
               <Button type="button" variant="secondary" size="sm" onClick={handleAddPortfolioItem} icon={<Plus className="w-4 h-4" />}>
                 Add to Portfolio
               </Button>
@@ -1631,7 +1672,7 @@ export const InstructorRegisterPage: React.FC = () => {
         {/* STEP 6: TEACHING FEES */}
         {step === 6 && (
           <div className="space-y-5">
-            <h2 className="font-bungee text-xl text-ink">6. Teaching Fees</h2>
+            <h2 className="font-anton text-2xl uppercase text-[#111111]">06 // TEACHING FEES</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
               <div className="space-y-4">
@@ -1643,7 +1684,7 @@ export const InstructorRegisterPage: React.FC = () => {
                     max={100000}
                     value={pricePerClass}
                     onChange={(e) => setPricePerClass(e.target.value)}
-                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-mono text-sm"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-sm outline-none"
                   />
                 </FormField>
 
@@ -1655,22 +1696,22 @@ export const InstructorRegisterPage: React.FC = () => {
                     max={100000}
                     value={monthlyFee}
                     onChange={(e) => setMonthlyFee(e.target.value)}
-                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-mono text-sm"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-sm outline-none"
                   />
                 </FormField>
 
-                <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-3">
+                <div className="p-4 bg-[#F7F7F7] border border-[#111111] rounded-none space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="font-mono text-xs font-bold uppercase text-ink">Free Demo Available</p>
-                      <p className="font-sans text-xs text-ink-muted">Recommended so learners can try a session first.</p>
+                      <p className="font-mono text-xs font-bold uppercase text-[#111111]">Free Demo Available</p>
+                      <p className="font-sans text-xs text-[#888888]">Recommended so learners can try a session first.</p>
                     </div>
                     <input
                       type="checkbox"
                       checked={hasFreeDemo}
                       onChange={(e) => setHasFreeDemo(e.target.checked)}
                       aria-label="Free Demo Available"
-                      className="w-5 h-5 accent-[#D98778]"
+                      className="w-5 h-5 accent-[#8655FF]"
                     />
                   </div>
 
@@ -1680,7 +1721,7 @@ export const InstructorRegisterPage: React.FC = () => {
                         id="f-demodur"
                         value={demoDurationMinutes}
                         onChange={(e) => setDemoDurationMinutes(Number(e.target.value) as 15 | 30)}
-                        className="w-full px-3 py-2 min-h-[44px] bg-softwhite border-2 border-ink rounded-xl font-sans text-sm"
+                        className="w-full px-3 py-2 min-h-[44px] bg-[#FFFFFF] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase outline-none"
                       >
                         <option value={15}>15 minutes</option>
                         <option value={30}>30 minutes</option>
@@ -1691,24 +1732,24 @@ export const InstructorRegisterPage: React.FC = () => {
               </div>
 
               {/* Learner Fee Preview Card */}
-              <div className="p-5 bg-softwhite border-2 border-ink rounded-2xl shadow-brutal space-y-4">
-                <div className="flex items-center justify-between border-b border-ink/15 pb-2">
-                  <span className="font-mono text-xs font-bold uppercase text-ink-muted">Fee Preview (Learner View)</span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-mustard border border-ink font-mono text-[10px] font-bold uppercase">
+              <div className="p-5 bg-[#F7F7F7] border border-[#111111] rounded-none space-y-4">
+                <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-2">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888]">FEE PREVIEW (LEARNER VIEW)</span>
+                  <span className="px-2.5 py-0.5 rounded-none bg-[#D7FF38] border border-[#111111] font-mono text-[10px] font-bold uppercase text-[#111111]">
                     {hasFreeDemo ? `${demoDurationMinutes}m Free Demo` : 'No Free Demo'}
                   </span>
                 </div>
                 <div className="flex items-baseline justify-between">
                   <div>
-                    <span className="font-bungee text-3xl text-ink">{formatCurrencyINR(Number(monthlyFee) || 0)}</span>
-                    <span className="font-mono text-xs text-ink-muted"> / month</span>
+                    <span className="font-anton text-4xl text-[#111111]">{formatCurrencyINR(Number(monthlyFee) || 0)}</span>
+                    <span className="font-mono text-xs text-[#888888]"> / MO</span>
                   </div>
-                  <div className="text-right font-mono text-xs text-ink-muted">
-                    {formatCurrencyINR(Number(pricePerClass) || 0)} per {classDurationMinutes}m class
+                  <div className="text-right font-mono text-xs text-[#888888]">
+                    {formatCurrencyINR(Number(pricePerClass) || 0)} PER {classDurationMinutes}M CLASS
                   </div>
                 </div>
-                <p className="font-sans text-xs text-ink/80">
-                  Mode: <strong>{mode}</strong> • Available: <strong>{availableDays.map((d) => d.slice(0, 3)).join(', ')}</strong>
+                <p className="font-mono text-xs text-[#111111]">
+                  MODE: <strong>{mode}</strong> • AVAILABLE: <strong>{availableDays.map((d) => d.slice(0, 3)).join(', ')}</strong>
                 </p>
               </div>
             </div>
@@ -1727,29 +1768,29 @@ export const InstructorRegisterPage: React.FC = () => {
         {/* STEP 7: FINAL REVIEW & SUBMIT */}
         {step === 7 && (
           <div className="space-y-5">
-            <h2 className="font-bungee text-xl text-ink">Review and Submit</h2>
-            <p className="font-sans text-sm text-ink-muted">Check your details before submitting your teacher profile.</p>
+            <h2 className="font-anton text-2xl uppercase text-[#111111]">REVIEW AND SUBMIT</h2>
+            <p className="font-sans text-sm text-[#888888]">Check your details before submitting your teacher profile.</p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-1.5">
+              <div className="p-4 bg-[#F7F7F7] border border-[#111111] rounded-none space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold uppercase">1. Personal Info</span>
                   {!isAddingRoleToExisting && (
-                    <button type="button" onClick={() => setStep(1)} className="text-xs font-mono font-bold text-burgundy inline-flex items-center gap-1 hover:underline">
+                    <button type="button" onClick={() => setStep(1)} className="text-xs font-mono font-bold text-[#8655FF] inline-flex items-center gap-1 hover:underline">
                       <Edit2 className="w-3 h-3" /> Edit
                     </button>
                   )}
                 </div>
-                <p className="font-sans text-sm font-bold">{fullName}</p>
-                <p className="font-sans text-xs text-ink-muted">{email} • {location}</p>
-                <p className="font-sans text-xs text-ink/80 line-clamp-2">{bio}</p>
+                <p className="font-sans text-sm font-bold text-[#111111]">{fullName}</p>
+                <p className="font-mono text-xs text-[#888888]">{email} • {location}</p>
+                <p className="font-sans text-xs text-[#111111] line-clamp-2">{bio}</p>
               </div>
 
-              <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-1.5">
+              <div className="p-4 bg-[#F7F7F7] border border-[#111111] rounded-none space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold uppercase">2. KYC & Verification</span>
                   {!isAddingRoleToExisting && (
-                    <button type="button" onClick={() => setStep(2)} className="text-xs font-mono font-bold text-burgundy inline-flex items-center gap-1 hover:underline">
+                    <button type="button" onClick={() => setStep(2)} className="text-xs font-mono font-bold text-[#8655FF] inline-flex items-center gap-1 hover:underline">
                       <Edit2 className="w-3 h-3" /> Edit
                     </button>
                   )}
@@ -1760,42 +1801,42 @@ export const InstructorRegisterPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-1.5">
+              <div className="p-4 bg-[#F7F7F7] border border-[#111111] rounded-none space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold uppercase">3. Teaching Info</span>
-                  <button type="button" onClick={() => setStep(3)} className="text-xs font-mono font-bold text-burgundy inline-flex items-center gap-1 hover:underline">
+                  <button type="button" onClick={() => setStep(3)} className="text-xs font-mono font-bold text-[#8655FF] inline-flex items-center gap-1 hover:underline">
                     <Edit2 className="w-3 h-3" /> Edit
                   </button>
                 </div>
-                <p className="font-sans text-xs font-bold">{skills.join(', ')}</p>
-                <p className="font-sans text-xs text-ink-muted">{experienceYears} years • {mode} • {classDurationMinutes} min</p>
+                <p className="font-sans text-xs font-bold text-[#111111]">{skills.join(', ')}</p>
+                <p className="font-mono text-xs text-[#888888]">{experienceYears} years • {mode} • {classDurationMinutes} min</p>
               </div>
 
-              <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-1.5">
+              <div className="p-4 bg-[#F7F7F7] border border-[#111111] rounded-none space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold uppercase">4 & 5. Certificates & Portfolio</span>
-                  <button type="button" onClick={() => setStep(4)} className="text-xs font-mono font-bold text-burgundy inline-flex items-center gap-1 hover:underline">
+                  <button type="button" onClick={() => setStep(4)} className="text-xs font-mono font-bold text-[#8655FF] inline-flex items-center gap-1 hover:underline">
                     <Edit2 className="w-3 h-3" /> Edit
                   </button>
                 </div>
-                <p className="font-sans text-xs">{certificates.length} certificate(s) • {portfolio.length} portfolio item(s)</p>
+                <p className="font-sans text-xs text-[#111111]">{certificates.length} certificate(s) • {portfolio.length} portfolio item(s)</p>
                 <StatusPill status={overallVerificationStatus} />
               </div>
 
-              <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-1.5 md:col-span-2">
+              <div className="p-4 bg-[#F7F7F7] border border-[#111111] rounded-none space-y-1.5 md:col-span-2">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold uppercase">6. Teaching Fees</span>
-                  <button type="button" onClick={() => setStep(6)} className="text-xs font-mono font-bold text-burgundy inline-flex items-center gap-1 hover:underline">
+                  <button type="button" onClick={() => setStep(6)} className="text-xs font-mono font-bold text-[#8655FF] inline-flex items-center gap-1 hover:underline">
                     <Edit2 className="w-3 h-3" /> Edit
                   </button>
                 </div>
-                <p className="font-sans text-sm font-bold">
+                <p className="font-sans text-sm font-bold text-[#111111]">
                   {formatCurrencyINR(Number(monthlyFee) || 0)}/month • {formatCurrencyINR(Number(pricePerClass) || 0)}/class • Free Demo: {hasFreeDemo ? 'ON' : 'OFF'}
                 </p>
               </div>
             </div>
 
-            <div className="flex justify-between pt-4 border-t border-ink/10">
+            <div className="flex justify-between pt-4 border-t border-[#E5E5E5]">
               <Button type="button" variant="secondary" onClick={() => setStep(6)} icon={<ArrowLeft className="w-4 h-4" />}>
                 Back
               </Button>
@@ -1815,7 +1856,7 @@ export const InstructorRegisterPage: React.FC = () => {
         maxWidth="sm"
       >
         <div className="space-y-4">
-          <p className="font-sans text-sm text-ink">Are you sure you want to remove this certificate?</p>
+          <p className="font-sans text-sm text-[#111111]">Are you sure you want to remove this certificate?</p>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" size="sm" onClick={() => setConfirmRemoveCertId(null)}>
               Cancel
@@ -1847,16 +1888,16 @@ export const InstructorRegisterPage: React.FC = () => {
           <div className="space-y-3">
             {lightboxItem.mediaUrl ? (
               lightboxItem.type === 'video' ? (
-                <video src={lightboxItem.mediaUrl} controls className="w-full max-h-[420px] rounded-xl border border-ink bg-ink" />
+                <video src={lightboxItem.mediaUrl} controls className="w-full max-h-[420px] rounded-none border border-[#111111] bg-[#111111]" />
               ) : (
-                <img src={lightboxItem.mediaUrl} alt={lightboxItem.title} className="w-full max-h-[420px] object-contain rounded-xl border border-ink" />
+                <img src={lightboxItem.mediaUrl} alt={lightboxItem.title} className="w-full max-h-[420px] object-contain rounded-none border border-[#111111]" />
               )
             ) : (
-              <p className="font-sans text-sm text-ink-muted py-8 text-center">
+              <p className="font-sans text-sm text-[#888888] py-8 text-center">
                 Preview not available after refresh. Please upload again.
               </p>
             )}
-            <p className="font-sans text-sm text-ink">{lightboxItem.caption}</p>
+            <p className="font-sans text-sm text-[#111111]">{lightboxItem.caption}</p>
           </div>
         )}
       </Modal>

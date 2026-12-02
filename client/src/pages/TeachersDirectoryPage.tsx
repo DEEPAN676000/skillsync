@@ -9,6 +9,8 @@ import {
   SlidersHorizontal,
   X,
   Calendar,
+  Video,
+  CheckCircle2,
 } from 'lucide-react';
 import storageService from '../services/storageService.js';
 import { INDIAN_LOCATIONS } from '../mockData/index.js';
@@ -35,7 +37,6 @@ export const TeachersDirectoryPage: React.FC = () => {
   const [experienceFilter, setExperienceFilter] = useState('');
   const [maxPrice, setMaxPrice] = useState<number>(3500);
   const [ratingFilter, setRatingFilter] = useState('');
-  const [modeFilter, setModeFilter] = useState('');
   const [sortBy, setSortBy] = useState('recommended');
 
   const [visibleCount, setVisibleCount] = useState(9);
@@ -98,10 +99,6 @@ export const TeachersDirectoryPage: React.FC = () => {
       list = list.filter((t) => t.rating >= minR);
     }
 
-    if (modeFilter) {
-      list = list.filter((t) => t.mode === modeFilter || t.mode === 'Both');
-    }
-
     // Sort
     list.sort((a, b) => {
       if (sortBy === 'rating') return b.rating - a.rating;
@@ -115,7 +112,7 @@ export const TeachersDirectoryPage: React.FC = () => {
     });
 
     return list;
-  }, [allTeachers, debouncedSearch, locationFilter, experienceFilter, maxPrice, ratingFilter, modeFilter, sortBy]);
+  }, [allTeachers, debouncedSearch, locationFilter, experienceFilter, maxPrice, ratingFilter, sortBy]);
 
   const appliedChips: Array<{ key: string; label: string; clear: () => void }> = [];
   if (debouncedSearch) appliedChips.push({ key: 'q', label: `Search: "${debouncedSearch}"`, clear: () => setSearchRaw('') });
@@ -123,7 +120,6 @@ export const TeachersDirectoryPage: React.FC = () => {
   if (experienceFilter) appliedChips.push({ key: 'exp', label: `Experience: ${experienceFilter} yrs`, clear: () => setExperienceFilter('') });
   if (maxPrice < 3500) appliedChips.push({ key: 'price', label: `Up to ${formatCurrencyINR(maxPrice)}/mo`, clear: () => setMaxPrice(3500) });
   if (ratingFilter) appliedChips.push({ key: 'rating', label: `Rating: ${ratingFilter}+`, clear: () => setRatingFilter('') });
-  if (modeFilter) appliedChips.push({ key: 'mode', label: `Mode: ${modeFilter}`, clear: () => setModeFilter('') });
 
   const clearAllFilters = () => {
     setSearchRaw('');
@@ -132,7 +128,6 @@ export const TeachersDirectoryPage: React.FC = () => {
     setExperienceFilter('');
     setMaxPrice(3500);
     setRatingFilter('');
-    setModeFilter('');
     setSortBy('recommended');
     setVisibleCount(9);
   };
@@ -158,16 +153,16 @@ export const TeachersDirectoryPage: React.FC = () => {
   const FilterControls = () => (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
       <div>
-        <label htmlFor="f-loc" className="block font-mono text-[10px] font-bold uppercase text-ink-muted mb-1">
-          Location
+        <label htmlFor="f-loc" className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
+          LOCATION
         </label>
         <select
           id="f-loc"
           value={locationFilter}
           onChange={(e) => setLocationFilter(e.target.value)}
-          className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-xs font-semibold"
+          className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#E5E5E5] focus:border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] outline-none"
         >
-          <option value="">All Locations</option>
+          <option value="">ALL LOCATIONS</option>
           {INDIAN_LOCATIONS.map((loc) => (
             <option key={loc} value={loc}>
               {loc}
@@ -177,61 +172,57 @@ export const TeachersDirectoryPage: React.FC = () => {
       </div>
 
       <div>
-        <label htmlFor="f-exp" className="block font-mono text-[10px] font-bold uppercase text-ink-muted mb-1">
-          Experience
+        <label htmlFor="f-exp" className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
+          EXPERIENCE
         </label>
         <select
           id="f-exp"
           value={experienceFilter}
           onChange={(e) => setExperienceFilter(e.target.value)}
-          className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-xs font-semibold"
+          className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#E5E5E5] focus:border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] outline-none"
         >
-          <option value="">Any Experience</option>
-          <option value="0-2">0–2 years</option>
-          <option value="3-5">3–5 years</option>
-          <option value="6-10">6–10 years</option>
-          <option value="10+">10+ years</option>
+          <option value="">ANY EXPERIENCE</option>
+          <option value="0-2">0–2 YEARS</option>
+          <option value="3-5">3–5 YEARS</option>
+          <option value="6-10">6–10 YEARS</option>
+          <option value="10+">10+ YEARS</option>
         </select>
       </div>
 
       <div>
-        <label htmlFor="f-rate" className="block font-mono text-[10px] font-bold uppercase text-ink-muted mb-1">
-          Rating
+        <label htmlFor="f-rate" className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
+          RATING
         </label>
         <select
           id="f-rate"
           value={ratingFilter}
           onChange={(e) => setRatingFilter(e.target.value)}
-          className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-xs font-semibold"
+          className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#E5E5E5] focus:border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] outline-none"
         >
-          <option value="">Any Rating</option>
-          <option value="4">4+ Stars</option>
-          <option value="3">3+ Stars</option>
+          <option value="">ANY RATING</option>
+          <option value="4">4+ STARS</option>
+          <option value="3">3+ STARS</option>
         </select>
       </div>
 
       <div>
-        <label htmlFor="f-mode" className="block font-mono text-[10px] font-bold uppercase text-ink-muted mb-1">
-          Teaching Mode
-        </label>
-        <select
-          id="f-mode"
-          value={modeFilter}
-          onChange={(e) => setModeFilter(e.target.value)}
-          className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-xs font-semibold"
-        >
-          <option value="">All Modes</option>
-          <option value="Online">Online</option>
-          <option value="Offline">Offline</option>
-          <option value="Both">Both</option>
-        </select>
+        <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
+          TEACHING MODE
+        </span>
+        <div className="w-full px-3 py-2 min-h-[44px] bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] flex items-center justify-between uppercase">
+          <span className="inline-flex items-center gap-1.5">
+            <Video className="w-3.5 h-3.5 text-[#111111]" />
+            <span>ONLINE</span>
+          </span>
+          <CheckCircle2 className="w-3.5 h-3.5 text-[#111111]" />
+        </div>
       </div>
 
       <div>
-        <label htmlFor="f-price" className="block font-mono text-[10px] font-bold uppercase text-ink-muted mb-1">
-          Max Fee: {maxPrice >= 3500 ? 'Any' : `${formatCurrencyINR(maxPrice)}/mo`}
+        <label htmlFor="f-price" className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
+          MAX FEE: {maxPrice >= 3500 ? 'ANY' : `${formatCurrencyINR(maxPrice)}/MO`}
         </label>
-        <div className="pt-2 px-1">
+        <div className="pt-3 px-1">
           <input
             id="f-price"
             type="range"
@@ -240,7 +231,7 @@ export const TeachersDirectoryPage: React.FC = () => {
             step={200}
             value={maxPrice}
             onChange={(e) => setMaxPrice(Number(e.target.value))}
-            className="w-full accent-[#D98778]"
+            className="w-full accent-[#8655FF]"
           />
         </div>
       </div>
@@ -248,43 +239,50 @@ export const TeachersDirectoryPage: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-cream py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#FFFFFF] py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#111111]">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-terracotta text-softwhite border-2 border-ink rounded-full font-mono text-xs font-bold uppercase shadow-brutal-sm mb-2">
-              <Users className="w-4 h-4" />
-              {filteredTeachers.length} {filteredTeachers.length === 1 ? 'teacher' : 'teachers'} found
+            <div className="font-mono text-xs font-bold uppercase tracking-widest text-[#888888] mb-2 flex items-center gap-2">
+              <span className="w-2 h-2 bg-[#D7FF38] border border-[#111111]" />
+              <span>
+                /01 TEACHER DIRECTORY // {filteredTeachers.length}{' '}
+                {filteredTeachers.length === 1 ? 'TEACHER' : 'TEACHERS'} ONLINE
+              </span>
             </div>
-            <h1 className="font-bungee text-3xl sm:text-5xl text-ink tracking-tight">
+            <h1 className="font-anton text-4xl sm:text-6xl text-[#111111] uppercase tracking-tight leading-none">
               FIND TEACHERS
             </h1>
-            <p className="font-sans text-sm text-ink-muted mt-1">
-              Search by skill or teacher name, compare fees, and book a free demo class.
+            <p className="font-sans text-xs sm:text-sm text-[#888888] mt-2">
+              Browse verified online teachers, read student reviews, and book a free live demo class.
             </p>
+          </div>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#F7F7F7] border border-[#111111] font-mono text-[10px] uppercase tracking-widest text-[#111111]">
+            <Users className="w-3.5 h-3.5 text-[#8655FF]" />
+            <span>MODE: ONLINE_ONLY</span>
           </div>
         </div>
 
         {/* Search + Sort + Filter Toolbar */}
-        <div className="bg-softwhite border-2 border-ink rounded-2xl p-4 sm:p-5 shadow-brutal space-y-4">
+        <div className="bg-[#FFFFFF] border border-[#111111] rounded-none p-4 sm:p-5 space-y-4">
           <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-            <div className="relative flex-1 flex items-center bg-cream border-2 border-ink rounded-xl px-3.5 min-h-[44px]">
-              <Search className="w-4 h-4 text-burgundy mr-2.5 shrink-0" />
+            <div className="relative flex-1 flex items-center bg-[#F7F7F7] border border-[#111111] rounded-none px-3.5 min-h-[44px]">
+              <Search className="w-4 h-4 text-[#8655FF] mr-2.5 shrink-0" />
               <input
                 type="text"
                 value={searchRaw}
                 onChange={(e) => setSearchRaw(e.target.value)}
-                placeholder="Search by skill or teacher name..."
+                placeholder="SEARCH BY SKILL OR TEACHER NAME..."
                 aria-label="Search by skill or teacher name"
-                className="w-full bg-transparent font-sans text-sm text-ink outline-none"
+                className="w-full bg-transparent font-mono text-xs uppercase text-[#111111] placeholder-[#888888] outline-none"
               />
               {searchRaw && (
                 <button
                   type="button"
                   onClick={() => setSearchRaw('')}
                   aria-label="Clear search"
-                  className="p-1 text-ink/50 hover:text-ink"
+                  className="p-1 text-[#888888] hover:text-[#111111]"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -295,10 +293,10 @@ export const TeachersDirectoryPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setMobileFilterOpen(true)}
-                className="lg:hidden inline-flex items-center gap-2 px-4 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-mono text-xs font-bold uppercase"
+                className="lg:hidden inline-flex items-center gap-2 px-4 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase text-[#111111]"
               >
-                <SlidersHorizontal className="w-4 h-4" />
-                Filters
+                <SlidersHorizontal className="w-4 h-4 text-[#8655FF]" />
+                FILTERS
               </button>
 
               <label htmlFor="sort-teachers" className="sr-only">
@@ -308,31 +306,31 @@ export const TeachersDirectoryPage: React.FC = () => {
                 id="sort-teachers"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-mono text-xs font-bold"
+                className="px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase text-[#111111] outline-none"
               >
-                <option value="recommended">Sort: Recommended</option>
-                <option value="rating">Sort: Highest Rating</option>
-                <option value="price_asc">Sort: Price Low to High</option>
-                <option value="price_desc">Sort: Price High to Low</option>
-                <option value="experience">Sort: Most Experienced</option>
+                <option value="recommended">SORT: RECOMMENDED</option>
+                <option value="rating">SORT: HIGHEST RATING</option>
+                <option value="price_asc">SORT: PRICE LOW TO HIGH</option>
+                <option value="price_desc">SORT: PRICE HIGH TO LOW</option>
+                <option value="experience">SORT: MOST EXPERIENCED</option>
               </select>
             </div>
           </div>
 
           {/* Desktop Filters */}
-          <div className="hidden lg:block pt-2 border-t border-ink/10">
+          <div className="hidden lg:block pt-3 border-t border-[#E5E5E5]">
             <FilterControls />
           </div>
 
           {/* Applied Filter Chips */}
           {appliedChips.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-ink/10">
+            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#E5E5E5]">
               {appliedChips.map((chip) => (
                 <button
                   key={chip.key}
                   type="button"
                   onClick={chip.clear}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 bg-mustard/50 hover:bg-mustard border border-ink rounded-full font-mono text-xs font-bold text-ink"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#D7FF38] hover:bg-[#111111] hover:text-[#FFFFFF] border border-[#111111] rounded-none font-mono text-[11px] font-bold uppercase text-[#111111] transition-colors"
                 >
                   <span>{chip.label}</span>
                   <X className="w-3.5 h-3.5" />
@@ -341,9 +339,9 @@ export const TeachersDirectoryPage: React.FC = () => {
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="font-mono text-xs font-bold text-burgundy underline ml-1"
+                className="font-mono text-xs font-bold uppercase tracking-widest text-[#8655FF] hover:text-[#111111] underline ml-1"
               >
-                Clear all filters
+                CLEAR ALL
               </button>
             </div>
           )}
@@ -352,17 +350,17 @@ export const TeachersDirectoryPage: React.FC = () => {
         {/* Mobile Slide-Up Filter Panel */}
         {mobileFilterOpen && (
           <div
-            className="fixed inset-0 z-50 bg-ink/70 flex items-end lg:hidden"
+            className="fixed inset-0 z-50 bg-[#111111]/75 flex items-end lg:hidden"
             onClick={() => setMobileFilterOpen(false)}
           >
             <div
-              className="w-full bg-softwhite border-t-2 border-ink rounded-t-2xl p-5 space-y-4 max-h-[85vh] overflow-y-auto"
+              className="w-full bg-[#FFFFFF] border-t border-[#111111] rounded-none p-5 space-y-4 max-h-[85vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between border-b border-ink/15 pb-3">
-                <h2 className="font-bungee text-lg text-ink">Filter Teachers</h2>
+              <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+                <h2 className="font-anton text-xl uppercase text-[#111111]">FILTER TEACHERS</h2>
                 <button type="button" onClick={() => setMobileFilterOpen(false)} aria-label="Close filters">
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5 text-[#111111]" />
                 </button>
               </div>
               <FilterControls />
@@ -380,8 +378,8 @@ export const TeachersDirectoryPage: React.FC = () => {
 
         {/* Teacher Grid */}
         {loading ? (
-          <div className="min-h-[300px] flex items-center justify-center">
-            <div className="w-10 h-10 border-4 border-ink border-t-mustard rounded-full animate-spin" />
+          <div className="min-h-[300px] flex items-center justify-center border border-[#E5E5E5] bg-[#F7F7F7]">
+            <div className="w-10 h-10 border-2 border-[#111111] border-t-[#8655FF] animate-spin" />
           </div>
         ) : filteredTeachers.length === 0 ? (
           <EmptyState
@@ -392,7 +390,7 @@ export const TeachersDirectoryPage: React.FC = () => {
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {visibleTeachers.map((teacher) => {
                 const visibleSkills = teacher.skills.slice(0, 3);
                 const extraSkillsCount = teacher.skills.length - visibleSkills.length;
@@ -400,65 +398,73 @@ export const TeachersDirectoryPage: React.FC = () => {
                 return (
                   <article
                     key={teacher.id}
-                    className="bg-softwhite border-2 border-ink rounded-2xl p-5 shadow-[5px_5px_0px_#D98778] flex flex-col justify-between gap-4 hover:translate-y-[-2px] transition"
+                    className="group bg-[#FFFFFF] border border-[#111111] rounded-none p-5 flex flex-col justify-between gap-4 hover:border-[#8655FF] transition-colors"
                   >
-                    <div className="space-y-4">
+                    <div className="space-y-3.5">
                       {/* Header Row */}
                       <div className="flex items-start gap-3.5">
-                        <img
-                          src={teacher.user.avatar}
-                          alt={teacher.user.fullName}
-                          className="w-16 h-16 rounded-2xl object-cover border-2 border-ink shrink-0"
-                        />
+                        <div className="p-0.5 bg-[#F7F7F7] border border-[#111111] rounded-none shrink-0">
+                          <img
+                            src={teacher.user.avatar}
+                            alt={teacher.user.fullName}
+                            className="w-16 h-16 rounded-none object-cover grayscale contrast-110 group-hover:grayscale-0 transition-all"
+                          />
+                        </div>
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <h2 className="font-display text-lg text-ink truncate">
+                            <h2 className="font-anton text-xl uppercase text-[#111111] truncate tracking-tight">
                               {teacher.user.fullName}
                             </h2>
                             {teacher.verificationStatus === 'Verified' && (
                               <span
                                 title="Verified Teacher"
-                                className="inline-flex items-center gap-0.5 px-2 py-0.5 bg-[#DCFCE7] text-[#166534] border border-[#166534] rounded-full font-mono text-[10px] font-bold uppercase"
+                                className="inline-flex items-center gap-0.5 px-2 py-0.5 bg-[#D7FF38] text-[#111111] border border-[#111111] rounded-none font-mono text-[10px] font-bold uppercase"
                               >
-                                <ShieldCheck className="w-3 h-3" /> Verified
+                                <ShieldCheck className="w-3 h-3" /> VERIFIED
                               </span>
                             )}
                           </div>
-                          <p className="font-sans text-xs font-semibold text-terracotta-dark line-clamp-1">
+                          <p className="font-mono text-[11px] font-bold uppercase text-[#8655FF] line-clamp-1">
                             {teacher.title}
                           </p>
-                          <div className="flex items-center gap-3 font-mono text-xs text-ink-muted">
-                            <span className="inline-flex items-center gap-1 text-ink font-bold">
-                              <Star className="w-3.5 h-3.5 fill-mustard text-ink" />
+                          <div className="flex items-center gap-3 font-mono text-[11px] text-[#888888]">
+                            <span className="inline-flex items-center gap-1 text-[#111111] font-bold">
+                              <Star className="w-3.5 h-3.5 fill-[#111111] text-[#111111]" />
                               {teacher.rating.toFixed(1)} ({teacher.numReviews})
                             </span>
-                            <span>{teacher.experienceYears} yrs exp</span>
+                            <span>{teacher.experienceYears} YRS EXP</span>
                           </div>
                         </div>
                       </div>
 
-                      {/* Badges */}
-                      <div className="flex flex-wrap items-center gap-2">
+                      {/* Badges: Demo Availability & Online */}
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span
-                          className={`px-2.5 py-0.5 rounded-full border font-mono text-[10px] font-bold uppercase ${
+                          className={`px-2 py-0.5 rounded-none border font-mono text-[10px] font-bold uppercase tracking-wider ${
                             teacher.hasFreeDemo
-                              ? 'bg-[#DCFCE7] text-[#166534] border-[#166534]'
-                              : 'bg-gray-100 text-gray-700 border-gray-400'
+                              ? 'bg-[#F7F7F7] text-[#111111] border-[#111111]'
+                              : 'bg-[#F7F7F7] text-[#888888] border-[#E5E5E5]'
                           }`}
                         >
-                          {teacher.hasFreeDemo ? 'Free demo' : 'No free demo'}
+                          {teacher.hasFreeDemo ? 'FREE DEMO AVAILABLE' : 'DIRECT SUBSCRIPTION'}
                         </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-cream border border-ink/40 font-mono text-[10px] font-bold uppercase">
-                          {teacher.mode}
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-none bg-[#111111] border border-[#111111] font-mono text-[10px] font-bold uppercase text-[#D7FF38]">
+                          <Video className="w-3 h-3" />
+                          ONLINE
                         </span>
                         {teacher.verificationStatus !== 'Verified' && (
                           <StatusPill status={teacher.verificationStatus} />
                         )}
                       </div>
 
+                      {/* Short Biography */}
+                      <p className="font-sans text-xs text-[#888888] leading-relaxed line-clamp-2">
+                        {teacher.bio}
+                      </p>
+
                       {/* Location */}
-                      <p className="font-sans text-xs text-ink-muted flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-burgundy shrink-0" />
+                      <p className="font-mono text-[11px] uppercase text-[#888888] flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#8655FF] shrink-0" />
                         <span>{teacher.location}</span>
                       </p>
 
@@ -467,56 +473,58 @@ export const TeachersDirectoryPage: React.FC = () => {
                         {visibleSkills.map((skill) => (
                           <span
                             key={skill}
-                            className="px-2.5 py-1 bg-cream border border-ink rounded-lg font-mono text-[11px] font-bold text-ink"
+                            className="px-2 py-1 bg-[#F7F7F7] border border-[#E5E5E5] rounded-none font-mono text-[10px] uppercase font-bold text-[#111111]"
                           >
                             {skill}
                           </span>
                         ))}
                         {extraSkillsCount > 0 && (
-                          <span className="px-2.5 py-1 bg-mustard/40 border border-ink rounded-lg font-mono text-[11px] font-bold text-ink">
-                            +{extraSkillsCount} more
+                          <span className="px-2 py-1 bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-[10px] uppercase font-bold text-[#111111]">
+                            +{extraSkillsCount} MORE
                           </span>
                         )}
                       </div>
                     </div>
 
                     {/* Footer Price & Actions */}
-                    <div className="pt-3 border-t-2 border-ink/10 space-y-3">
+                    <div className="pt-3 border-t border-[#E5E5E5] space-y-3">
                       <div className="flex items-baseline justify-between">
                         <div>
-                          <span className="font-mono text-[10px] uppercase text-ink-muted block">Monthly Fee</span>
-                          <span className="font-bungee text-xl text-ink">
+                          <span className="font-mono text-[10px] uppercase tracking-widest text-[#888888] block">
+                            MONTHLY PLAN
+                          </span>
+                          <span className="font-anton text-2xl text-[#111111]">
                             {formatCurrencyINR(teacher.monthlyFee)}
                           </span>
-                          <span className="font-mono text-xs text-ink-muted">/mo</span>
+                          <span className="font-mono text-xs text-[#888888]">/MO</span>
                         </div>
-                        <span className="font-mono text-xs text-ink-muted">
-                          {formatCurrencyINR(teacher.pricePerClass)}/class
+                        <span className="font-mono text-xs font-bold text-[#888888]">
+                          {formatCurrencyINR(teacher.pricePerClass)}/CLASS
                         </span>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2">
                         <Link
                           to={`/teachers/${teacher.userId}`}
-                          className="inline-flex items-center justify-center py-2.5 px-3 min-h-[44px] bg-softwhite hover:bg-cream border-2 border-ink rounded-xl font-mono text-xs font-bold uppercase text-ink transition"
+                          className="inline-flex items-center justify-center py-2.5 px-3 min-h-[44px] bg-[#FFFFFF] hover:bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase text-[#111111] transition-colors"
                         >
-                          View Profile
+                          VIEW PROFILE
                         </Link>
                         {teacher.hasFreeDemo ? (
                           <button
                             type="button"
                             onClick={() => handleBookDemoClick(teacher)}
-                            className="inline-flex items-center justify-center gap-1 py-2.5 px-3 min-h-[44px] bg-[#2F5D46] hover:bg-[#244A37] text-softwhite border-2 border-ink rounded-xl font-mono text-xs font-bold uppercase transition"
+                            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 min-h-[44px] bg-[#111111] hover:bg-[#8655FF] text-[#FFFFFF] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase transition-colors"
                           >
                             <Calendar className="w-3.5 h-3.5" />
-                            Book Free Demo
+                            BOOK DEMO
                           </button>
                         ) : (
                           <Link
                             to={`/subscribe/${teacher.userId}`}
-                            className="inline-flex items-center justify-center py-2.5 px-3 min-h-[44px] bg-terracotta hover:bg-terracotta-hover text-softwhite border-2 border-ink rounded-xl font-mono text-xs font-bold uppercase transition"
+                            className="inline-flex items-center justify-center py-2.5 px-3 min-h-[44px] bg-[#8655FF] hover:bg-[#111111] text-[#FFFFFF] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase transition-colors"
                           >
-                            Subscribe
+                            SUBSCRIBE ↗
                           </Link>
                         )}
                       </div>

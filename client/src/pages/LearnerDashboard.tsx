@@ -19,6 +19,8 @@ import {
   Trash2,
   Plus,
   X,
+  ArrowLeftRight,
+  GraduationCap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.js';
 import { useNotifications } from '../context/NotificationContext.js';
@@ -49,21 +51,16 @@ import { Modal } from '../components/common/Modal.js';
 import { FormField } from '../components/common/FormField.js';
 import { FileUpload, UploadedFileMeta } from '../components/common/FileUpload.js';
 
-type LearnerSection =
-  | 'home'
-  | 'learning'
-  | 'bookings'
-  | 'subscriptions'
-  | 'discover'
-  | 'profile';
+type LearnerSection = 'home' | 'classes' | 'reviews' | 'profile';
 
 export const LearnerDashboard: React.FC = () => {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, switchRole } = useAuth();
   const { unreadCount } = useNotifications();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
   const [section, setSection] = useState<LearnerSection>('home');
+  const [classesSubTab, setClassesSubTab] = useState<'active' | 'bookings' | 'subscriptions'>('active');
   const [bookingTab, setBookingTab] = useState<'upcoming' | 'demo' | 'previous'>('upcoming');
   const [joinAnytimeShortcut, setJoinAnytimeShortcut] = useState(true);
 
@@ -93,7 +90,7 @@ export const LearnerDashboard: React.FC = () => {
   const [editPhone, setEditPhone] = useState('');
   const [editLocation, setEditLocation] = useState('');
   const [editGoals, setEditGoals] = useState('');
-  const [editMode, setEditMode] = useState<'Online' | 'Offline' | 'Both'>('Online');
+  const editMode = 'Online' as const;
   const [editBudget, setEditBudget] = useState(2000);
   const [editInterests, setEditInterests] = useState<string[]>([]);
   const [newInterest, setNewInterest] = useState('');
@@ -103,6 +100,13 @@ export const LearnerDashboard: React.FC = () => {
   const [aadhaarInput, setAadhaarInput] = useState('');
   const [kycIdDoc, setKycIdDoc] = useState<UploadedFileMeta | null>(null);
   const [kycSelfie, setKycSelfie] = useState<UploadedFileMeta | null>(null);
+
+  // Mock Bank Connection for Monthly Autopay (Demo Only)
+  const [showLearnerBankModal, setShowLearnerBankModal] = useState(false);
+  const [learnerBankName, setLearnerBankName] = useState('HDFC Bank');
+  const [learnerBankAccount, setLearnerBankAccount] = useState('');
+  const [learnerBankIfsc, setLearnerBankIfsc] = useState('');
+  const [linkedDemoBank, setLinkedDemoBank] = useState<{ bank: string; masked: string } | null>(null);
 
   const loadData = () => {
     if (!user) return;
@@ -134,7 +138,6 @@ export const LearnerDashboard: React.FC = () => {
       setEditPhone(user.phone);
       setEditLocation(user.location);
       setEditGoals(user.learnerProfile?.goals || '');
-      setEditMode(user.learnerProfile?.mode || 'Online');
       setEditBudget(user.learnerProfile?.budgetPerMonth || 2000);
       setEditInterests(user.learnerProfile?.interests || []);
     }
@@ -164,23 +167,17 @@ export const LearnerDashboard: React.FC = () => {
     }
     const interests = user.learnerProfile.interests.map((i) => i.toLowerCase());
     const budget = user.learnerProfile.budgetPerMonth || 3000;
-    const prefMode = user.learnerProfile.mode;
 
     return allTeachers
       .filter((t) => t.userId !== user.id)
       .map((t) => {
         const matchedSkill = t.skills.find((s) => interests.includes(s.toLowerCase()));
-        const modeOk = prefMode === 'Both' || t.mode === 'Both' || t.mode === prefMode;
         const budgetOk = t.monthlyFee <= budget;
         let score = 0;
         const reasons: string[] = [];
         if (matchedSkill) {
           score += 50;
           reasons.push(`Matches ${matchedSkill}`);
-        }
-        if (modeOk) {
-          score += 20;
-          if (!matchedSkill) reasons.push(`Offers ${t.mode} classes`);
         }
         if (budgetOk) {
           score += 15;
@@ -190,7 +187,7 @@ export const LearnerDashboard: React.FC = () => {
         return {
           teacher: t,
           score,
-          why: reasons[0] || 'Popular top-rated teacher',
+          why: reasons[0] || 'Online 1-on-1 teacher',
         };
       })
       .sort((a, b) => b.score - a.score)
@@ -277,16 +274,36 @@ export const LearnerDashboard: React.FC = () => {
     }
   };
 
-  const navItems: Array<{ id: LearnerSection | string; label: string; icon: React.ReactNode; route?: string }> = [
+  const handleBecomeOrSwitchTeacher = () => {
+    if (user.teacherProfile) {
+      switchRole('teacher');
+      showToast('Switched to Teacher view', 'success');
+      navigate('/dashboard/teacher');
+    } else {
+      navigate('/register/teacher');
+    }
+  };
+
+  const navItems: Array<{
+    id: string;
+    label: string;
+    icon: React.ReactNode;
+    route?: string;
+    onClick?: () => void;
+  }> = [
     { id: 'home', label: 'Home', icon: <Home className="w-4 h-4" /> },
-    { id: 'learning', label: 'My Learning', icon: <BookOpen className="w-4 h-4" /> },
-    { id: 'bookings', label: 'My Bookings', icon: <Calendar className="w-4 h-4" /> },
-    { id: 'subscriptions', label: 'My Subscriptions', icon: <CreditCard className="w-4 h-4" /> },
-    { id: 'discover', label: 'Discover', icon: <Compass className="w-4 h-4" /> },
-    { id: 'reels', label: 'Teacher Reels', icon: <Film className="w-4 h-4" />, route: '/showcase' },
-    { id: 'live', label: 'Live Sessions', icon: <Radio className="w-4 h-4" />, route: '/live' },
-    { id: 'notif', label: 'Notifications', icon: <Bell className="w-4 h-4" />, route: '/notifications' },
-    { id: 'profile', label: 'My Profile', icon: <UserIcon className="w-4 h-4" /> },
+    { id: 'find', label: 'Find Teachers', icon: <Compass className="w-4 h-4" />, route: '/teachers' },
+    { id: 'reels', label: 'Reels', icon: <Film className="w-4 h-4" />, route: '/showcase' },
+    { id: 'live', label: 'Live Classes', icon: <Radio className="w-4 h-4" />, route: '/live' },
+    { id: 'classes', label: 'My Classes', icon: <BookOpen className="w-4 h-4" /> },
+    { id: 'reviews', label: 'My Reviews', icon: <Star className="w-4 h-4" /> },
+    { id: 'profile', label: 'Profile', icon: <UserIcon className="w-4 h-4" /> },
+    {
+      id: 'become_teacher',
+      label: user.teacherProfile ? 'Switch to Teacher' : 'Become a Teacher',
+      icon: user.teacherProfile ? <ArrowLeftRight className="w-4 h-4" /> : <GraduationCap className="w-4 h-4" />,
+      onClick: handleBecomeOrSwitchTeacher,
+    },
   ];
 
   const isJoinWindowReady = (demo: DemoSessionBooking) => {
@@ -296,27 +313,29 @@ export const LearnerDashboard: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-cream pb-20 md:pb-12">
-      {/* Top Role Banner */}
-      <div className="bg-[#2F5D46] text-softwhite border-b-2 border-ink py-6 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#FFFFFF] pb-20 md:pb-12">
+      {/* Top Cyber Brutalism Learner Header */}
+      <div className="bg-[#F7F7F7] border-b border-[#111111] py-6 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <img
-              src={user.avatar}
-              alt={user.fullName}
-              className="w-14 h-14 rounded-2xl border-2 border-softwhite object-cover"
-            />
+            <div className="p-0.5 bg-[#FFFFFF] border border-[#111111] rounded-none">
+              <img
+                src={user.avatar}
+                alt={user.fullName}
+                className="w-14 h-14 rounded-none object-cover grayscale"
+              />
+            </div>
             <div>
-              <span className="inline-block px-2.5 py-0.5 bg-mustard text-ink border border-ink rounded-full font-mono text-[10px] font-bold uppercase mb-1">
-                Learner Dashboard
+              <span className="inline-block px-2.5 py-0.5 bg-[#D7FF38] text-[#111111] border border-[#111111] rounded-none font-mono text-[10px] font-bold uppercase tracking-widest mb-1">
+                /LEARNER_CONSOLE
               </span>
-              <h1 className="font-bungee text-2xl sm:text-3xl text-softwhite">
-                HI, {user.fullName.split(' ')[0].toUpperCase()}
+              <h1 className="font-anton text-3xl sm:text-4xl uppercase text-[#111111] tracking-tight leading-none">
+                WELCOME BACK, {user.fullName.split(' ')[0]}
               </h1>
             </div>
           </div>
           <Link to="/teachers">
-            <Button variant="secondary" size="sm" icon={<Compass className="w-4 h-4" />}>
+            <Button variant="learner" size="sm" icon={<Compass className="w-4 h-4" />}>
               Find Teachers
             </Button>
           </Link>
@@ -334,27 +353,24 @@ export const LearnerDashboard: React.FC = () => {
                   key={item.id}
                   type="button"
                   onClick={() => {
-                    if (item.route) {
+                    if (item.onClick) {
+                      item.onClick();
+                    } else if (item.route) {
                       navigate(item.route);
                     } else {
                       setSection(item.id as LearnerSection);
                     }
                   }}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 min-h-[44px] rounded-xl font-mono text-xs font-bold uppercase transition text-left ${
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 min-h-[44px] rounded-none font-mono text-xs font-bold uppercase tracking-wider transition text-left ${
                     active
-                      ? 'bg-[#2F5D46] text-softwhite border-2 border-ink shadow-brutal-sm'
-                      : 'text-ink hover:bg-cream'
+                      ? 'bg-[#111111] text-[#D7FF38] border border-[#111111]'
+                      : 'text-[#111111] border border-transparent hover:bg-[#F7F7F7] hover:border-[#E5E5E5]'
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
                     {item.icon}
                     <span>{item.label}</span>
                   </span>
-                  {item.id === 'notif' && unreadCount > 0 && (
-                    <span className="px-1.5 py-0.5 bg-terracotta text-softwhite rounded-full text-[10px] border border-ink">
-                      {unreadCount}
-                    </span>
-                  )}
                 </button>
               );
             })}
@@ -366,16 +382,16 @@ export const LearnerDashboard: React.FC = () => {
           {/* Mobile Horizontal Section Switcher */}
           <div className="flex lg:hidden gap-2 overflow-x-auto pb-2">
             {navItems
-              .filter((i) => !i.route)
+              .filter((i) => !i.route && !i.onClick)
               .map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setSection(item.id as LearnerSection)}
-                  className={`px-3.5 py-2 min-h-[44px] rounded-xl border-2 font-mono text-xs font-bold uppercase shrink-0 ${
+                  className={`px-3.5 py-2 min-h-[44px] rounded-none border font-mono text-xs font-bold uppercase shrink-0 ${
                     section === item.id
-                      ? 'bg-[#2F5D46] text-softwhite border-ink'
-                      : 'bg-softwhite text-ink border-ink/30'
+                      ? 'bg-[#111111] text-[#D7FF38] border-[#111111]'
+                      : 'bg-[#FFFFFF] text-[#111111] border-[#E5E5E5]'
                   }`}
                 >
                   {item.label}
@@ -389,29 +405,29 @@ export const LearnerDashboard: React.FC = () => {
               {/* Summary Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <Card accent="learner" padding="sm" className="space-y-1">
-                  <span className="font-mono text-[10px] uppercase text-ink-muted">Next Class</span>
-                  <p className="font-bungee text-2xl text-ink">{upcomingDemos.length}</p>
-                  <span className="font-sans text-xs text-ink/80 block truncate">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#888888]">NEXT CLASS</span>
+                  <p className="font-anton text-3xl text-[#111111]">{upcomingDemos.length}</p>
+                  <span className="font-sans text-xs text-[#888888] block truncate">
                     {upcomingDemos[0] ? `${upcomingDemos[0].skill}` : 'No upcoming demos'}
                   </span>
                 </Card>
 
                 <Card accent="mustard" padding="sm" className="space-y-1">
-                  <span className="font-mono text-[10px] uppercase text-ink-muted">Demo Decisions</span>
-                  <p className="font-bungee text-2xl text-ink">{pendingDecisions.length}</p>
-                  <span className="font-sans text-xs text-ink/80">Awaiting feedback</span>
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#888888]">DEMO DECISIONS</span>
+                  <p className="font-anton text-3xl text-[#111111]">{pendingDecisions.length}</p>
+                  <span className="font-sans text-xs text-[#888888]">Awaiting feedback</span>
                 </Card>
 
                 <Card accent="learner" padding="sm" className="space-y-1">
-                  <span className="font-mono text-[10px] uppercase text-ink-muted">Subscriptions</span>
-                  <p className="font-bungee text-2xl text-ink">{activeSubs.length}</p>
-                  <span className="font-sans text-xs text-ink/80">Active monthly plans</span>
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#888888]">SUBSCRIPTIONS</span>
+                  <p className="font-anton text-3xl text-[#111111]">{activeSubs.length}</p>
+                  <span className="font-sans text-xs text-[#888888]">Active monthly plans</span>
                 </Card>
 
                 <Card accent="default" padding="sm" className="space-y-1">
-                  <span className="font-mono text-[10px] uppercase text-ink-muted">Notifications</span>
-                  <p className="font-bungee text-2xl text-ink">{unreadCount}</p>
-                  <Link to="/notifications" className="font-mono text-xs font-bold text-burgundy underline">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#888888]">NOTIFICATIONS</span>
+                  <p className="font-anton text-3xl text-[#111111]">{unreadCount}</p>
+                  <Link to="/notifications" className="font-mono text-xs font-bold uppercase text-[#8655FF] hover:text-[#111111] underline">
                     View all →
                   </Link>
                 </Card>
@@ -419,66 +435,109 @@ export const LearnerDashboard: React.FC = () => {
 
               {/* Welcome Checklist Card */}
               <Card accent="learner" className="space-y-3">
-                <h2 className="font-bungee text-lg text-ink">Welcome Checklist</h2>
+                <h2 className="font-anton uppercase text-xl text-[#111111]">WELCOME CHECKLIST</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <button
                     type="button"
                     onClick={() => (user.kycStatus === 'Verified' ? setSection('profile') : setShowKycModal(true))}
-                    className="p-3 bg-cream border-2 border-ink rounded-xl flex items-center gap-2.5 text-left hover:bg-sage/20"
+                    className="p-3 bg-[#F7F7F7] border border-[#111111] rounded-none flex items-center gap-2.5 text-left hover:border-[#8655FF]"
                   >
                     <CheckCircle2
                       className={`w-5 h-5 shrink-0 ${
-                        user.kycStatus === 'Verified' ? 'text-[#166534]' : 'text-ink/30'
+                        user.kycStatus === 'Verified' ? 'text-[#8655FF]' : 'text-[#888888]'
                       }`}
                     />
                     <div>
-                      <p className="font-mono text-xs font-bold">1. Verify identity</p>
+                      <p className="font-mono text-xs font-bold uppercase text-[#111111]">1. Verify identity</p>
                       <StatusPill status={user.kycStatus} className="mt-1" />
                     </div>
                   </button>
 
                   <Link
                     to="/teachers"
-                    className="p-3 bg-cream border-2 border-ink rounded-xl flex items-center gap-2.5 hover:bg-sage/20"
+                    className="p-3 bg-[#F7F7F7] border border-[#111111] rounded-none flex items-center gap-2.5 hover:border-[#8655FF]"
                   >
-                    <Compass className="w-5 h-5 text-[#2F5D46] shrink-0" />
+                    <Compass className="w-5 h-5 text-[#8655FF] shrink-0" />
                     <div>
-                      <p className="font-mono text-xs font-bold">2. Find a teacher</p>
-                      <span className="font-sans text-xs text-ink-muted">Browse 12 teachers</span>
+                      <p className="font-mono text-xs font-bold uppercase text-[#111111]">2. Find a teacher</p>
+                      <span className="font-sans text-xs text-[#888888]">Browse 12 teachers</span>
                     </div>
                   </Link>
 
                   <button
                     type="button"
-                    onClick={() => setSection('bookings')}
-                    className="p-3 bg-cream border-2 border-ink rounded-xl flex items-center gap-2.5 text-left hover:bg-sage/20"
+                    onClick={() => {
+                      setSection('classes');
+                      setClassesSubTab('bookings');
+                    }}
+                    className="p-3 bg-[#F7F7F7] border border-[#111111] rounded-none flex items-center gap-2.5 text-left hover:border-[#8655FF]"
                   >
                     <Calendar
-                      className={`w-5 h-5 shrink-0 ${demos.length > 0 ? 'text-[#166534]' : 'text-ink/40'}`}
+                      className={`w-5 h-5 shrink-0 ${demos.length > 0 ? 'text-[#8655FF]' : 'text-[#888888]'}`}
                     />
                     <div>
-                      <p className="font-mono text-xs font-bold">3. Book a free demo</p>
-                      <span className="font-sans text-xs text-ink-muted">{demos.length} booked</span>
+                      <p className="font-mono text-xs font-bold uppercase text-[#111111]">3. Book a free demo</p>
+                      <span className="font-sans text-xs text-[#888888]">{demos.length} booked</span>
                     </div>
                   </button>
                 </div>
               </Card>
 
+              {/* Recommended Teachers on Home */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-anton text-2xl uppercase text-[#111111]">RECOMMENDED TEACHERS</h2>
+                  <Link to="/teachers" className="font-mono text-xs font-bold uppercase text-[#8655FF] hover:text-[#111111] underline">
+                    BROWSE ALL TEACHERS →
+                  </Link>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {recommendedTeachers.map(({ teacher, why }) => (
+                    <Card key={teacher.id} accent="learner" padding="sm" className="flex flex-col justify-between space-y-3">
+                      <div className="space-y-2">
+                        <span className="inline-block px-2 py-0.5 bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-[10px] font-bold uppercase text-[#111111]">
+                          {why}
+                        </span>
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={teacher.user.avatar}
+                            alt={teacher.user.fullName}
+                            className="w-12 h-12 rounded-none border border-[#111111] object-cover grayscale"
+                          />
+                          <div className="min-w-0">
+                            <p className="font-sans font-bold text-sm text-[#111111] truncate">{teacher.user.fullName}</p>
+                            <p className="font-mono text-[11px] text-[#888888] truncate">{teacher.skills.slice(0, 2).join(', ')}</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between pt-2 border-t border-[#E5E5E5]">
+                        <span className="font-mono text-xs font-bold text-[#111111]">{formatCurrencyINR(teacher.monthlyFee)}/mo</span>
+                        <Link to={`/teachers/${teacher.userId}`}>
+                          <Button type="button" variant="learner" size="sm">
+                            View Profile
+                          </Button>
+                        </Link>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+
               {/* Pending Post-Demo Decisions */}
               {pendingDecisions.length > 0 && (
                 <Card accent="mustard" className="space-y-4">
-                  <h2 className="font-bungee text-xl text-ink">Post-Demo Feedback Needed</h2>
+                  <h2 className="font-anton text-xl uppercase text-[#111111]">POST-DEMO FEEDBACK NEEDED</h2>
                   {pendingDecisions.map((demo) => (
                     <div
                       key={demo.id}
-                      className="p-4 bg-cream border-2 border-ink rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      className="p-4 bg-[#F7F7F7] border border-[#111111] rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                     >
                       <div className="space-y-1">
-                        <p className="font-sans text-sm font-bold text-ink">
+                        <p className="font-sans text-sm font-bold text-[#111111]">
                           Would you like to continue learning with {demo.teacherName}?
                         </p>
-                        <p className="font-mono text-xs text-ink-muted">
-                          {demo.skill} Demo • {formatDateIST(demo.scheduledDate)}
+                        <p className="font-mono text-xs text-[#888888]">
+                          {demo.skill} Demo • {formatDateIST(demo.scheduledDate)} • Online
                         </p>
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -506,101 +565,110 @@ export const LearnerDashboard: React.FC = () => {
             </div>
           )}
 
-          {/* ======================== MY LEARNING ======================== */}
-          {section === 'learning' && (
+          {/* ======================== MY CLASSES ======================== */}
+          {section === 'classes' && (
             <div className="space-y-6">
-              <h2 className="font-bungee text-2xl text-ink">MY LEARNING</h2>
-
-              {subs.length === 0 ? (
-                <EmptyState
-                  title="No active classes yet"
-                  description="Book a free demo first, then subscribe monthly to start your classes."
-                  actionLabel="Find a teacher"
-                  actionVariant="learner"
-                  onAction={() => navigate('/teachers')}
-                />
-              ) : (
-                <div className="space-y-4">
-                  {subs.map((sub) => {
-                    const pct = Math.min(100, Math.round((sub.classesAttended / sub.totalClassesGoal) * 100));
-                    const isCompleted = sub.classesAttended >= sub.totalClassesGoal;
-                    return (
-                      <Card key={sub.id} accent="learner" className="space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <div className="flex items-center gap-3">
-                            <img
-                              src={sub.teacherAvatar}
-                              alt={sub.teacherName}
-                              className="w-12 h-12 rounded-xl border border-ink object-cover"
-                            />
-                            <div>
-                              <h3 className="font-sans font-bold text-base text-ink">{sub.courseTitle}</h3>
-                              <p className="font-mono text-xs text-ink-muted">Teacher: {sub.teacherName}</p>
-                            </div>
-                          </div>
-                          <StatusPill status={isCompleted ? 'Completed' : sub.status} />
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <div className="flex justify-between font-mono text-xs font-bold">
-                            <span>Learning Progress</span>
-                            <span>
-                              {sub.classesAttended} of {sub.totalClassesGoal} classes ({pct}%)
-                            </span>
-                          </div>
-                          <div className="w-full h-3 bg-cream-dark border border-ink rounded-full overflow-hidden">
-                            <div className="h-full bg-[#2F5D46]" style={{ width: `${pct}%` }} />
-                          </div>
-                          {sub.progressNote && (
-                            <p className="font-sans text-xs text-ink/80 bg-cream p-2.5 rounded-lg border border-ink/20 mt-2">
-                              <strong>Teacher note:</strong> {sub.progressNote}
-                            </p>
-                          )}
-                        </div>
-
-                        <div className="flex justify-end gap-2">
-                          <Link to={`/teachers/${sub.teacherId}`}>
-                            <Button variant="secondary" size="sm">
-                              View Teacher & Review
-                            </Button>
-                          </Link>
-                        </div>
-                      </Card>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* ======================== MY BOOKINGS ======================== */}
-          {section === 'bookings' && (
-            <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-bungee text-2xl text-ink">MY BOOKINGS</h2>
-                <label className="inline-flex items-center gap-2 px-3 py-1.5 bg-mustard/40 border border-ink rounded-xl cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={joinAnytimeShortcut}
-                    onChange={(e) => setJoinAnytimeShortcut(e.target.checked)}
-                    className="w-4 h-4 accent-[#2F5D46]"
-                  />
-                  <span className="font-mono text-xs font-bold text-ink">
-                    Prototype shortcut: Join demo anytime
-                  </span>
-                </label>
+                <h2 className="font-anton text-3xl uppercase text-[#111111]">MY CLASSES</h2>
+                <Tabs
+                  roleTheme="learner"
+                  activeTab={classesSubTab}
+                  onChange={(t) => setClassesSubTab(t as any)}
+                  tabs={[
+                    { id: 'active', label: 'Active Plans', count: subs.length },
+                    { id: 'bookings', label: 'Demo Bookings', count: demos.length },
+                    { id: 'subscriptions', label: 'Billing & Payments', count: payments.length },
+                  ]}
+                />
               </div>
 
-              <Tabs
-                roleTheme="learner"
-                activeTab={bookingTab}
-                onChange={(t) => setBookingTab(t as any)}
-                tabs={[
-                  { id: 'upcoming', label: 'Upcoming', count: upcomingDemos.length },
-                  { id: 'demo', label: 'Demo Classes', count: demos.length },
-                  { id: 'previous', label: 'Previous', count: previousDemos.length },
-                ]}
-              />
+              {classesSubTab === 'active' && (
+                <div className="space-y-4">
+                  {subs.length === 0 ? (
+                    <EmptyState
+                      title="No active classes yet"
+                      description="Book a free demo first, then subscribe monthly to start your classes."
+                      actionLabel="Find a teacher"
+                      actionVariant="learner"
+                      onAction={() => navigate('/teachers')}
+                    />
+                  ) : (
+                    subs.map((sub) => {
+                      const pct = Math.min(100, Math.round((sub.classesAttended / sub.totalClassesGoal) * 100));
+                      const isCompleted = sub.classesAttended >= sub.totalClassesGoal;
+                      return (
+                        <Card key={sub.id} accent="learner" className="space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex items-center gap-3">
+                              <img
+                                src={sub.teacherAvatar}
+                                alt={sub.teacherName}
+                                className="w-12 h-12 rounded-none border border-[#111111] object-cover grayscale"
+                              />
+                              <div>
+                                <h3 className="font-sans font-bold text-base text-[#111111]">{sub.courseTitle}</h3>
+                                <p className="font-mono text-xs text-[#888888]">TEACHER: {sub.teacherName} • ONLINE</p>
+                              </div>
+                            </div>
+                            <StatusPill status={isCompleted ? 'Completed' : sub.status} />
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <div className="flex justify-between font-mono text-xs font-bold uppercase text-[#111111]">
+                              <span>Learning Progress</span>
+                              <span>
+                                {sub.classesAttended} OF {sub.totalClassesGoal} CLASSES ({pct}%)
+                              </span>
+                            </div>
+                            <div className="w-full h-3 bg-[#F7F7F7] border border-[#111111] rounded-none overflow-hidden">
+                              <div className="h-full bg-[#8655FF]" style={{ width: `${pct}%` }} />
+                            </div>
+                            {sub.progressNote && (
+                              <p className="font-sans text-xs text-[#111111] bg-[#F7F7F7] p-2.5 rounded-none border border-[#E5E5E5] mt-2">
+                                <strong>Teacher note:</strong> {sub.progressNote}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="flex justify-end gap-2">
+                            <Link to={`/teachers/${sub.teacherId}`}>
+                              <Button variant="secondary" size="sm">
+                                View Teacher & Review
+                              </Button>
+                            </Link>
+                          </div>
+                        </Card>
+                      );
+                    })
+                  )}
+                </div>
+              )}
+
+              {classesSubTab === 'bookings' && (
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <Tabs
+                      roleTheme="learner"
+                      activeTab={bookingTab}
+                      onChange={(t) => setBookingTab(t as any)}
+                      tabs={[
+                        { id: 'upcoming', label: 'Upcoming', count: upcomingDemos.length },
+                        { id: 'demo', label: 'All Demos', count: demos.length },
+                        { id: 'previous', label: 'Previous', count: previousDemos.length },
+                      ]}
+                    />
+                    <label className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#D7FF38] border border-[#111111] rounded-none cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={joinAnytimeShortcut}
+                        onChange={(e) => setJoinAnytimeShortcut(e.target.checked)}
+                        className="w-4 h-4 accent-[#8655FF]"
+                      />
+                      <span className="font-mono text-[11px] font-bold uppercase text-[#111111]">
+                        Allow joining demo anytime (demo mode)
+                      </span>
+                    </label>
+                  </div>
 
               {(() => {
                 const list =
@@ -631,7 +699,7 @@ export const LearnerDashboard: React.FC = () => {
                             <img
                               src={d.teacherAvatar}
                               alt={d.teacherName}
-                              className="w-12 h-12 rounded-xl border border-ink object-cover"
+                              className="w-12 h-12 rounded-none border border-[#111111] object-cover grayscale"
                             />
                             <div>
                               <div className="flex flex-wrap items-center gap-2">
@@ -647,7 +715,7 @@ export const LearnerDashboard: React.FC = () => {
                           </div>
 
                           <div className="flex flex-wrap gap-2">
-                            {d.status === 'Accepted' && d.mode === 'Online' && (
+                            {d.status === 'Accepted' && (
                               <Button
                                 type="button"
                                 variant="learner"
@@ -736,13 +804,13 @@ export const LearnerDashboard: React.FC = () => {
                         </div>
 
                         {d.status === 'Rescheduled' && d.suggestedDate && (
-                          <div className="p-2.5 bg-blue-50 border border-blue-700 rounded-lg font-mono text-xs text-blue-900">
-                            Teacher proposed new time: {formatDateIST(d.suggestedDate)} • {d.suggestedTimeSlot}
+                          <div className="p-2.5 bg-[#F7F7F7] border border-[#8655FF] rounded-none font-mono text-xs text-[#111111]">
+                            TEACHER PROPOSED NEW TIME: {formatDateIST(d.suggestedDate)} • {d.suggestedTimeSlot}
                           </div>
                         )}
                         {d.status === 'Rejected' && d.rejectionReason && (
-                          <div className="p-2.5 bg-red-50 border border-red-300 rounded-lg font-sans text-xs text-red-800">
-                            Reason: {d.rejectionReason}
+                          <div className="p-2.5 bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs text-[#111111]">
+                            REASON: {d.rejectionReason}
                           </div>
                         )}
                       </Card>
@@ -750,15 +818,48 @@ export const LearnerDashboard: React.FC = () => {
                   </div>
                 );
               })()}
-            </div>
-          )}
+                </div>
+              )}
 
-          {/* ======================== MY SUBSCRIPTIONS & PAYMENT HISTORY ======================== */}
-          {section === 'subscriptions' && (
-            <div className="space-y-6">
-              <h2 className="font-bungee text-2xl text-ink">MY SUBSCRIPTIONS</h2>
+              {classesSubTab === 'subscriptions' && (
+                <div className="space-y-6">
+                  {/* Mock Bank Account Connection */}
+                  <Card accent="mustard" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <h3 className="font-anton text-xl uppercase text-[#111111]">
+                        RECURRING PAYMENT ACCOUNT (DEMO)
+                      </h3>
+                      <p className="font-sans text-xs text-[#888888]">
+                        {linkedDemoBank
+                          ? `Connected: ${linkedDemoBank.bank} (${linkedDemoBank.masked}) • Simulated monthly autopay active.`
+                          : 'Connect a sample bank account to simulate automatic monthly plan renewals. No real bank data is saved.'}
+                      </p>
+                    </div>
+                    {linkedDemoBank ? (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => {
+                          setLinkedDemoBank(null);
+                          showToast('Demo bank disconnected', 'info');
+                        }}
+                      >
+                        Disconnect
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="learner"
+                        size="sm"
+                        onClick={() => setShowLearnerBankModal(true)}
+                      >
+                        Connect Bank Account
+                      </Button>
+                    )}
+                  </Card>
 
-              {subs.length === 0 ? (
+                  {subs.length === 0 ? (
                 <EmptyState
                   title="No subscriptions yet"
                   description="Attend a free demo first, then start a monthly learning plan."
@@ -772,8 +873,8 @@ export const LearnerDashboard: React.FC = () => {
                     <Card key={sub.id} accent="learner" className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h3 className="font-sans font-bold text-base text-ink">{sub.courseTitle}</h3>
-                          <p className="font-mono text-xs text-ink-muted">{sub.teacherName}</p>
+                          <h3 className="font-sans font-bold text-base text-[#111111]">{sub.courseTitle}</h3>
+                          <p className="font-mono text-xs text-[#888888]">{sub.teacherName}</p>
                         </div>
                         <StatusPill
                           status={
@@ -784,21 +885,21 @@ export const LearnerDashboard: React.FC = () => {
                         />
                       </div>
 
-                      <div className="font-mono text-xs space-y-1 text-ink/85 bg-cream p-3 rounded-xl border border-ink/20">
+                      <div className="font-mono text-xs space-y-1 text-[#111111] bg-[#F7F7F7] p-3 rounded-none border border-[#E5E5E5]">
                         <p>
-                          <strong>Price:</strong> {formatCurrencyINR(sub.monthlyPrice)} / month
+                          <strong className="text-[#888888]">PRICE:</strong> {formatCurrencyINR(sub.monthlyPrice)} / month
                         </p>
                         <p>
-                          <strong>Started:</strong> {formatDateIST(sub.startDate)}
+                          <strong className="text-[#888888]">STARTED:</strong> {formatDateIST(sub.startDate)}
                         </p>
                         {sub.status === 'Active' && (
                           <p>
-                            <strong>Next payment:</strong> {formatDateIST(sub.nextPaymentDate)} (in{' '}
+                            <strong className="text-[#888888]">NEXT PAYMENT:</strong> {formatDateIST(sub.nextPaymentDate)} (in{' '}
                             {daysUntil(sub.nextPaymentDate)} days)
                           </p>
                         )}
                         <p>
-                          <strong>Method:</strong> {sub.paymentMethodSummary}
+                          <strong className="text-[#888888]">METHOD:</strong> {sub.paymentMethodSummary}
                         </p>
                       </div>
 
@@ -835,25 +936,25 @@ export const LearnerDashboard: React.FC = () => {
               {/* Payment History */}
               <div className="space-y-4 pt-2">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h3 className="font-bungee text-xl text-ink">PAYMENT HISTORY</h3>
+                  <h3 className="font-anton text-2xl uppercase text-[#111111]">PAYMENT HISTORY</h3>
                   <div className="flex flex-wrap gap-2">
                     <select
                       value={payStatusFilter}
                       onChange={(e) => setPayStatusFilter(e.target.value)}
                       aria-label="Filter payments by status"
-                      className="px-3 py-1.5 bg-softwhite border-2 border-ink rounded-xl font-mono text-xs font-bold"
+                      className="px-3 py-1.5 bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase"
                     >
-                      <option value="ALL">All Statuses</option>
-                      <option value="Paid">Paid</option>
-                      <option value="Failed">Failed</option>
+                      <option value="ALL">ALL STATUSES</option>
+                      <option value="Paid">PAID</option>
+                      <option value="Failed">FAILED</option>
                     </select>
                     <select
                       value={payMonthFilter}
                       onChange={(e) => setPayMonthFilter(e.target.value)}
                       aria-label="Filter payments by month"
-                      className="px-3 py-1.5 bg-softwhite border-2 border-ink rounded-xl font-mono text-xs font-bold"
+                      className="px-3 py-1.5 bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase"
                     >
-                      <option value="ALL">All Months</option>
+                      <option value="ALL">ALL MONTHS</option>
                       {Array.from(
                         new Set(
                           payments.map((p) => {
@@ -871,13 +972,13 @@ export const LearnerDashboard: React.FC = () => {
                 </div>
 
                 {filteredPayments.length === 0 ? (
-                  <p className="font-sans text-sm text-ink-muted">No matching payment records.</p>
+                  <p className="font-sans text-sm text-[#888888]">No matching payment records.</p>
                 ) : (
                   <Card padding="none" className="overflow-hidden">
                     {/* Desktop Table */}
                     <div className="hidden md:block overflow-x-auto">
                       <table className="w-full text-left font-mono text-xs">
-                        <thead className="bg-cream border-b-2 border-ink">
+                        <thead className="bg-[#F7F7F7] border-b border-[#111111] uppercase">
                           <tr>
                             <th className="p-3.5">Date</th>
                             <th className="p-3.5">Teacher</th>
@@ -888,7 +989,7 @@ export const LearnerDashboard: React.FC = () => {
                             <th className="p-3.5">Receipt</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-ink/10">
+                        <tbody className="divide-y divide-[#E5E5E5]">
                           {filteredPayments.map((p) => (
                             <tr key={p.id}>
                               <td className="p-3.5">{formatDateIST(p.date)}</td>
@@ -903,9 +1004,9 @@ export const LearnerDashboard: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => setReceiptModalPay(p)}
-                                  className="text-burgundy font-bold underline"
+                                  className="text-[#8655FF] font-bold uppercase underline hover:text-[#111111]"
                                 >
-                                  View receipt
+                                  VIEW RECEIPT
                                 </button>
                               </td>
                             </tr>
@@ -915,14 +1016,14 @@ export const LearnerDashboard: React.FC = () => {
                     </div>
 
                     {/* Mobile Stacked Cards */}
-                    <div className="md:hidden divide-y-2 divide-ink/10">
+                    <div className="md:hidden divide-y divide-[#E5E5E5]">
                       {filteredPayments.map((p) => (
                         <div key={p.id} className="p-4 space-y-1.5">
                           <div className="flex justify-between items-center">
                             <span className="font-sans font-bold text-sm">{p.courseTitle}</span>
                             <StatusPill status={p.status} />
                           </div>
-                          <p className="font-mono text-xs text-ink-muted">
+                          <p className="font-mono text-xs text-[#888888]">
                             {p.teacherName} • {formatDateIST(p.date)}
                           </p>
                           <div className="flex justify-between items-center pt-1">
@@ -930,9 +1031,9 @@ export const LearnerDashboard: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setReceiptModalPay(p)}
-                              className="font-mono text-xs font-bold text-burgundy underline"
+                              className="font-mono text-xs font-bold uppercase text-[#8655FF] underline"
                             >
-                              View receipt
+                              VIEW RECEIPT
                             </button>
                           </div>
                         </div>
@@ -940,91 +1041,66 @@ export const LearnerDashboard: React.FC = () => {
                     </div>
                   </Card>
                 )}
+                </div>
               </div>
+              )}
             </div>
           )}
 
-          {/* ======================== DISCOVER ======================== */}
-          {section === 'discover' && (
+          {/* ======================== MY REVIEWS ======================== */}
+          {section === 'reviews' && (
             <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <h2 className="font-bungee text-2xl text-ink">RECOMMENDED FOR YOU</h2>
-                <Link to="/teachers" className="font-mono text-xs font-bold text-burgundy underline">
-                  Browse all teachers →
-                </Link>
-              </div>
+              <h2 className="font-anton text-3xl uppercase text-[#111111]">MY REVIEWS</h2>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {recommendedTeachers.map(({ teacher, why }) => (
-                  <Card key={teacher.id} accent="learner" padding="sm" className="flex flex-col justify-between space-y-3">
-                    <div className="space-y-2">
-                      <span className="inline-block px-2.5 py-0.5 bg-mustard border border-ink rounded-full font-mono text-[10px] font-bold uppercase">
-                        {why}
-                      </span>
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={teacher.user.avatar}
-                          alt={teacher.user.fullName}
-                          className="w-12 h-12 rounded-xl border border-ink object-cover"
-                        />
-                        <div>
-                          <p className="font-sans font-bold text-sm text-ink">{teacher.user.fullName}</p>
-                          <p className="font-mono text-xs text-ink-muted">{teacher.skills.slice(0, 2).join(', ')}</p>
+              <Card accent="learner" className="space-y-4">
+                <h3 className="font-anton text-xl uppercase text-[#111111]">REVIEWS GIVEN</h3>
+                {myReviews.length === 0 ? (
+                  <EmptyState
+                    title="No reviews written yet"
+                    description="After attending a demo or class, visit your teacher's profile to leave a star rating and review."
+                    actionLabel="Find Teachers"
+                    actionVariant="learner"
+                    onAction={() => navigate('/teachers')}
+                  />
+                ) : (
+                  <div className="space-y-3">
+                    {myReviews.map((r) => {
+                      const t = storageService.getTeacherById(r.teacherId);
+                      return (
+                        <div key={r.id} className="p-4 bg-[#F7F7F7] border border-[#111111] rounded-none flex items-start justify-between gap-3">
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="font-sans font-bold text-sm text-[#111111]">{t?.user.fullName || 'Teacher'}</span>
+                              <span className="inline-flex items-center gap-0.5 font-mono text-xs font-bold text-[#111111]">
+                                <Star className="w-3.5 h-3.5 fill-[#8655FF] text-[#8655FF]" /> {r.overallRating}/5
+                              </span>
+                            </div>
+                            {r.feedback && <p className="font-sans text-xs text-[#111111]">{r.feedback}</p>}
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <Link to={`/teachers/${r.teacherId}`}>
+                              <Button type="button" variant="secondary" size="sm">
+                                Edit Review
+                              </Button>
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                storageService.deleteReview(r.id, user.id);
+                                showToast('Review deleted', 'info');
+                                loadData();
+                              }}
+                              aria-label="Delete review"
+                              className="p-2 text-[#111111] hover:bg-[#111111] hover:text-[#FFFFFF] border border-[#E5E5E5] rounded-none"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between pt-2 border-t border-ink/10">
-                      <span className="font-mono text-xs font-bold">{formatCurrencyINR(teacher.monthlyFee)}/mo</span>
-                      <Link to={`/teachers/${teacher.userId}`}>
-                        <Button type="button" variant="learner" size="sm">
-                          View
-                        </Button>
-                      </Link>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-
-              {/* Recent Reels */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-bungee text-xl text-ink">RECENTLY UPLOADED REELS</h3>
-                  <Link to="/showcase" className="font-mono text-xs font-bold text-burgundy underline">
-                    Watch all reels →
-                  </Link>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {recentReels.map((r) => (
-                    <Link
-                      key={r.id}
-                      to="/showcase"
-                      className="bg-softwhite border-2 border-ink rounded-2xl overflow-hidden shadow-brutal-sm hover:shadow-brutal transition"
-                    >
-                      <img src={r.thumbnailUrl} alt={r.title} className="w-full h-36 object-cover" />
-                      <div className="p-3">
-                        <p className="font-sans font-bold text-sm text-ink truncate">{r.title}</p>
-                        <p className="font-mono text-xs text-ink-muted">{r.teacherName}</p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-
-              {/* Live Sessions Quick Card */}
-              <Card accent="learner" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h3 className="font-bungee text-xl text-ink flex items-center gap-2">
-                    <Radio className="w-5 h-5 text-terracotta" /> LIVE SESSIONS
-                  </h3>
-                  <p className="font-sans text-xs text-ink-muted">
-                    Join interactive workshops and Q&A sessions hosted live by teachers.
-                  </p>
-                </div>
-                <Link to="/live">
-                  <Button type="button" variant="learner" size="sm">
-                    Explore Live Sessions →
-                  </Button>
-                </Link>
+                      );
+                    })}
+                  </div>
+                )}
               </Card>
             </div>
           )}
@@ -1033,7 +1109,7 @@ export const LearnerDashboard: React.FC = () => {
           {section === 'profile' && (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
-                <h2 className="font-bungee text-2xl text-ink">MY PROFILE</h2>
+                <h2 className="font-anton text-3xl uppercase text-[#111111]">PROFILE</h2>
                 {!editingProfile && (
                   <Button
                     type="button"
@@ -1049,13 +1125,13 @@ export const LearnerDashboard: React.FC = () => {
 
               <Card accent="learner" className="space-y-5">
                 {/* Shared Identity & KYC */}
-                <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-cream border-2 border-ink rounded-xl">
+                <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-[#F7F7F7] border border-[#111111] rounded-none">
                   <div className="space-y-1">
-                    <span className="font-mono text-xs font-bold uppercase text-ink">KYC Verification</span>
+                    <span className="font-mono text-xs font-bold uppercase text-[#111111]">KYC VERIFICATION</span>
                     <div className="flex items-center gap-2">
                       <StatusPill status={user.kycStatus} size="md" />
                       {user.maskedIdRef && (
-                        <span className="font-mono text-xs text-ink-muted">{user.maskedIdRef}</span>
+                        <span className="font-mono text-xs text-[#888888]">{user.maskedIdRef}</span>
                       )}
                     </div>
                   </div>
@@ -1075,7 +1151,7 @@ export const LearnerDashboard: React.FC = () => {
                           type="text"
                           value={editName}
                           onChange={(e) => setEditName(e.target.value)}
-                          className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                          className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
                         />
                       </FormField>
                       <FormField label="Phone" htmlFor="ep-phone" required>
@@ -1084,7 +1160,7 @@ export const LearnerDashboard: React.FC = () => {
                           type="tel"
                           value={editPhone}
                           onChange={(e) => setEditPhone(e.target.value)}
-                          className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                          className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
                         />
                       </FormField>
                       <FormField label="Location" htmlFor="ep-loc">
@@ -1093,21 +1169,18 @@ export const LearnerDashboard: React.FC = () => {
                           type="text"
                           value={editLocation}
                           onChange={(e) => setEditLocation(e.target.value)}
-                          className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                          className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
                         />
                       </FormField>
-                      <FormField label="Preferred Mode" htmlFor="ep-mode">
-                        <select
-                          id="ep-mode"
-                          value={editMode}
-                          onChange={(e) => setEditMode(e.target.value as any)}
-                          className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
-                        >
-                          <option value="Online">Online</option>
-                          <option value="Offline">Offline</option>
-                          <option value="Both">Both</option>
-                        </select>
-                      </FormField>
+                <FormField label="Preferred Mode">
+                  <div className="w-full px-3 py-2.5 min-h-[44px] bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase text-[#111111] flex items-center justify-between">
+                    <span className="inline-flex items-center gap-2">
+                      <Video className="w-4 h-4 text-[#111111]" />
+                      <span>Online</span>
+                    </span>
+                    <CheckCircle2 className="w-4 h-4 text-[#111111]" />
+                  </div>
+                </FormField>
                     </div>
 
                     <FormField label={`Monthly Budget: ${formatCurrencyINR(editBudget)}`} htmlFor="ep-bud">
@@ -1119,17 +1192,17 @@ export const LearnerDashboard: React.FC = () => {
                         step={250}
                         value={editBudget}
                         onChange={(e) => setEditBudget(Number(e.target.value))}
-                        className="w-full accent-[#2F5D46]"
+                        className="w-full accent-[#8655FF]"
                       />
                     </FormField>
 
                     <div className="space-y-2">
-                      <span className="font-mono text-xs font-bold uppercase text-ink block">Interests</span>
+                      <span className="font-mono text-xs font-bold uppercase text-[#111111] block">Interests</span>
                       <div className="flex flex-wrap gap-1.5">
                         {editInterests.map((i) => (
                           <span
                             key={i}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-sage border border-ink rounded-lg font-mono text-xs font-bold"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase"
                           >
                             {i}
                             <button
@@ -1148,7 +1221,7 @@ export const LearnerDashboard: React.FC = () => {
                           value={newInterest}
                           onChange={(e) => setNewInterest(e.target.value)}
                           placeholder="Add interest"
-                          className="flex-1 px-3 py-2 bg-cream border border-ink rounded-xl text-sm"
+                          className="flex-1 px-3 py-2 bg-[#F7F7F7] border border-[#111111] rounded-none text-sm outline-none"
                         />
                         <Button
                           type="button"
@@ -1173,7 +1246,7 @@ export const LearnerDashboard: React.FC = () => {
                         rows={2}
                         value={editGoals}
                         onChange={(e) => setEditGoals(e.target.value)}
-                        className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                        className="w-full px-3 py-2 bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
                       />
                     </FormField>
 
@@ -1192,7 +1265,7 @@ export const LearnerDashboard: React.FC = () => {
                     <p><strong>Email:</strong> {user.email}</p>
                     <p><strong>Phone:</strong> {user.phone}</p>
                     <p><strong>Location:</strong> {user.location}</p>
-                    <p><strong>Mode:</strong> {user.learnerProfile?.mode}</p>
+                    <p><strong>Mode:</strong> Online</p>
                     <p><strong>Budget:</strong> {formatCurrencyINR(user.learnerProfile?.budgetPerMonth || 2000)}/mo</p>
                     <p className="sm:col-span-2">
                       <strong>Interests:</strong> {user.learnerProfile?.interests?.join(', ') || 'None set'}
@@ -1200,52 +1273,6 @@ export const LearnerDashboard: React.FC = () => {
                     <p className="sm:col-span-2">
                       <strong>Goals:</strong> {user.learnerProfile?.goals || 'Not added yet'}
                     </p>
-                  </div>
-                )}
-              </Card>
-
-              {/* Reviews Given */}
-              <Card className="space-y-4">
-                <h3 className="font-bungee text-xl text-ink">REVIEWS GIVEN</h3>
-                {myReviews.length === 0 ? (
-                  <p className="font-sans text-sm text-ink-muted">You have not written any reviews yet.</p>
-                ) : (
-                  <div className="space-y-3">
-                    {myReviews.map((r) => {
-                      const t = storageService.getTeacherById(r.teacherId);
-                      return (
-                        <div key={r.id} className="p-4 bg-cream border border-ink rounded-xl flex items-start justify-between gap-3">
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-2">
-                              <span className="font-sans font-bold text-sm">{t?.user.fullName || 'Teacher'}</span>
-                              <span className="inline-flex items-center gap-0.5 font-mono text-xs font-bold">
-                                <Star className="w-3.5 h-3.5 fill-mustard" /> {r.overallRating}/5
-                              </span>
-                            </div>
-                            {r.feedback && <p className="font-sans text-xs text-ink/85">{r.feedback}</p>}
-                          </div>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <Link to={`/teachers/${r.teacherId}`}>
-                              <Button type="button" variant="secondary" size="sm">
-                                Edit
-                              </Button>
-                            </Link>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                storageService.deleteReview(r.id, user.id);
-                                showToast('Review deleted', 'info');
-                                loadData();
-                              }}
-                              aria-label="Delete review"
-                              className="p-2 text-red-700 hover:bg-red-50 rounded-lg"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
                   </div>
                 )}
               </Card>
@@ -1308,7 +1335,7 @@ export const LearnerDashboard: React.FC = () => {
             value={notInterestedReason}
             onChange={(e) => setNotInterestedReason(e.target.value)}
             placeholder="Optional feedback..."
-            className="w-full p-3 bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+            className="w-full p-3 bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
           />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" size="sm" onClick={() => setNotInterestedDemo(null)}>
@@ -1330,13 +1357,13 @@ export const LearnerDashboard: React.FC = () => {
       >
         {activeJoinDemo && (
           <div className="space-y-4 text-center">
-            <div className="p-6 bg-ink text-softwhite rounded-2xl space-y-2">
-              <Video className="w-10 h-10 text-mustard mx-auto animate-pulse" />
-              <p className="font-bungee text-lg">{activeJoinDemo.skill} Demo</p>
-              <p className="font-mono text-xs text-softwhite/80">With {activeJoinDemo.teacherName}</p>
-              <p className="font-mono text-xs text-sage">{activeJoinDemo.meetingLink}</p>
+            <div className="p-6 bg-[#111111] text-[#FFFFFF] rounded-none space-y-2">
+              <Video className="w-10 h-10 text-[#D7FF38] mx-auto animate-pulse" />
+              <p className="font-anton text-2xl uppercase">{activeJoinDemo.skill} DEMO</p>
+              <p className="font-mono text-xs text-[#E5E5E5]">With {activeJoinDemo.teacherName}</p>
+              <p className="font-mono text-xs text-[#8655FF]">{activeJoinDemo.meetingLink}</p>
             </div>
-            <p className="font-sans text-xs text-ink-muted">
+            <p className="font-sans text-xs text-[#888888]">
               Demo video room is active. Once finished, click below to mark it completed and leave feedback.
             </p>
             <div className="flex justify-center gap-3">
@@ -1370,7 +1397,7 @@ export const LearnerDashboard: React.FC = () => {
       >
         {cancelSubTarget && (
           <div className="space-y-4">
-            <p className="font-sans text-sm text-ink">
+            <p className="font-sans text-sm text-[#111111]">
               You will keep access until <strong>{formatDateIST(cancelSubTarget.nextPaymentDate)}</strong>. No future charges will apply.
             </p>
             <textarea
@@ -1378,7 +1405,7 @@ export const LearnerDashboard: React.FC = () => {
               value={cancelSubReason}
               onChange={(e) => setCancelSubReason(e.target.value)}
               placeholder="Optional reason for cancelling..."
-              className="w-full p-3 bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+              className="w-full p-3 bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
             />
             <div className="flex justify-end gap-2">
               <Button type="button" variant="secondary" size="sm" onClick={() => setCancelSubTarget(null)}>
@@ -1411,16 +1438,16 @@ export const LearnerDashboard: React.FC = () => {
         maxWidth="sm"
       >
         {receiptModalPay && (
-          <div className="space-y-3 font-mono text-xs">
-            <div className="flex items-center gap-2 text-sm font-bold pb-2 border-b border-ink/15">
-              <Receipt className="w-4 h-4 text-burgundy" />
+          <div className="space-y-3 font-mono text-xs text-[#111111]">
+            <div className="flex items-center gap-2 text-sm font-bold pb-2 border-b border-[#E5E5E5]">
+              <Receipt className="w-4 h-4 text-[#8655FF]" />
               <span>{receiptModalPay.transactionId}</span>
             </div>
             <p>Date: {formatDateIST(receiptModalPay.date)}</p>
             <p>Teacher: {receiptModalPay.teacherName}</p>
             <p>Course: {receiptModalPay.courseTitle}</p>
             <p>Method: {receiptModalPay.methodType} ({receiptModalPay.maskedMethod})</p>
-            <p className="text-sm font-bold pt-2 border-t border-ink/15">
+            <p className="text-sm font-bold pt-2 border-t border-[#E5E5E5]">
               Amount: {formatCurrencyINR(receiptModalPay.amount)} ({receiptModalPay.status})
             </p>
           </div>
@@ -1430,7 +1457,7 @@ export const LearnerDashboard: React.FC = () => {
       {/* Quick KYC Modal */}
       <Modal isOpen={showKycModal} onClose={() => setShowKycModal(false)} title="Verify Identity (Demo)" maxWidth="md">
         <div className="space-y-4">
-          <p className="font-sans text-xs text-ink-muted">
+          <p className="font-sans text-xs text-[#888888]">
             Demo only. Your real Aadhaar details are not used or saved.
           </p>
           <FormField label="12-Digit Aadhaar (Mock)" htmlFor="mk-aad">
@@ -1440,7 +1467,7 @@ export const LearnerDashboard: React.FC = () => {
               value={aadhaarInput.replace(/\D/g, '').slice(0, 12).replace(/(\d{4})(?=\d)/g, '$1 ')}
               onChange={(e) => setAadhaarInput(e.target.value.replace(/\D/g, '').slice(0, 12))}
               placeholder="Enter any 12 digits"
-              className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl font-mono text-sm"
+              className="w-full px-3 py-2 bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-sm outline-none"
             />
           </FormField>
           <FileUpload
@@ -1478,6 +1505,74 @@ export const LearnerDashboard: React.FC = () => {
             </Button>
           </div>
         </div>
+      </Modal>
+
+      {/* Mock Learner Bank Connection Modal */}
+      <Modal
+        isOpen={showLearnerBankModal}
+        onClose={() => setShowLearnerBankModal(false)}
+        title="Connect Bank Account (Demo)"
+        maxWidth="sm"
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const digits = learnerBankAccount.replace(/\D/g, '');
+            const last4 = digits.slice(-4) || '1234';
+            setLinkedDemoBank({ bank: learnerBankName, masked: `XXXXXX${last4}` });
+            setLearnerBankAccount('');
+            setShowLearnerBankModal(false);
+            showToast('Demo bank connected for monthly billing', 'success');
+          }}
+          className="space-y-4"
+        >
+          <p className="font-sans text-xs text-[#888888]">
+            Demo only. Do not enter real banking credentials. Only sample masked digits are shown.
+          </p>
+          <FormField label="Select Bank" htmlFor="lb-bank">
+            <select
+              id="lb-bank"
+              value={learnerBankName}
+              onChange={(e) => setLearnerBankName(e.target.value)}
+              className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs font-bold outline-none"
+            >
+              <option value="HDFC Bank">HDFC Bank</option>
+              <option value="ICICI Bank">ICICI Bank</option>
+              <option value="State Bank of India">State Bank of India</option>
+              <option value="Axis Bank">Axis Bank</option>
+            </select>
+          </FormField>
+          <FormField label="Demo Account Digits (6-12 digits)" htmlFor="lb-acc">
+            <input
+              id="lb-acc"
+              type="text"
+              required
+              value={learnerBankAccount}
+              onChange={(e) => setLearnerBankAccount(e.target.value.replace(/\D/g, '').slice(0, 12))}
+              placeholder="e.g. 12345678"
+              className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-sm outline-none"
+            />
+          </FormField>
+          <FormField label="Sample IFSC Code" htmlFor="lb-ifsc">
+            <input
+              id="lb-ifsc"
+              type="text"
+              required
+              value={learnerBankIfsc}
+              onChange={(e) => setLearnerBankIfsc(e.target.value.toUpperCase())}
+              placeholder="HDFC0001234"
+              className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-sm outline-none"
+            />
+          </FormField>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setShowLearnerBankModal(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="learner" size="sm" disabled={learnerBankAccount.length < 6}>
+              Connect Account
+            </Button>
+          </div>
+        </form>
       </Modal>
     </div>
   );

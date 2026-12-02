@@ -42,41 +42,41 @@ export const ResetPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 bg-gallery relative overflow-hidden">
-      <div className="max-w-md w-full bg-gallery-canvas p-8 sm:p-10 rounded-2xl border-2 border-charcoal shadow-brutal-lg space-y-6 relative z-10">
-        <div className="text-center space-y-2">
-          <div className="w-10 h-10 rounded-xl bg-forest border-2 border-charcoal flex items-center justify-center text-acid mx-auto shadow-brutal-sm">
-            <Palette className="w-5 h-5" />
+    <div className="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 bg-[#FFFFFF] cyber-grid-bg relative overflow-hidden">
+      <div className="max-w-md w-full bg-[#FFFFFF] p-8 sm:p-10 rounded-none border border-[#111111] space-y-6 relative z-10">
+        <div className="space-y-2">
+          <div className="inline-block bg-[#D7FF38] border border-[#111111] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-[#111111]">
+            /PASSWORD RESET
           </div>
-          <h2 className="text-2xl font-display font-extrabold text-charcoal tracking-tight">Set New Passcode</h2>
-          <p className="font-mono text-xs text-charcoal/70">
-            Please choose a secure passcode with at least 6 characters.
+          <h2 className="text-3xl font-anton uppercase text-[#111111] tracking-tight">SET NEW PASSWORD</h2>
+          <p className="font-mono text-xs text-[#888888]">
+            Please choose a secure password with at least 6 characters.
           </p>
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-rose/30 border-2 border-charcoal text-charcoal font-mono text-xs font-bold flex items-center gap-2 shadow-brutal-sm">
-            <AlertCircle className="w-4 h-4 text-tangerine shrink-0" />
+          <div className="p-3 rounded-none bg-[#111111] border border-[#111111] text-[#D7FF38] font-mono text-xs font-bold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         {success ? (
           <div className="text-center space-y-3 py-6">
-            <div className="w-14 h-14 rounded-xl bg-acid text-charcoal border-2 border-charcoal mx-auto flex items-center justify-center shadow-brutal-sm">
-              <CheckCircle2 className="w-8 h-8 text-charcoal" />
+            <div className="w-14 h-14 rounded-none bg-[#D7FF38] text-[#111111] border border-[#111111] mx-auto flex items-center justify-center">
+              <CheckCircle2 className="w-8 h-8 text-[#111111]" />
             </div>
-            <h3 className="font-display font-bold text-charcoal text-lg">Passcode Updated Successfully!</h3>
-            <p className="font-mono text-xs text-charcoal/70">Authenticated. Transporting to apprentice studio...</p>
+            <h3 className="font-anton uppercase text-[#111111] text-xl">PASSWORD UPDATED</h3>
+            <p className="font-mono text-xs text-[#888888]">Redirecting to dashboard...</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider mb-1.5">
-                New Passcode
+              <label className="block font-mono text-[10px] font-bold text-[#888888] uppercase tracking-widest mb-1.5">
+                New Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-forest absolute left-3.5 top-3.5" />
+                <Lock className="w-4 h-4 text-[#8655FF] absolute left-3.5 top-3.5" />
                 <input
                   type="password"
                   required
@@ -84,25 +84,25 @@ export const ResetPasswordPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 6 characters"
-                  className="w-full font-mono text-xs sm:text-sm pl-10 pr-3 py-3 rounded-xl border-2 border-charcoal bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
+                  className="w-full font-mono text-xs sm:text-sm pl-10 pr-3 py-3 rounded-none border border-[#111111] bg-[#F7F7F7] outline-none focus:bg-[#FFFFFF]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider mb-1.5">
-                Confirm Passcode
+              <label className="block font-mono text-[10px] font-bold text-[#888888] uppercase tracking-widest mb-1.5">
+                Confirm Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-forest absolute left-3.5 top-3.5" />
+                <Lock className="w-4 h-4 text-[#8655FF] absolute left-3.5 top-3.5" />
                 <input
                   type="password"
                   required
                   minLength={6}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Repeat passcode"
-                  className="w-full font-mono text-xs sm:text-sm pl-10 pr-3 py-3 rounded-xl border-2 border-charcoal bg-white outline-none focus:bg-acid/10 shadow-brutal-sm"
+                  placeholder="Repeat password"
+                  className="w-full font-mono text-xs sm:text-sm pl-10 pr-3 py-3 rounded-none border border-[#111111] bg-[#F7F7F7] outline-none focus:bg-[#FFFFFF]"
                 />
               </div>
             </div>
@@ -110,10 +110,10 @@ export const ResetPasswordPage: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 rounded-xl font-mono font-bold text-xs text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full py-3.5 rounded-none font-mono font-bold text-xs uppercase text-[#FFFFFF] bg-[#111111] border border-[#111111] hover:bg-[#8655FF] transition flex items-center justify-center gap-2 disabled:opacity-50"
             >
-              {loading ? 'SECURING PASSCODE...' : 'SAVE NEW PASSCODE'}
-              <ArrowRight className="w-4 h-4 stroke-[3]" />
+              {loading ? 'SAVING...' : 'SAVE NEW PASSWORD'}
+              <ArrowRight className="w-4 h-4" />
             </button>
           </form>
         )}

@@ -130,7 +130,7 @@ export const ReelUploadModal: React.FC<ReelUploadModalProps> = ({
         {error && (
           <div
             role="alert"
-            className="p-3 bg-red-50 border-2 border-red-700 rounded-xl font-sans text-xs font-semibold text-red-800 flex items-center gap-2"
+            className="p-3 bg-[#111111] border border-[#111111] rounded-none font-mono text-xs font-bold text-[#D7FF38] flex items-center gap-2"
           >
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
@@ -156,7 +156,7 @@ export const ReelUploadModal: React.FC<ReelUploadModalProps> = ({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. 30-second Watercolor Wash Tip"
-            className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+            className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
           />
         </FormField>
 
@@ -168,12 +168,12 @@ export const ReelUploadModal: React.FC<ReelUploadModalProps> = ({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Explain what learners will see in this short reel..."
-            className="w-full px-3.5 py-2 bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+            className="w-full px-3.5 py-2 bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
           />
         </FormField>
 
         <div className="space-y-2">
-          <span className="block font-mono text-xs font-bold uppercase text-ink">
+          <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888]">
             Skill Tags ({skillTags.length}/5) *
           </span>
           <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-1">
@@ -184,8 +184,8 @@ export const ReelUploadModal: React.FC<ReelUploadModalProps> = ({
                   key={s}
                   type="button"
                   onClick={() => toggleSkill(s)}
-                  className={`px-2.5 py-1 rounded-lg border font-mono text-[11px] font-bold ${
-                    active ? 'bg-terracotta text-softwhite border-ink' : 'bg-cream text-ink border-ink/30'
+                  className={`px-2.5 py-1 rounded-none border font-mono text-[10px] font-bold uppercase ${
+                    active ? 'bg-[#8655FF] text-[#FFFFFF] border-[#111111]' : 'bg-[#F7F7F7] text-[#111111] border-[#E5E5E5] hover:border-[#111111]'
                   }`}
                 >
                   {s}
@@ -196,14 +196,14 @@ export const ReelUploadModal: React.FC<ReelUploadModalProps> = ({
         </div>
 
         <div className="space-y-2">
-          <span className="block font-mono text-xs font-bold uppercase text-ink">
+          <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888]">
             Hashtags ({hashtags.length}/5)
           </span>
           <div className="flex flex-wrap gap-1.5">
             {hashtags.map((h) => (
               <span
                 key={h}
-                className="inline-flex items-center gap-1 px-2.5 py-1 bg-mustard border border-ink rounded-lg font-mono text-xs font-bold"
+                className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111]"
               >
                 {h}
                 <button
@@ -222,7 +222,7 @@ export const ReelUploadModal: React.FC<ReelUploadModalProps> = ({
               value={hashtagInput}
               onChange={(e) => setHashtagInput(e.target.value)}
               placeholder="e.g. Watercolor"
-              className="flex-1 px-3 py-2 min-h-[40px] bg-cream border-2 border-ink rounded-xl font-mono text-xs"
+              className="flex-1 px-3 py-2 min-h-[40px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs outline-none"
             />
             <Button type="button" variant="secondary" size="sm" onClick={addHashtag} icon={<Plus className="w-3.5 h-3.5" />}>
               Add #
@@ -243,17 +243,17 @@ export const ReelUploadModal: React.FC<ReelUploadModalProps> = ({
 
         {uploading && (
           <div className="space-y-1">
-            <div className="flex justify-between font-mono text-xs font-bold">
+            <div className="flex justify-between font-mono text-xs font-bold uppercase text-[#111111]">
               <span>Uploading reel...</span>
               <span>{progress}%</span>
             </div>
-            <div className="w-full h-2.5 bg-cream-dark border border-ink rounded-full overflow-hidden">
-              <div className="h-full bg-terracotta transition-all" style={{ width: `${progress}%` }} />
+            <div className="w-full h-2.5 bg-[#F7F7F7] border border-[#111111] rounded-none overflow-hidden">
+              <div className="h-full bg-[#8655FF] transition-all" style={{ width: `${progress}%` }} />
             </div>
           </div>
         )}
 
-        <div className="flex justify-end gap-3 pt-2 border-t border-ink/10">
+        <div className="flex justify-end gap-3 pt-2 border-t border-[#E5E5E5]">
           <Button type="button" variant="secondary" onClick={onClose} disabled={uploading}>
             Cancel
           </Button>

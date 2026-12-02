@@ -116,10 +116,10 @@ export const CourseDetailPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-gallery">
-        <div className="w-12 h-12 border-4 border-charcoal border-t-acid rounded-full animate-spin"></div>
-        <p className="mt-4 font-mono text-xs uppercase tracking-widest text-charcoal/70">
-          Loading Course Details...
+      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-[#FFFFFF]">
+        <div className="w-10 h-10 border-2 border-[#111111] border-t-[#8655FF] animate-spin"></div>
+        <p className="mt-4 font-mono text-xs uppercase tracking-widest text-[#888888]">
+          LOADING COURSE DETAILS...
         </p>
       </div>
     );
@@ -127,18 +127,18 @@ export const CourseDetailPage: React.FC = () => {
 
   if (error || !course) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-6 bg-gallery">
-        <div className="p-8 bg-gallery-canvas rounded-2xl border-2 border-charcoal shadow-brutal max-w-md">
-          <AlertCircle className="w-12 h-12 text-tangerine mx-auto mb-3" />
-          <h2 className="text-xl font-display font-bold text-charcoal">{error || 'Course not found'}</h2>
-          <p className="font-mono text-xs text-charcoal/70 mt-2">
+      <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-6 bg-[#FFFFFF]">
+        <div className="p-8 bg-[#F7F7F7] rounded-none border border-[#111111] max-w-md">
+          <AlertCircle className="w-10 h-10 text-[#8655FF] mx-auto mb-3" />
+          <h2 className="text-2xl font-anton uppercase text-[#111111]">{error || 'Course not found'}</h2>
+          <p className="font-mono text-xs text-[#888888] mt-2">
             This course could not be found or has not been published yet.
           </p>
           <Link
             to="/explore"
-            className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-forest text-acid font-mono text-xs font-bold border-2 border-charcoal shadow-brutal-sm"
+            className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-none bg-[#111111] text-[#FFFFFF] font-mono text-xs font-bold uppercase border border-[#111111] hover:bg-[#8655FF] transition"
           >
-            <ArrowLeft className="w-4 h-4" /> Return to Courses
+            <ArrowLeft className="w-4 h-4" /> RETURN TO COURSES
           </Link>
         </div>
       </div>
@@ -146,58 +146,50 @@ export const CourseDetailPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gallery text-charcoal py-8 sm:py-12 relative overflow-hidden">
-      {/* Decorative graffiti watermark */}
-      <div className="absolute top-16 right-6 pointer-events-none opacity-10 select-none hidden lg:block">
-        <span className="font-graffiti text-9xl text-charcoal transform rotate-6 block">
-          EXHIBIT
-        </span>
-      </div>
-
+    <div className="min-h-screen bg-[#FFFFFF] text-[#111111] py-8 sm:py-12 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
         {/* Back Link */}
         <Link
           to="/explore"
-          className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-charcoal hover:text-forest transition"
+          className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-[#111111] hover:text-[#8655FF] transition"
         >
-          <ArrowLeft className="w-4 h-4" /> ← Back to Courses
+          <ArrowLeft className="w-4 h-4" /> BACK TO COURSES
         </Link>
 
         {/* Course Header Banner */}
-        <div className="bg-forest text-gallery-canvas rounded-2xl border-2 border-charcoal p-6 sm:p-10 shadow-brutal-lg relative overflow-hidden">
-          {/* Tape strip top decoration */}
-          <div className="absolute -top-3 left-10 bg-acid px-3 py-0.5 border border-charcoal font-mono text-[10px] font-bold tracking-widest text-charcoal uppercase shadow-brutal-sm rotate-[-1deg]">
-            COURSE OVERVIEW
+        <div className="bg-[#111111] text-[#FFFFFF] rounded-none border border-[#111111] p-6 sm:p-10 relative overflow-hidden">
+          <div className="inline-block bg-[#D7FF38] px-3 py-1 border border-[#111111] font-mono text-[10px] font-bold tracking-widest text-[#111111] uppercase mb-5">
+            /01 COURSE OVERVIEW
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
             <div className="lg:col-span-2 space-y-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 rounded-full bg-acid text-charcoal font-mono text-xs font-black uppercase tracking-wider border border-charcoal shadow-brutal-sm">
+                <span className="px-3 py-1 rounded-none bg-[#8655FF] text-[#FFFFFF] font-mono text-xs font-bold uppercase tracking-widest border border-[#FFFFFF]">
                   {course.category?.name || 'COURSE'}
                 </span>
-                <span className="capitalize px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs font-bold border border-white/20">
+                <span className="uppercase px-3 py-1 rounded-none bg-[#111111] text-[#D7FF38] font-mono text-xs font-bold border border-[#888888]">
                   {course.difficulty?.replace('_', ' ')}
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-display font-extrabold text-white leading-tight">
+              <h1 className="text-3xl sm:text-5xl font-anton uppercase text-[#FFFFFF] leading-none tracking-tight">
                 {course.title}
               </h1>
 
-              <p className="font-sans text-gallery-mat/90 text-sm sm:text-base leading-relaxed line-clamp-3">
+              <p className="font-sans text-[#E5E5E5] text-sm sm:text-base leading-relaxed line-clamp-3">
                 {course.description}
               </p>
 
-              <div className="flex flex-wrap items-center gap-5 pt-2 font-mono text-xs text-gallery-mat">
+              <div className="flex flex-wrap items-center gap-5 pt-2 font-mono text-xs text-[#E5E5E5]">
                 <StarRating rating={course.rating || 5.0} reviewsCount={course.numReviews} size="md" />
                 <div className="flex items-center gap-1.5">
-                  <Users className="w-4 h-4 text-acid" />
-                  <span>{course.enrolledCount || 0} students enrolled</span>
+                  <Users className="w-4 h-4 text-[#D7FF38]" />
+                  <span>{course.enrolledCount || 0} STUDENTS ENROLLED</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-acid" />
-                  <span>{course.durationMinutes} minutes duration</span>
+                  <Clock className="w-4 h-4 text-[#D7FF38]" />
+                  <span>{course.durationMinutes} MIN DURATION</span>
                 </div>
               </div>
 
@@ -206,13 +198,13 @@ export const CourseDetailPage: React.FC = () => {
                 <img
                   src={course.teacher?.avatar}
                   alt={course.teacher?.name}
-                  className="w-11 h-11 rounded-lg object-cover border-2 border-acid shadow-brutal-sm"
+                  className="w-11 h-11 rounded-none object-cover border border-[#D7FF38] grayscale"
                 />
                 <div>
-                  <p className="font-mono text-[10px] uppercase text-acid font-bold tracking-wider">Instructor</p>
+                  <p className="font-mono text-[10px] uppercase text-[#D7FF38] font-bold tracking-widest">INSTRUCTOR</p>
                   <Link
                     to={`/teachers/${course.teacher?._id}`}
-                    className="font-display font-bold text-base text-white hover:text-acid transition"
+                    className="font-anton uppercase tracking-wide text-lg text-[#FFFFFF] hover:text-[#D7FF38] transition"
                   >
                     {course.teacher?.name}
                   </Link>
@@ -222,19 +214,19 @@ export const CourseDetailPage: React.FC = () => {
 
             {/* Thumbnail Preview Card */}
             <div className="lg:col-span-1">
-              <div className="relative aspect-[16/10] rounded-2xl overflow-hidden shadow-brutal bg-charcoal border-2 border-charcoal group">
+              <div className="relative aspect-[16/10] rounded-none overflow-hidden bg-[#111111] border border-[#E5E5E5] group">
                 <img
                   src={course.thumbnail}
                   alt={course.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-90"
+                  className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition duration-300"
                 />
                 {course.promoVideo && (
                   <button
                     onClick={() => setPreviewVideoUrl(course.promoVideo || null)}
-                    className="absolute inset-0 flex items-center justify-center bg-charcoal/40 hover:bg-charcoal/20 transition"
+                    className="absolute inset-0 flex items-center justify-center bg-[#111111]/40 hover:bg-[#111111]/20 transition"
                   >
-                    <div className="w-14 h-14 rounded-full bg-acid text-charcoal border-2 border-charcoal flex items-center justify-center shadow-brutal pl-1 group-hover:scale-110 transition">
-                      <Play className="w-6 h-6 fill-charcoal" />
+                    <div className="w-14 h-14 rounded-none bg-[#D7FF38] text-[#111111] border border-[#111111] flex items-center justify-center pl-1 group-hover:scale-105 transition">
+                      <Play className="w-6 h-6 fill-[#111111]" />
                     </div>
                   </button>
                 )}
@@ -244,19 +236,19 @@ export const CourseDetailPage: React.FC = () => {
         </div>
 
         {/* Main Content & Sticky Enrollment Card Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-          {/* Left Column: What you'll learn, Curriculum, Requirements, Reviews */}
-          <div className="lg:col-span-2 space-y-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Left Column */}
+          <div className="lg:col-span-2 space-y-6">
             {/* What you will learn */}
             {course.whatYouWillLearn && course.whatYouWillLearn.length > 0 && (
-              <div className="p-6 sm:p-8 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-4">
-                <h3 className="font-display font-bold text-lg text-charcoal flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-tangerine" /> What You Will Learn
+              <div className="p-6 sm:p-8 rounded-none bg-[#F7F7F7] border border-[#111111] space-y-4">
+                <h3 className="font-anton uppercase text-xl text-[#111111] flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-[#8655FF]" /> WHAT YOU WILL LEARN
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {course.whatYouWillLearn.map((item, idx) => (
-                    <div key={idx} className="flex items-start gap-2.5 font-sans text-xs sm:text-sm text-charcoal/80">
-                      <CheckCircle2 className="w-4 h-4 text-forest shrink-0 mt-0.5" />
+                    <div key={idx} className="flex items-start gap-2.5 font-sans text-xs sm:text-sm text-[#111111]">
+                      <CheckCircle2 className="w-4 h-4 text-[#8655FF] shrink-0 mt-0.5" />
                       <span>{item}</span>
                     </div>
                   ))}
@@ -264,39 +256,39 @@ export const CourseDetailPage: React.FC = () => {
               </div>
             )}
 
-            {/* Curriculum / Lessons Accordion */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-5">
-              <div className="flex items-center justify-between border-b border-charcoal/10 pb-4">
+            {/* Curriculum */}
+            <div className="p-6 sm:p-8 rounded-none bg-[#FFFFFF] border border-[#111111] space-y-5">
+              <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4">
                 <div>
-                  <h3 className="font-display font-bold text-lg text-charcoal flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 text-forest" /> Course Curriculum
+                  <h3 className="font-anton uppercase text-xl text-[#111111] flex items-center gap-2">
+                    <BookOpen className="w-5 h-5 text-[#8655FF]" /> COURSE CURRICULUM
                   </h3>
-                  <p className="font-mono text-xs text-charcoal/60 mt-0.5">
-                    {lessons.length} lessons • Reference notes included
+                  <p className="font-mono text-xs text-[#888888] mt-0.5 uppercase">
+                    {lessons.length} LESSONS • REFERENCE NOTES INCLUDED
                   </p>
                 </div>
               </div>
 
-              <div className="divide-y-2 divide-charcoal/10 border-2 border-charcoal rounded-xl overflow-hidden bg-white">
+              <div className="divide-y divide-[#E5E5E5] border border-[#111111] rounded-none overflow-hidden bg-[#FFFFFF]">
                 {lessons.map((lesson, idx) => (
                   <div
                     key={lesson._id}
-                    className="p-4 sm:p-5 flex items-center justify-between hover:bg-gallery-mat/40 transition"
+                    className="p-4 sm:p-5 flex items-center justify-between hover:bg-[#F7F7F7] transition"
                   >
                     <div className="flex items-center gap-3.5">
-                      <div className="w-8 h-8 rounded-lg bg-acid text-charcoal border border-charcoal flex items-center justify-center font-mono text-xs font-bold shrink-0 shadow-brutal-sm">
-                        {idx + 1}
+                      <div className="w-8 h-8 rounded-none bg-[#D7FF38] text-[#111111] border border-[#111111] flex items-center justify-center font-mono text-xs font-bold shrink-0">
+                        {String(idx + 1).padStart(2, '0')}
                       </div>
                       <div>
-                        <h4 className="font-display font-bold text-sm text-charcoal">{lesson.title}</h4>
-                        <p className="font-mono text-xs text-charcoal/60 line-clamp-1 mt-0.5">
+                        <h4 className="font-sans font-bold text-sm text-[#111111]">{lesson.title}</h4>
+                        <p className="font-mono text-xs text-[#888888] line-clamp-1 mt-0.5">
                           {lesson.description || 'Video lesson and practice resources.'}
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs text-charcoal/60 font-semibold">{lesson.durationMinutes} min</span>
+                      <span className="font-mono text-xs text-[#888888] font-semibold">{lesson.durationMinutes} MIN</span>
                       {isEnrolled || lesson.isFreePreview ? (
                         <button
                           onClick={() => {
@@ -306,12 +298,12 @@ export const CourseDetailPage: React.FC = () => {
                               setPreviewVideoUrl(lesson.videoUrl);
                             }
                           }}
-                          className="px-3 py-1 rounded-lg bg-acid text-charcoal font-mono text-xs font-bold border border-charcoal hover:bg-forest hover:text-acid shadow-brutal-sm transition flex items-center gap-1"
+                          className="px-3 py-1 rounded-none bg-[#111111] text-[#D7FF38] font-mono text-xs font-bold uppercase border border-[#111111] hover:bg-[#8655FF] hover:text-[#FFFFFF] transition flex items-center gap-1"
                         >
-                          <Play className="w-3 h-3 fill-current" /> Preview
+                          <Play className="w-3 h-3 fill-current" /> PREVIEW
                         </button>
                       ) : (
-                        <span className="p-1.5 text-charcoal/40" title="Locked lesson">
+                        <span className="p-1.5 text-[#888888]" title="Locked lesson">
                           <Lock className="w-4 h-4" />
                         </span>
                       )}
@@ -323,9 +315,9 @@ export const CourseDetailPage: React.FC = () => {
 
             {/* Requirements */}
             {course.requirements && course.requirements.length > 0 && (
-              <div className="p-6 sm:p-8 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-3">
-                <h3 className="font-display font-bold text-lg text-charcoal">Studio Equipment & Prerequisites</h3>
-                <ul className="space-y-2 font-mono text-xs text-charcoal/80 list-disc list-inside">
+              <div className="p-6 sm:p-8 rounded-none bg-[#F7F7F7] border border-[#111111] space-y-3">
+                <h3 className="font-anton uppercase text-xl text-[#111111]">PREREQUISITES & SETUP</h3>
+                <ul className="space-y-2 font-mono text-xs text-[#111111] list-disc list-inside">
                   {course.requirements.map((req, i) => (
                     <li key={i}>{req}</li>
                   ))}
@@ -335,36 +327,36 @@ export const CourseDetailPage: React.FC = () => {
 
             {/* Instructor Card */}
             {teacherProfile && (
-              <div className="p-6 sm:p-8 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-4">
-                <h3 className="font-display font-bold text-lg text-charcoal">Curator Monograph</h3>
+              <div className="p-6 sm:p-8 rounded-none bg-[#FFFFFF] border border-[#111111] space-y-4">
+                <h3 className="font-anton uppercase text-xl text-[#111111]">INSTRUCTOR PROFILE</h3>
                 <div className="flex items-start gap-4">
                   <img
                     src={teacherProfile.user?.avatar}
                     alt={teacherProfile.user?.name}
-                    className="w-16 h-16 rounded-xl object-cover border-2 border-charcoal shadow-brutal-sm shrink-0"
+                    className="w-16 h-16 rounded-none object-cover border border-[#111111] grayscale shrink-0"
                   />
                   <div>
                     <div className="flex items-center gap-2">
-                      <h4 className="font-display font-bold text-base text-charcoal">
+                      <h4 className="font-anton uppercase text-lg text-[#111111]">
                         {teacherProfile.user?.name}
                       </h4>
                       {teacherProfile.verificationStatus === 'Verified' && (
-                        <span className="px-2 py-0.5 rounded bg-acid text-charcoal font-mono text-[10px] font-black border border-charcoal">
-                          VERIFIED MASTER
+                        <span className="px-2 py-0.5 rounded-none bg-[#D7FF38] text-[#111111] font-mono text-[10px] font-bold border border-[#111111]">
+                          VERIFIED
                         </span>
                       )}
                     </div>
-                    <p className="font-mono text-xs font-bold text-forest mt-0.5">
+                    <p className="font-mono text-xs font-bold uppercase text-[#8655FF] mt-0.5">
                       {teacherProfile.title}
                     </p>
-                    <p className="font-sans text-xs text-charcoal/80 mt-2 leading-relaxed">
+                    <p className="font-sans text-xs text-[#888888] mt-2 leading-relaxed">
                       {teacherProfile.bio}
                     </p>
                     <Link
                       to={`/teachers/${teacherProfile.user?._id || teacherProfile._id}`}
-                      className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-forest mt-3 hover:text-charcoal underline underline-offset-4"
+                      className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase text-[#111111] mt-3 hover:text-[#8655FF] underline underline-offset-4"
                     >
-                      Inspect artist folio <ArrowRight className="w-3.5 h-3.5" />
+                      VIEW TEACHER PROFILE <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 </div>
@@ -372,17 +364,17 @@ export const CourseDetailPage: React.FC = () => {
             )}
 
             {/* Student Reviews */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-gallery-canvas border-2 border-charcoal shadow-brutal space-y-4">
-              <h3 className="font-display font-bold text-lg text-charcoal">
-                Student Reviews ({reviews.length})
+            <div className="p-6 sm:p-8 rounded-none bg-[#FFFFFF] border border-[#111111] space-y-4">
+              <h3 className="font-anton uppercase text-xl text-[#111111]">
+                STUDENT REVIEWS ({reviews.length})
               </h3>
 
               {reviews.length === 0 ? (
-                <p className="font-mono text-xs text-charcoal/60 italic py-4">
-                  No reviews yet. Be the first student to review this course!
+                <p className="font-mono text-xs uppercase text-[#888888] py-4">
+                  No reviews yet. Be the first student to review this course.
                 </p>
               ) : (
-                <div className="space-y-4 divide-y divide-charcoal/10">
+                <div className="space-y-4 divide-y divide-[#E5E5E5]">
                   {reviews.map((rev) => (
                     <div key={rev._id} className="pt-4 first:pt-0 space-y-2">
                       <div className="flex items-center justify-between">
@@ -390,21 +382,21 @@ export const CourseDetailPage: React.FC = () => {
                           <img
                             src={rev.user?.avatar}
                             alt={rev.user?.name}
-                            className="w-8 h-8 rounded-lg object-cover border border-charcoal shadow-brutal-sm"
+                            className="w-8 h-8 rounded-none object-cover border border-[#111111] grayscale"
                           />
-                          <span className="font-display font-bold text-xs text-charcoal">{rev.user?.name}</span>
+                          <span className="font-mono font-bold text-xs uppercase text-[#111111]">{rev.user?.name}</span>
                           {rev.isVerifiedLearner && (
-                            <span className="font-mono text-[9px] font-bold text-charcoal bg-acid px-2 py-0.5 rounded border border-charcoal">
-                              VERIFIED STUDENT
+                            <span className="font-mono text-[9px] font-bold text-[#111111] bg-[#D7FF38] px-2 py-0.5 rounded-none border border-[#111111]">
+                              VERIFIED LEARNER
                             </span>
                           )}
                         </div>
-                        <span className="font-mono text-[11px] text-charcoal/50">
+                        <span className="font-mono text-[11px] text-[#888888]">
                           {new Date(rev.createdAt).toLocaleDateString()}
                         </span>
                       </div>
                       <StarRating rating={rev.rating} size="sm" showCount={false} />
-                      <p className="font-sans text-xs text-charcoal/80 leading-relaxed bg-white p-3 rounded-lg border border-charcoal/10">
+                      <p className="font-sans text-xs text-[#111111] leading-relaxed bg-[#F7F7F7] p-3 rounded-none border border-[#E5E5E5]">
                         "{rev.comment}"
                       </p>
                     </div>
@@ -416,27 +408,27 @@ export const CourseDetailPage: React.FC = () => {
 
           {/* Right Column: Sticky Pricing & Enrollment Card */}
           <div className="lg:col-span-1">
-            <div className="sticky top-28 bg-gallery-canvas p-6 sm:p-8 rounded-2xl border-2 border-charcoal shadow-brutal space-y-6">
-              <div className="flex items-baseline justify-between border-b border-charcoal/10 pb-4">
-                <span className="font-mono text-xs font-bold text-charcoal/60 uppercase tracking-wider">
-                  Course Fee
+            <div className="sticky top-28 bg-[#F7F7F7] p-6 sm:p-8 rounded-none border border-[#111111] space-y-6">
+              <div className="flex items-baseline justify-between border-b border-[#E5E5E5] pb-4">
+                <span className="font-mono text-xs font-bold text-[#888888] uppercase tracking-widest">
+                  COURSE FEE
                 </span>
-                <span className="font-display font-extrabold text-3xl text-charcoal">
+                <span className="font-anton text-4xl text-[#111111]">
                   {course.price === 0 ? 'FREE' : `₹${course.price}`}
                 </span>
               </div>
 
               {isEnrolled ? (
                 <div className="space-y-3">
-                  <div className="p-3.5 rounded-xl bg-acid/40 border-2 border-charcoal text-charcoal font-mono text-xs font-bold flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-forest shrink-0" />
-                    <span>You are enrolled in this course!</span>
+                  <div className="p-3.5 rounded-none bg-[#D7FF38] border border-[#111111] text-[#111111] font-mono text-xs font-bold uppercase flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#111111] shrink-0" />
+                    <span>YOU ARE ENROLLED IN THIS COURSE</span>
                   </div>
                   <Link
                     to={`/learn/${course._id}`}
-                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-mono font-bold text-xs text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition"
+                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-none font-mono font-bold text-xs uppercase text-[#FFFFFF] bg-[#111111] border border-[#111111] hover:bg-[#8655FF] transition"
                   >
-                    GO TO CLASSROOM <ArrowRight className="w-4 h-4 stroke-[3]" />
+                    GO TO CLASSROOM <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
               ) : (
@@ -445,85 +437,85 @@ export const CourseDetailPage: React.FC = () => {
                     <div className="space-y-3">
                       <button
                         onClick={handleBookDemoClick}
-                        className="w-full py-3.5 rounded-xl font-mono font-black text-xs text-charcoal bg-acid border-2 border-charcoal shadow-brutal hover:shadow-brutal-lg hover:-translate-y-0.5 active:translate-y-0 transition flex items-center justify-center gap-2"
+                        className="w-full py-3.5 rounded-none font-mono font-bold text-xs uppercase text-[#111111] bg-[#D7FF38] border border-[#111111] hover:bg-[#111111] hover:text-[#FFFFFF] transition flex items-center justify-center gap-2"
                       >
-                        <Zap className="w-4 h-4 text-forest fill-forest" />
+                        <Zap className="w-4 h-4" />
                         BOOK FREE DEMO
                       </button>
 
                       {course.price > 0 ? (
-                        <div className="p-3 bg-gallery-mat/50 border border-charcoal/30 rounded-xl space-y-1">
-                          <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-charcoal uppercase">
-                            <Lock className="w-3.5 h-3.5 text-forest" />
+                        <div className="p-3 bg-[#FFFFFF] border border-[#E5E5E5] rounded-none space-y-1">
+                          <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#111111] uppercase">
+                            <Lock className="w-3.5 h-3.5 text-[#8655FF]" />
                             <span>Free Demo Required Before Enrollment</span>
                           </div>
-                          <p className="font-mono text-[10px] text-charcoal/70">
-                            Experience the instructor's class before paying. 100% free with zero commitment.
+                          <p className="font-mono text-[10px] text-[#888888]">
+                            Experience the teacher&apos;s class before paying. 100% free with zero commitment.
                           </p>
                         </div>
                       ) : (
                         <button
                           onClick={handleEnrollClick}
-                          className="w-full py-3.5 rounded-xl font-mono font-bold text-xs text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 transition flex items-center justify-center gap-2"
+                          className="w-full py-3.5 rounded-none font-mono font-bold text-xs uppercase text-[#FFFFFF] bg-[#111111] border border-[#111111] hover:bg-[#8655FF] transition flex items-center justify-center gap-2"
                         >
                           ENROLL FOR FREE
                         </button>
                       )}
                     </div>
                   ) : demoBooking.status === 'Requested' ? (
-                    <div className="p-4 bg-acid/30 border-2 border-charcoal rounded-xl space-y-2">
-                      <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-forest">
-                        <Clock className="w-4 h-4 text-forest" />
+                    <div className="p-4 bg-[#FFFFFF] border border-[#111111] rounded-none space-y-2">
+                      <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-[#8655FF]">
+                        <Clock className="w-4 h-4" />
                         <span>Free Demo Requested</span>
                       </div>
-                      <p className="font-mono text-xs text-charcoal leading-relaxed">
-                        Requested for <strong>{demoBooking.scheduledDate}</strong> at <strong>{demoBooking.timeSlot}</strong>. Waiting for instructor acceptance.
+                      <p className="font-mono text-xs text-[#111111] leading-relaxed">
+                        Requested for <strong>{demoBooking.scheduledDate}</strong> at <strong>{demoBooking.timeSlot}</strong>. Waiting for teacher confirmation.
                       </p>
                     </div>
                   ) : demoBooking.status === 'Accepted' ? (
-                    <div className="p-4 bg-lavender border-2 border-charcoal rounded-xl space-y-3 shadow-brutal-sm">
-                      <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-charcoal">
-                        <CheckCircle2 className="w-4 h-4 text-forest" />
+                    <div className="p-4 bg-[#FFFFFF] border border-[#111111] rounded-none space-y-3">
+                      <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-[#111111]">
+                        <CheckCircle2 className="w-4 h-4 text-[#8655FF]" />
                         <span>Demo Class Confirmed!</span>
                       </div>
-                      <p className="font-mono text-xs text-charcoal/90">
-                        Scheduled: <strong>{demoBooking.scheduledDate} • {demoBooking.timeSlot}</strong>
+                      <p className="font-mono text-xs text-[#888888]">
+                        Scheduled: <strong className="text-[#111111]">{demoBooking.scheduledDate} • {demoBooking.timeSlot}</strong>
                       </p>
                       {demoBooking.meetingLink && (
                         <a
                           href={demoBooking.meetingLink}
                           target="_blank"
                           rel="noreferrer"
-                          className="w-full py-2.5 px-3 bg-forest text-acid border-2 border-charcoal font-mono text-xs font-bold uppercase flex items-center justify-center gap-2 shadow-brutal-sm hover:bg-tangerine hover:text-white transition"
+                          className="w-full py-2.5 px-3 bg-[#111111] text-[#D7FF38] border border-[#111111] font-mono text-xs font-bold uppercase flex items-center justify-center gap-2 hover:bg-[#8655FF] hover:text-[#FFFFFF] transition"
                         >
                           <Video className="w-4 h-4" />
-                          Join Demo Class
+                          JOIN DEMO CLASS
                         </a>
                       )}
                     </div>
                   ) : demoBooking.status === 'Completed' ? (
-                    <div className="p-4 bg-[#FAF7F2] border-2 border-charcoal rounded-xl space-y-3 shadow-brutal-sm">
-                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-charcoal/60 block">
-                        Post-Demo Decision
+                    <div className="p-4 bg-[#FFFFFF] border border-[#111111] rounded-none space-y-3">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] block">
+                        POST-DEMO DECISION
                       </span>
-                      <h4 className="font-display font-black text-sm text-forest">
+                      <h4 className="font-sans font-bold text-sm text-[#111111]">
                         Would you like to continue learning with this teacher?
                       </h4>
                       {demoBooking.learnerDecision === 'Not Interested' ? (
-                        <div className="p-2.5 bg-rose/20 border border-charcoal rounded font-mono text-xs text-charcoal">
-                          Status: <strong>Not Interested</strong>. Closed with zero charges.
+                        <div className="p-2.5 bg-[#F7F7F7] border border-[#E5E5E5] rounded-none font-mono text-xs text-[#888888]">
+                          Status: <strong className="text-[#111111]">Not Interested</strong>. Closed with zero charges.
                         </div>
                       ) : demoBooking.learnerDecision === 'Continue Learning' ? (
                         <div className="space-y-3">
-                          <div className="p-2.5 bg-acid border border-charcoal rounded font-mono text-xs text-charcoal font-bold flex items-center gap-1.5">
-                            <Check className="w-4 h-4 text-forest" />
+                          <div className="p-2.5 bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-xs text-[#111111] font-bold flex items-center gap-1.5">
+                            <Check className="w-4 h-4" />
                             <span>Demo Completed! Ready to subscribe.</span>
                           </div>
                           <button
                             onClick={handleEnrollClick}
-                            className="w-full py-3.5 rounded-xl font-mono font-bold text-xs text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 transition flex items-center justify-center gap-2"
+                            className="w-full py-3.5 rounded-none font-mono font-bold text-xs uppercase text-[#FFFFFF] bg-[#8655FF] border border-[#111111] hover:bg-[#111111] transition flex items-center justify-center gap-2"
                           >
-                            CONTINUE LEARNING • ₹{course.price}/mo
+                            CONTINUE LEARNING • ₹{course.price}/MO
                           </button>
                         </div>
                       ) : (
@@ -531,14 +523,14 @@ export const CourseDetailPage: React.FC = () => {
                           <button
                             disabled={feedbackLoading}
                             onClick={() => handleFeedbackSubmit('enrolled')}
-                            className="py-2.5 px-2 bg-acid text-charcoal border-2 border-charcoal shadow-brutal-sm font-mono text-[11px] font-bold uppercase hover:bg-forest hover:text-acid transition"
+                            className="py-2.5 px-2 bg-[#111111] text-[#D7FF38] border border-[#111111] font-mono text-[11px] font-bold uppercase hover:bg-[#8655FF] hover:text-[#FFFFFF] transition"
                           >
-                            Continue Learning
+                            Continue
                           </button>
                           <button
                             disabled={feedbackLoading}
                             onClick={() => handleFeedbackSubmit('not_interested')}
-                            className="py-2.5 px-2 bg-gallery-canvas text-charcoal border-2 border-charcoal shadow-brutal-sm font-mono text-[11px] font-bold uppercase hover:bg-rose transition"
+                            className="py-2.5 px-2 bg-[#FFFFFF] text-[#111111] border border-[#111111] font-mono text-[11px] font-bold uppercase hover:bg-[#F7F7F7] transition"
                           >
                             Not Interested
                           </button>
@@ -547,36 +539,42 @@ export const CourseDetailPage: React.FC = () => {
                     </div>
                   ) : null}
 
-                  <p className="font-mono text-[10px] text-center text-charcoal/60">
-                    100% Free Demo • Verified Teachers • No Hidden Fees
+                  <p className="font-mono text-[10px] uppercase text-center text-[#888888]">
+                    100% FREE DEMO • VERIFIED TEACHERS • NO HIDDEN FEES
                   </p>
                 </div>
               )}
 
-              <div className="pt-4 border-t-2 border-charcoal/10 space-y-3 font-mono text-xs text-charcoal/80">
+              <div className="pt-4 border-t border-[#E5E5E5] space-y-3 font-mono text-xs text-[#888888]">
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-2">
-                    <BookOpen className="w-4 h-4 text-forest" /> Total Lessons
+                    <Video className="w-4 h-4 text-[#8655FF]" /> CLASS MODE
                   </span>
-                  <span className="font-bold text-charcoal">{lessons.length}</span>
+                  <span className="font-bold text-[#111111]">ONLINE</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-forest" /> Total Runtime
+                    <BookOpen className="w-4 h-4 text-[#8655FF]" /> TOTAL LESSONS
                   </span>
-                  <span className="font-bold text-charcoal">{course.durationMinutes} min</span>
+                  <span className="font-bold text-[#111111]">{lessons.length}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-forest" /> Studio Tasks
+                    <Clock className="w-4 h-4 text-[#8655FF]" /> RUNTIME
                   </span>
-                  <span className="font-bold text-charcoal">Included</span>
+                  <span className="font-bold text-[#111111]">{course.durationMinutes} MIN</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-forest" /> Refund Guarantee
+                    <FileText className="w-4 h-4 text-[#8655FF]" /> RESOURCES
                   </span>
-                  <span className="font-bold text-forest">100% Protected</span>
+                  <span className="font-bold text-[#111111]">INCLUDED</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-[#8655FF]" /> PROTECTION
+                  </span>
+                  <span className="font-bold text-[#111111]">100% PROTECTED</span>
                 </div>
               </div>
             </div>
@@ -614,11 +612,11 @@ export const CourseDetailPage: React.FC = () => {
 
       {/* Free Lesson Video Preview Modal */}
       {previewVideoUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/80 backdrop-blur-sm p-4">
-          <div className="relative w-full max-w-3xl bg-gallery-canvas rounded-2xl border-2 border-charcoal overflow-hidden shadow-brutal-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111111]/85 p-4">
+          <div className="relative w-full max-w-3xl bg-[#111111] rounded-none border border-[#FFFFFF] overflow-hidden">
             <button
               onClick={() => setPreviewVideoUrl(null)}
-              className="absolute top-3 right-3 z-10 p-2 rounded-lg bg-charcoal text-acid border border-charcoal hover:bg-forest"
+              className="absolute top-3 right-3 z-10 p-2 rounded-none bg-[#111111] text-[#D7FF38] border border-[#FFFFFF] hover:bg-[#8655FF] hover:text-[#FFFFFF]"
             >
               <X className="w-5 h-5" />
             </button>

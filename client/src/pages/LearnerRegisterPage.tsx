@@ -14,6 +14,7 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
+  Video,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.js';
 import { useToast } from '../context/ToastContext.js';
@@ -113,7 +114,7 @@ export const LearnerRegisterPage: React.FC = () => {
   const [customSkill, setCustomSkill] = useState('');
   const [customSkillError, setCustomSkillError] = useState('');
   const [level, setLevel] = useState<'Beginner' | 'Intermediate' | 'Advanced'>(draft?.level || 'Beginner');
-  const [mode, setMode] = useState<'Online' | 'Offline' | 'Both'>(draft?.mode || 'Online');
+  const mode = 'Online' as const;
   const [timings, setTimings] = useState<'Morning' | 'Afternoon' | 'Evening' | 'Weekend'>(draft?.timings || 'Evening');
   const [goals, setGoals] = useState(draft?.goals || '');
   const [budgetPerMonth, setBudgetPerMonth] = useState<number>(draft?.budgetPerMonth || 2000);
@@ -208,7 +209,6 @@ export const LearnerRegisterPage: React.FC = () => {
     setKycStatus('Verified');
     setInterests(['Music', 'Watercolor', 'Photography']);
     setLevel('Beginner');
-    setMode('Online');
     setTimings('Evening');
     setGoals('Learn acoustic violin basics and watercolor sketching on weekends.');
     setBudgetPerMonth(2500);
@@ -397,33 +397,33 @@ export const LearnerRegisterPage: React.FC = () => {
       : maskedIdRef;
 
   return (
-    <div className="min-h-screen bg-cream py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto bg-softwhite border-2 border-ink shadow-[6px_6px_0px_#2F5D46] rounded-2xl p-5 sm:p-8 space-y-6">
+    <div className="min-h-screen bg-[#FFFFFF] cyber-grid-bg py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-3xl mx-auto bg-[#FFFFFF] border border-[#111111] rounded-none p-5 sm:p-8 space-y-6">
         {/* Header */}
-        <div className="text-center space-y-2 border-b-2 border-ink/10 pb-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#2F5D46] text-softwhite border border-ink font-mono text-xs font-bold uppercase rounded-full shadow-brutal-sm">
+        <div className="text-center space-y-2 border-b border-[#E5E5E5] pb-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#D7FF38] text-[#111111] border border-[#111111] font-mono text-[10px] font-bold uppercase tracking-widest rounded-none">
             <Compass className="w-3.5 h-3.5" />
-            {isAddingRoleToExisting ? 'Activate Learner Profile' : 'Learner Registration'}
+            {isAddingRoleToExisting ? '/ACTIVATE LEARNER PROFILE' : '/01 LEARNER REGISTRATION'}
           </div>
-          <h1 className="font-bungee text-3xl sm:text-4xl text-ink">
+          <h1 className="font-anton text-4xl sm:text-5xl uppercase text-[#111111] leading-none">
             {isAddingRoleToExisting ? 'BECOME A LEARNER' : 'START LEARNING'}
           </h1>
-          <p className="font-sans text-sm text-ink-muted max-w-lg mx-auto">
+          <p className="font-sans text-sm text-[#888888] max-w-lg mx-auto">
             {isAddingRoleToExisting
               ? 'Your verified identity and basic info are already linked. Set your learning preferences below.'
-              : 'Create your account to book free demo classes and learn directly from verified teachers.'}
+              : 'Create your account to book free demo classes and learn directly from verified online teachers.'}
           </p>
         </div>
 
         {/* TOP Quick Demo Autofill (New registrations only) */}
         {!isAddingRoleToExisting && (
-          <div className="p-4 rounded-xl bg-sage/25 border-2 border-ink flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="p-4 rounded-none bg-[#F7F7F7] border border-[#111111] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
-              <p className="font-mono text-xs font-bold uppercase text-ink flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-[#2F5D46]" />
+              <p className="font-mono text-xs font-bold uppercase text-[#111111] flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4 text-[#8655FF]" />
                 Quick Demo Registration
               </p>
-              <p className="font-sans text-xs text-ink/80">
+              <p className="font-sans text-xs text-[#888888]">
                 Fill all fields with sample learner data for instant testing.
               </p>
             </div>
@@ -435,12 +435,12 @@ export const LearnerRegisterPage: React.FC = () => {
 
         {/* Prefilled Verified Identity Banner when adding second role */}
         {isAddingRoleToExisting && user && (
-          <div className="p-4 rounded-xl bg-[#DCFCE7] border-2 border-[#166534] flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-none bg-[#D7FF38] border border-[#111111] flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-mono text-xs font-bold text-[#166534] uppercase">
+              <p className="font-mono text-xs font-bold text-[#111111] uppercase">
                 Signed in as {user.fullName} ({user.email})
               </p>
-              <p className="font-sans text-xs text-ink">
+              <p className="font-sans text-xs text-[#111111]">
                 No repeat signup or KYC needed. Your existing identity is reused.
               </p>
             </div>
@@ -466,14 +466,14 @@ export const LearnerRegisterPage: React.FC = () => {
         {formError && (
           <div
             role="alert"
-            className="p-4 rounded-xl bg-red-50 border-2 border-red-700 text-red-900 font-mono text-xs font-bold flex items-center justify-between gap-3"
+            className="p-4 rounded-none bg-[#111111] border border-[#111111] text-[#D7FF38] font-mono text-xs font-bold flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{formError}</span>
             </div>
             {formError.includes('log in') && (
-              <Link to="/login" className="underline text-burgundy shrink-0">
+              <Link to="/login" className="underline text-[#FFFFFF] shrink-0">
                 Log In →
               </Link>
             )}
@@ -484,7 +484,7 @@ export const LearnerRegisterPage: React.FC = () => {
           {/* STEP 1: BASIC INFORMATION */}
           {step === 1 && (
             <div className="space-y-4">
-              <h2 className="font-bungee text-xl text-ink">1. Basic Information</h2>
+              <h2 className="font-anton text-2xl uppercase text-[#111111]">01 // BASIC INFORMATION</h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField label="Full Name" htmlFor="l-name" required error={errors.fullName}>
@@ -494,7 +494,7 @@ export const LearnerRegisterPage: React.FC = () => {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Rohan Verma"
-                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none focus:bg-[#FFFFFF]"
                   />
                 </FormField>
 
@@ -505,7 +505,7 @@ export const LearnerRegisterPage: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="rohan@example.com"
-                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none focus:bg-[#FFFFFF]"
                   />
                 </FormField>
 
@@ -523,13 +523,13 @@ export const LearnerRegisterPage: React.FC = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Create a password"
-                      className="w-full px-3.5 pr-11 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                      className="w-full px-3.5 pr-11 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none focus:bg-[#FFFFFF]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-2 top-1.5 p-2 text-ink/60 hover:text-ink"
+                      className="absolute right-2 top-1.5 p-2 text-[#888888] hover:text-[#111111]"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -540,19 +540,19 @@ export const LearnerRegisterPage: React.FC = () => {
                         {[1, 2, 3].map((bar) => (
                           <div
                             key={bar}
-                            className={`h-1.5 rounded-full ${
+                            className={`h-1.5 rounded-none ${
                               strength.score >= bar
                                 ? strength.score === 1
-                                  ? 'bg-red-600'
+                                  ? 'bg-[#111111]'
                                   : strength.score === 2
-                                  ? 'bg-amber-500'
-                                  : 'bg-emerald-600'
-                                : 'bg-ink/15'
+                                  ? 'bg-[#8655FF]'
+                                  : 'bg-[#D7FF38] border border-[#111111]'
+                                : 'bg-[#E5E5E5]'
                             }`}
                           />
                         ))}
                       </div>
-                      <span className="font-mono text-[11px] font-bold text-ink-muted">
+                      <span className="font-mono text-[11px] font-bold uppercase text-[#888888]">
                         Strength: {strength.label}
                       </span>
                     </div>
@@ -566,7 +566,7 @@ export const LearnerRegisterPage: React.FC = () => {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter password"
-                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none focus:bg-[#FFFFFF]"
                   />
                 </FormField>
 
@@ -577,7 +577,7 @@ export const LearnerRegisterPage: React.FC = () => {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="10-digit Indian mobile (e.g. 9876543210)"
-                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none focus:bg-[#FFFFFF]"
                   />
                 </FormField>
 
@@ -588,23 +588,23 @@ export const LearnerRegisterPage: React.FC = () => {
                     max={new Date().toISOString().split('T')[0]}
                     value={dob}
                     onChange={(e) => setDob(e.target.value)}
-                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none focus:bg-[#FFFFFF]"
                   />
                   {isUnder18 && (
-                    <p className="font-sans text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-400 rounded-lg px-2.5 py-1.5 mt-1.5">
+                    <p className="font-mono text-xs font-bold text-[#111111] bg-[#D7FF38] border border-[#111111] rounded-none px-2.5 py-1.5 mt-1.5">
                       Parent or guardian should help with payments.
                     </p>
                   )}
                 </FormField>
 
-                <FormField label="Location (City, State)" htmlFor="l-loc" required error={errors.location} className="sm:col-span-2">
+                <FormField label="Address (City, State)" htmlFor="l-loc" required error={errors.location} className="sm:col-span-2">
                   <input
                     id="l-loc"
                     type="text"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    placeholder="e.g. Bengaluru, Karnataka"
-                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                    placeholder="e.g. Indiranagar, Bengaluru, Karnataka"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none focus:bg-[#FFFFFF]"
                   />
                 </FormField>
               </div>
@@ -632,20 +632,20 @@ export const LearnerRegisterPage: React.FC = () => {
           {step === 2 && (
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-bungee text-xl text-ink">2. Identity Verification (KYC)</h2>
+                <h2 className="font-anton text-2xl uppercase text-[#111111]">02 // IDENTITY VERIFICATION (KYC)</h2>
                 <StatusPill status={kycStatus} size="md" />
               </div>
 
-              <div className="p-3.5 bg-mustard/25 border-2 border-ink rounded-xl flex items-center gap-2.5 font-mono text-xs font-bold text-ink">
-                <ShieldCheck className="w-5 h-5 text-[#2F5D46] shrink-0" />
+              <div className="p-3.5 bg-[#D7FF38] border border-[#111111] rounded-none flex items-center gap-2.5 font-mono text-xs font-bold text-[#111111]">
+                <ShieldCheck className="w-5 h-5 text-[#111111] shrink-0" />
                 <span>Demo only. Real Aadhaar details are never saved. Use demo code 123456 for phone/email.</span>
               </div>
 
               {/* Phone & Email Mock Verification */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-2.5">
+                <div className="p-4 bg-[#F7F7F7] border border-[#111111] rounded-none space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold uppercase">Email Verification</span>
+                    <span className="font-mono text-xs font-bold uppercase text-[#111111]">Email Verification</span>
                     <StatusPill status={emailVerified ? 'Verified' : 'Not Started'} />
                   </div>
                   {!emailVerified && (
@@ -668,7 +668,7 @@ export const LearnerRegisterPage: React.FC = () => {
                             value={emailOtp}
                             onChange={(e) => setEmailOtp(e.target.value)}
                             placeholder="Enter 123456"
-                            className="flex-1 px-3 py-1.5 bg-softwhite border border-ink rounded-lg font-mono text-xs"
+                            className="flex-1 px-3 py-1.5 bg-[#FFFFFF] border border-[#111111] rounded-none font-mono text-xs outline-none"
                           />
                           <Button
                             type="button"
@@ -691,9 +691,9 @@ export const LearnerRegisterPage: React.FC = () => {
                   )}
                 </div>
 
-                <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-2.5">
+                <div className="p-4 bg-[#F7F7F7] border border-[#111111] rounded-none space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold uppercase">Phone Verification</span>
+                    <span className="font-mono text-xs font-bold uppercase text-[#111111]">Phone Verification</span>
                     <StatusPill status={phoneVerified ? 'Verified' : 'Not Started'} />
                   </div>
                   {!phoneVerified && (
@@ -716,7 +716,7 @@ export const LearnerRegisterPage: React.FC = () => {
                             value={phoneOtp}
                             onChange={(e) => setPhoneOtp(e.target.value)}
                             placeholder="Enter 123456"
-                            className="flex-1 px-3 py-1.5 bg-softwhite border border-ink rounded-lg font-mono text-xs"
+                            className="flex-1 px-3 py-1.5 bg-[#FFFFFF] border border-[#111111] rounded-none font-mono text-xs outline-none"
                           />
                           <Button
                             type="button"
@@ -757,7 +757,7 @@ export const LearnerRegisterPage: React.FC = () => {
                   value={kycStatus === 'Not Started' ? formattedAadhaarMaskPreview : maskedIdRef || 'XXXX XXXX 1234'}
                   onChange={(e) => setAadhaarDigits(e.target.value.replace(/\D/g, '').slice(0, 12))}
                   placeholder="Enter any 12 digits (e.g. 123456781234)"
-                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-mono text-sm tracking-widest disabled:opacity-70"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-sm tracking-widest disabled:opacity-70 outline-none"
                 />
               </FormField>
 
@@ -784,13 +784,13 @@ export const LearnerRegisterPage: React.FC = () => {
                 />
               </div>
 
-              <div className="p-4 bg-cream border-2 border-ink rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="p-4 bg-[#F7F7F7] border border-[#111111] rounded-none flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold uppercase text-ink">Verification Status:</span>
+                    <span className="font-mono text-xs font-bold uppercase text-[#111111]">Verification Status:</span>
                     <StatusPill status={kycStatus} />
                   </div>
-                  <p className="font-sans text-xs text-ink-muted">
+                  <p className="font-sans text-xs text-[#888888]">
                     {(kycStatus === 'Pending' || kycStatus === 'Under Review') &&
                       'Checking details (about 3 seconds)... You can continue now.'}
                     {kycStatus === 'Verified' && 'Identity verified for your SkillSync account.'}
@@ -830,22 +830,22 @@ export const LearnerRegisterPage: React.FC = () => {
           {/* STEP 3: LEARNING PREFERENCES */}
           {step === 3 && (
             <div className="space-y-5">
-              <h2 className="font-bungee text-xl text-ink">3. Learning Preferences</h2>
+              <h2 className="font-anton text-2xl uppercase text-[#111111]">03 // LEARNING PREFERENCES</h2>
 
               <div className="space-y-3">
-                <label className="block font-mono text-xs font-bold text-ink uppercase tracking-wider">
-                  What skills do you want to learn? <span className="text-red-700">*</span>
+                <label className="block font-mono text-xs font-bold text-[#111111] uppercase tracking-wider">
+                  What skills do you want to learn? <span className="text-[#8655FF]">*</span>
                 </label>
 
                 <div className="relative">
-                  <Search className="w-4 h-4 text-ink/50 absolute left-3 top-3.5" />
+                  <Search className="w-4 h-4 text-[#8655FF] absolute left-3 top-3.5" />
                   <input
                     type="text"
                     value={skillSearch}
                     onChange={(e) => setSkillSearch(e.target.value)}
                     placeholder="Search skills..."
                     aria-label="Search skills"
-                    className="w-full pl-9 pr-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                    className="w-full pl-9 pr-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs outline-none"
                   />
                 </div>
 
@@ -857,10 +857,10 @@ export const LearnerRegisterPage: React.FC = () => {
                         key={skill}
                         type="button"
                         onClick={() => toggleInterest(skill)}
-                        className={`px-3.5 py-2 min-h-[40px] rounded-xl font-mono text-xs font-bold border-2 transition ${
+                        className={`px-3.5 py-2 min-h-[40px] rounded-none font-mono text-xs font-bold uppercase border transition ${
                           active
-                            ? 'bg-[#2F5D46] text-softwhite border-ink shadow-brutal-sm'
-                            : 'bg-cream text-ink border-ink/40 hover:border-ink'
+                            ? 'bg-[#111111] text-[#D7FF38] border-[#111111]'
+                            : 'bg-[#FFFFFF] text-[#111111] border-[#E5E5E5] hover:border-[#111111]'
                         }`}
                       >
                         {active ? '✓ ' : '+ '}
@@ -878,14 +878,14 @@ export const LearnerRegisterPage: React.FC = () => {
                       .map((skill) => (
                         <span
                           key={skill}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-mustard text-ink border-2 border-ink rounded-xl font-mono text-xs font-bold"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#D7FF38] text-[#111111] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase"
                         >
                           {skill}
                           <button
                             type="button"
                             onClick={() => toggleInterest(skill)}
                             aria-label={`Remove ${skill}`}
-                            className="hover:text-red-700"
+                            className="hover:text-[#8655FF]"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -904,15 +904,15 @@ export const LearnerRegisterPage: React.FC = () => {
                     }}
                     placeholder="Add your own skill (2–30 chars)"
                     aria-label="Add your own skill"
-                    className="flex-1 px-3.5 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                    className="flex-1 px-3.5 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
                   />
                   <Button type="button" variant="secondary" size="sm" onClick={handleAddCustomSkill} icon={<Plus className="w-4 h-4" />}>
                     Add Skill
                   </Button>
                 </div>
-                {customSkillError && <p className="text-xs font-semibold text-red-700">{customSkillError}</p>}
+                {customSkillError && <p className="font-mono text-xs font-bold text-[#111111] bg-[#D7FF38] px-2 py-1 border border-[#111111]">{customSkillError}</p>}
                 {errors.interests && (
-                  <p role="alert" className="text-xs font-semibold text-red-700 flex items-center gap-1.5">
+                  <p role="alert" className="font-mono text-xs font-bold text-[#D7FF38] bg-[#111111] px-3 py-2 flex items-center gap-1.5">
                     <AlertCircle className="w-3.5 h-3.5" />
                     {errors.interests}
                   </p>
@@ -925,7 +925,7 @@ export const LearnerRegisterPage: React.FC = () => {
                     id="l-level"
                     value={level}
                     onChange={(e) => setLevel(e.target.value as any)}
-                    className="w-full px-3 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase outline-none"
                   >
                     <option value="Beginner">Beginner</option>
                     <option value="Intermediate">Intermediate</option>
@@ -933,17 +933,14 @@ export const LearnerRegisterPage: React.FC = () => {
                   </select>
                 </FormField>
 
-                <FormField label="Preferred Mode" htmlFor="l-mode">
-                  <select
-                    id="l-mode"
-                    value={mode}
-                    onChange={(e) => setMode(e.target.value as any)}
-                    className="w-full px-3 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
-                  >
-                    <option value="Online">Online</option>
-                    <option value="Offline">Offline</option>
-                    <option value="Both">Both</option>
-                  </select>
+                <FormField label="Preferred Mode">
+                  <div className="w-full px-3 py-2.5 min-h-[44px] bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase text-[#111111] flex items-center justify-between">
+                    <span className="inline-flex items-center gap-2">
+                      <Video className="w-4 h-4 text-[#111111]" />
+                      <span>Online</span>
+                    </span>
+                    <CheckCircle2 className="w-4 h-4 text-[#111111]" />
+                  </div>
                 </FormField>
 
                 <FormField label="Preferred Timings" htmlFor="l-timings">
@@ -951,7 +948,7 @@ export const LearnerRegisterPage: React.FC = () => {
                     id="l-timings"
                     value={timings}
                     onChange={(e) => setTimings(e.target.value as any)}
-                    className="w-full px-3 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase outline-none"
                   >
                     <option value="Morning">Morning</option>
                     <option value="Afternoon">Afternoon</option>
@@ -970,9 +967,9 @@ export const LearnerRegisterPage: React.FC = () => {
                   step={250}
                   value={budgetPerMonth}
                   onChange={(e) => setBudgetPerMonth(Number(e.target.value))}
-                  className="w-full accent-[#2F5D46]"
+                  className="w-full accent-[#8655FF]"
                 />
-                <div className="flex justify-between font-mono text-[11px] text-ink-muted">
+                <div className="flex justify-between font-mono text-[11px] text-[#888888]">
                   <span>₹500</span>
                   <span>₹5,000</span>
                   <span>₹10,000</span>
@@ -986,11 +983,11 @@ export const LearnerRegisterPage: React.FC = () => {
                   value={goals}
                   onChange={(e) => setGoals(e.target.value)}
                   placeholder="What would you like to achieve in your first month?"
-                  className="w-full px-3.5 py-2.5 bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+                  className="w-full px-3.5 py-2.5 bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
                 />
               </FormField>
 
-              <div className="flex items-center justify-between pt-4 border-t border-ink/10">
+              <div className="flex items-center justify-between pt-4 border-t border-[#E5E5E5]">
                 {!isAddingRoleToExisting ? (
                   <Button type="button" variant="secondary" onClick={() => setStep(2)} icon={<ArrowLeft className="w-4 h-4" />}>
                     Back

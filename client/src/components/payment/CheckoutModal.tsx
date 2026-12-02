@@ -137,57 +137,57 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Gallery Acquisition Pass" maxWidth="md">
+    <Modal isOpen={isOpen} onClose={onClose} title="Course Acquisition Pass" maxWidth="md">
       {paymentSuccess ? (
         <div className="py-8 text-center space-y-3">
-          <div className="w-16 h-16 rounded-xl bg-acid text-charcoal border-2 border-charcoal mx-auto flex items-center justify-center shadow-brutal-sm">
-            <CheckCircle2 className="w-10 h-10 text-charcoal" />
+          <div className="w-16 h-16 rounded-none bg-[#D7FF38] text-[#111111] border border-[#111111] mx-auto flex items-center justify-center">
+            <CheckCircle2 className="w-10 h-10 text-[#111111]" />
           </div>
-          <h3 className="font-display font-extrabold text-xl text-charcoal">Acquisition Confirmed!</h3>
-          <p className="font-mono text-xs text-charcoal/70">
-            Your studio pass has been successfully recorded in the ledger. Dispatching to your exhibition...
+          <h3 className="font-anton uppercase text-2xl text-[#111111]">ACQUISITION CONFIRMED</h3>
+          <p className="font-mono text-xs text-[#888888]">
+            Your class pass has been recorded. Opening your course...
           </p>
         </div>
       ) : (
         <div className="space-y-5">
           {error && (
-            <div className="p-3 rounded-xl bg-rose/30 border-2 border-charcoal text-charcoal font-mono text-xs font-bold flex items-center gap-2 shadow-brutal-sm">
-              <AlertCircle className="w-4 h-4 text-tangerine shrink-0" />
+            <div className="p-3 rounded-none bg-[#111111] border border-[#111111] text-[#D7FF38] font-mono text-xs font-bold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {/* Item Summary Card */}
-          <div className="p-5 rounded-xl bg-white border-2 border-charcoal shadow-brutal-sm space-y-3">
+          <div className="p-5 rounded-none bg-[#F7F7F7] border border-[#111111] space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="font-mono text-[10px] font-bold text-forest bg-acid px-2 py-0.5 rounded border border-charcoal uppercase">
+                <span className="font-mono text-[10px] font-bold text-[#111111] bg-[#D7FF38] px-2 py-0.5 rounded-none border border-[#111111] uppercase">
                   {itemType.replace('_', ' ')}
                 </span>
-                <h4 className="font-display font-bold text-base text-charcoal mt-1.5">{itemTitle}</h4>
+                <h4 className="font-sans font-bold text-base text-[#111111] mt-1.5">{itemTitle}</h4>
               </div>
               <div className="text-right">
-                <span className="font-mono text-[10px] text-charcoal/60 block font-bold uppercase">Due</span>
-                <span className="font-display font-extrabold text-2xl text-charcoal">
+                <span className="font-mono text-[10px] text-[#888888] block font-bold uppercase">DUE</span>
+                <span className="font-anton text-3xl text-[#111111]">
                   {itemPrice === 0 ? 'FREE' : `₹${itemPrice}`}
                 </span>
               </div>
             </div>
 
-            <div className="pt-2 border-t-2 border-charcoal/10 flex items-center justify-between font-mono text-xs text-charcoal/70">
-              <span>Platform Curator Fee & Taxes</span>
-              <span className="font-bold text-forest">Included (₹0)</span>
+            <div className="pt-2 border-t border-[#E5E5E5] flex items-center justify-between font-mono text-xs text-[#888888]">
+              <span>PLATFORM FEE &amp; TAXES</span>
+              <span className="font-bold text-[#111111]">INCLUDED (₹0)</span>
             </div>
           </div>
 
-          {/* Payment Gateway Trust Badge */}
-          <div className="p-3.5 rounded-xl bg-gallery-mat border border-charcoal/30 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-acid border border-charcoal flex items-center justify-center text-charcoal shrink-0 shadow-brutal-sm">
-              <ShieldCheck className="w-5 h-5 text-forest" />
+          {/* Trust Badge */}
+          <div className="p-3.5 rounded-none bg-[#F7F7F7] border border-[#E5E5E5] flex items-center gap-3">
+            <div className="w-9 h-9 rounded-none bg-[#D7FF38] border border-[#111111] flex items-center justify-center text-[#111111] shrink-0">
+              <ShieldCheck className="w-5 h-5" />
             </div>
             <div className="font-mono text-xs">
-              <p className="font-bold text-charcoal">100% Encrypted Razorpay Checkout</p>
-              <p className="text-charcoal/60 text-[11px]">Server-verified cryptographic signature verification</p>
+              <p className="font-bold text-[#111111] uppercase">DEMO CHECKOUT PROTECTION</p>
+              <p className="text-[#888888] text-[11px]">No real payment is charged in prototype mode</p>
             </div>
           </div>
 
@@ -197,7 +197,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2.5 font-mono text-xs font-bold text-charcoal hover:bg-gallery-mat rounded-xl border border-charcoal transition"
+              className="px-4 py-2.5 font-mono text-xs font-bold uppercase text-[#111111] hover:bg-[#F7F7F7] rounded-none border border-[#111111] transition"
             >
               Cancel
             </button>
@@ -205,7 +205,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               type="button"
               onClick={handleCheckout}
               disabled={loading}
-              className="px-6 py-2.5 font-mono text-xs font-bold text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 rounded-xl transition flex items-center gap-2 disabled:opacity-50"
+              className="px-6 py-2.5 font-mono text-xs font-bold uppercase text-[#FFFFFF] bg-[#111111] hover:bg-[#8655FF] border border-[#111111] rounded-none transition flex items-center gap-2 disabled:opacity-50"
             >
               <CreditCard className="w-4 h-4" />
               {loading

@@ -25,7 +25,7 @@ export interface AvailabilitySlot {
 export interface LearnerRoleProfile {
   interests: string[];
   level: 'Beginner' | 'Intermediate' | 'Advanced';
-  mode: 'Online' | 'Offline' | 'Both';
+  mode: 'Online';
   timings: 'Morning' | 'Afternoon' | 'Evening' | 'Weekend';
   goals: string;
   budgetPerMonth: number;
@@ -87,10 +87,11 @@ export interface LiveSessionItem {
 export interface PortfolioItem {
   id: string;
   title: string;
-  type: 'video' | 'image';
+  type: 'video' | 'image' | 'link';
   categoryTag: string;
   caption: string;
   mediaUrl?: string;
+  externalUrl?: string;
   fileName?: string;
   mediaId?: string;
   createdAt: string;
@@ -106,7 +107,7 @@ export interface TeacherRoleProfile {
   teachingExperience: string;
   currentProfession: string;
   previousTeachingExperience: string;
-  mode: 'Online' | 'Offline' | 'Both';
+  mode: 'Online';
   languages: string[];
   location: string;
   availableDays: string[];
@@ -181,7 +182,7 @@ export interface TeacherDirectoryItem {
   teachingExperience: string;
   currentProfession: string;
   previousTeachingExperience: string;
-  mode: 'Online' | 'Offline' | 'Both';
+  mode: 'Online';
   languages: string[];
   location: string;
   availableDays: string[];
@@ -209,6 +210,15 @@ export interface TeacherDirectoryItem {
 
 export type TeacherProfile = TeacherDirectoryItem;
 
+export interface ReelComment {
+  id: string;
+  authorId: string;
+  authorName: string;
+  authorRole: UserRole;
+  text: string;
+  createdAt: string;
+}
+
 export interface ReelItem {
   _id: string;
   id: string;
@@ -225,6 +235,7 @@ export interface ReelItem {
   skillTags: string[];
   hashtags: string[];
   likesCount: number;
+  comments?: ReelComment[];
   views: number;
   createdAt: string;
 }
@@ -245,8 +256,7 @@ export interface DemoSessionBooking {
   scheduledDate: string; // YYYY-MM-DD
   timeSlot: string; // e.g. "05:00 PM - 05:30 PM IST"
   durationMinutes: number;
-  mode: 'Online' | 'Offline';
-  locationNote?: string;
+  mode: 'Online';
   meetingLink?: string;
   status: DemoStatus;
   suggestedDate?: string;

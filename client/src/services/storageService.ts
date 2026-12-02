@@ -104,24 +104,47 @@ class StorageService {
     window.dispatchEvent(new CustomEvent('skillsync-storage-update'));
   }
 
+  private normalizeOnlineOnly(db: SkillSyncDatabase): SkillSyncDatabase {
+    db.users.forEach((u) => {
+      if (u.learnerProfile) {
+        u.learnerProfile.mode = 'Online';
+      }
+      if (u.teacherProfile) {
+        u.teacherProfile.mode = 'Online';
+      }
+    });
+    if (Array.isArray(db.demoBookings)) {
+      db.demoBookings.forEach((d) => {
+        d.mode = 'Online';
+        if ('locationNote' in d) {
+          delete (d as DemoSessionBooking & { locationNote?: string }).locationNote;
+        }
+        if (!d.meetingLink) {
+          d.meetingLink = `https://meet.skillsync.demo/session-${d.id.slice(-5)}`;
+        }
+      });
+    }
+    return db;
+  }
+
   private loadDatabase(): SkillSyncDatabase {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
-        const fresh = cloneDefaultDb();
+        const fresh = this.normalizeOnlineOnly(cloneDefaultDb());
         localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
         return fresh;
       }
       const parsed = JSON.parse(raw);
       if (!parsed || parsed.version !== SCHEMA_VERSION || !Array.isArray(parsed.users)) {
-        const fresh = cloneDefaultDb();
+        const fresh = this.normalizeOnlineOnly(cloneDefaultDb());
         localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
         this.wasResetNotice = true;
         return fresh;
       }
-      return parsed;
+      return this.normalizeOnlineOnly(parsed);
     } catch {
-      const fresh = cloneDefaultDb();
+      const fresh = this.normalizeOnlineOnly(cloneDefaultDb());
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
       } catch {
@@ -335,7 +358,7 @@ class StorageService {
       isEmailVerified: true,
       activeRole: 'learner',
       role: 'learner',
-      learnerProfile: payload.learnerProfile,
+      learnerProfile: { ...payload.learnerProfile, mode: 'Online' },
       createdAt: new Date().toISOString(),
     };
 
@@ -356,7 +379,7 @@ class StorageService {
   public activateLearnerRoleForExistingUser(userId: string, learnerProfile: LearnerRoleProfile): User {
     const user = this.getUserById(userId);
     if (!user) throw new Error('User not found');
-    user.learnerProfile = learnerProfile;
+    user.learnerProfile = { ...learnerProfile, mode: 'Online' };
     user.activeRole = 'learner';
     user.role = 'learner';
     this.addNotificationInternal(
@@ -428,6 +451,7 @@ class StorageService {
       role: 'teacher',
       teacherProfile: {
         ...payload.teacherProfileData,
+        mode: 'Online',
         id: tpId,
         _id: tpId,
         verificationStatus: overallStatus,
@@ -472,6 +496,7 @@ class StorageService {
 
     user.teacherProfile = {
       ...teacherProfileData,
+      mode: 'Online',
       id: tpId,
       _id: tpId,
       verificationStatus: overallStatus,
@@ -566,7 +591,7 @@ class StorageService {
   public updateLearnerProfile(userId: string, updates: Partial<LearnerRoleProfile>): User {
     const user = this.getUserById(userId);
     if (!user || !user.learnerProfile) throw new Error('Learner profile not found');
-    user.learnerProfile = { ...user.learnerProfile, ...updates };
+    user.learnerProfile = { ...user.learnerProfile, ...updates, mode: 'Online' };
     this.saveDatabase();
     return this.sanitizeUserForLegacy(user);
   }
@@ -574,7 +599,7 @@ class StorageService {
   public updateTeacherProfile(userId: string, updates: Partial<TeacherRoleProfile>): User {
     const user = this.getUserById(userId);
     if (!user || !user.teacherProfile) throw new Error('Teacher profile not found');
-    user.teacherProfile = { ...user.teacherProfile, ...updates };
+    user.teacherProfile = { ...user.teacherProfile, ...updates, mode: 'Online' };
     if (updates.location) user.location = updates.location;
     if (updates.bio) user.bio = updates.bio;
     this.recomputeTeacherStatus(user);
@@ -739,7 +764,7 @@ class StorageService {
           teachingExperience: tp.teachingExperience,
           currentProfession: tp.currentProfession,
           previousTeachingExperience: tp.previousTeachingExperience,
-          mode: tp.mode,
+          mode: 'Online',
           languages: tp.languages,
           location: tp.location || u.location,
           availableDays: tp.availableDays,
@@ -867,6 +892,7 @@ class StorageService {
       skillTags: payload.skillTags.slice(0, 5),
       hashtags: payload.hashtags.slice(0, 5),
       likesCount: 0,
+      comments: [],
       views: 0,
       createdAt: new Date().toISOString(),
     };
@@ -926,6 +952,28 @@ class StorageService {
     if (!reel) return;
     reel.views += 1;
     this.saveDatabase();
+  }
+
+  public addReelComment(reelId: string, userId: string, text: string) {
+    const reel = this.db.reels.find((r) => r.id === reelId);
+    const user = this.getUserById(userId);
+    if (!reel || !user) throw new Error('Account or reel not found');
+    const clean = text.trim();
+    if (!clean) throw new Error('Comment cannot be empty');
+
+    if (!Array.isArray(reel.comments)) {
+      reel.comments = [];
+    }
+    reel.comments.push({
+      id: `rc_${Date.now()}`,
+      authorId: user.id,
+      authorName: user.fullName.split(' ')[0],
+      authorRole: user.activeRole,
+      text: clean.slice(0, 240),
+      createdAt: new Date().toISOString(),
+    });
+    this.saveDatabase();
+    return reel.comments;
   }
 
   // ------------------------------------------------------------------
@@ -1011,7 +1059,7 @@ class StorageService {
       throw new Error('You already have another demo at this time slot');
     }
 
-    const mode: 'Online' | 'Offline' = teacher.mode === 'Offline' ? 'Offline' : 'Online';
+    const mode = 'Online' as const;
     const roomSlug = `${teacher.user.fullName.split(' ')[0].toLowerCase()}-${Date.now().toString().slice(-4)}`;
     const newDemo: DemoSessionBooking = {
       _id: `demo_${Date.now()}`,
@@ -1028,8 +1076,7 @@ class StorageService {
       timeSlot: payload.timeSlot,
       durationMinutes: teacher.demoDurationMinutes || 30,
       mode,
-      locationNote: mode === 'Offline' ? `In-person atelier in ${teacher.location}` : undefined,
-      meetingLink: mode === 'Online' ? `https://meet.skillsync.demo/${roomSlug}` : undefined,
+      meetingLink: `https://meet.skillsync.demo/${roomSlug}`,
       status: 'Requested',
       notes: payload.notes || '',
       learnerDecision: 'pending',
@@ -1082,7 +1129,7 @@ class StorageService {
 
     if (action === 'accept') {
       demo.status = 'Accepted';
-      if (demo.mode === 'Online' && !demo.meetingLink) {
+      if (!demo.meetingLink) {
         demo.meetingLink = `https://meet.skillsync.demo/session-${demo.id.slice(-5)}`;
       }
       this.addNotificationInternal(

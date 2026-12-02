@@ -16,7 +16,7 @@ export interface ILearnerProfile extends Document {
   currentProfession?: string;
   skillsInterestedIn?: string[];
   currentSkillLevel?: 'beginner' | 'intermediate' | 'advanced';
-  preferredLearningMode?: 'online' | 'offline' | 'both';
+  preferredLearningMode?: 'online';
   preferredLanguages?: string[];
   availableDays?: string[];
   availableTimings?: string;
@@ -88,7 +88,7 @@ const LearnerProfileSchema = new Schema<ILearnerProfile>(
     },
     preferredLearningMode: {
       type: String,
-      enum: ['online', 'offline', 'both'],
+      enum: ['online'],
       default: 'online',
     },
     preferredLanguages: {

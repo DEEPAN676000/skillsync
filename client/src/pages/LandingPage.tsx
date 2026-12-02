@@ -47,36 +47,36 @@ export const LandingPage: React.FC = () => {
       <HowItWorks />
       <Testimonials />
 
-      {/* Bottom Atelier Entrance Banner */}
+      {/* Bottom Community CTA Banner */}
       <section className="py-20 bg-burgundy text-softwhite text-center relative overflow-hidden border-b-2 border-ink">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10 space-y-6">
-          <div className="w-14 h-14 bg-mustard border-2 border-ink shadow-brutal flex items-center justify-center mx-auto text-ink rotate-3">
+          <div className="w-14 h-14 bg-mustard border-2 border-ink rounded-2xl shadow-brutal flex items-center justify-center mx-auto text-ink rotate-3">
             <Paintbrush className="w-7 h-7 text-burgundy" />
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-softwhite text-ink font-mono text-xs font-bold uppercase tracking-widest border border-ink shadow-brutal-sm">
-            <Flame className="w-3.5 h-3.5 text-terracotta" /> JOIN THE CREATIVE ATELIER
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-softwhite text-forest font-sans text-xs font-bold rounded-full border border-ink shadow-brutal-sm">
+            <Flame className="w-3.5 h-3.5 text-terracotta" /> Join SkillSync
           </div>
 
-          <h2 className="font-bungee text-3xl sm:text-5xl text-softwhite tracking-tight leading-tight">
-            CLAIM YOUR PASS TO SKILLSYNC
+          <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-softwhite tracking-tight leading-tight">
+            Learn a skill or teach online
           </h2>
-          <p className="font-sans text-softwhite/80 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-            Join thousands of master craftsmen, musicians, and eager apprentices. Learn without limits, monetize your unique talent, and make your mark.
+          <p className="font-sans text-softwhite/85 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+            Try a free online demo class with a teacher, or start sharing your skills with students.
           </p>
 
           <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
             <Link
               to="/register/learner"
-              className="px-8 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-ink bg-sage hover:bg-sage-hover border-2 border-ink shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] transition"
+              className="px-8 py-3.5 rounded-xl font-sans text-sm font-bold text-softwhite bg-forest hover:bg-forest-dark border-2 border-ink shadow-brutal transition"
             >
               Take a Class →
             </Link>
             <Link
               to="/register/teacher"
-              className="px-8 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-softwhite bg-terracotta hover:bg-terracotta-hover border-2 border-ink shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] transition"
+              className="px-8 py-3.5 rounded-xl font-sans text-sm font-bold text-softwhite bg-terracotta hover:bg-terracotta-hover border-2 border-ink shadow-brutal transition"
             >
-              Start Teaching →
+              Teach a Class →
             </Link>
           </div>
         </div>

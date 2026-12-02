@@ -19,27 +19,27 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const variantClasses: Record<string, string> = {
-    learner: 'bg-[#2F5D46] hover:bg-[#244A37] text-softwhite border-2 border-ink shadow-brutal',
-    teacher: 'bg-terracotta hover:bg-terracotta-hover text-softwhite border-2 border-ink shadow-brutal',
-    primary: 'bg-burgundy hover:bg-burgundy-light text-softwhite border-2 border-ink shadow-brutal',
-    secondary: 'bg-softwhite hover:bg-cream-dark text-ink border-2 border-ink shadow-brutal-sm',
-    danger: 'bg-[#B91C1C] hover:bg-[#991B1B] text-softwhite border-2 border-ink shadow-brutal-sm',
-    ghost: 'bg-transparent hover:bg-cream-dark text-ink border-2 border-transparent',
+    learner: 'bg-[#111111] hover:bg-[#222222] text-[#FFFFFF] border border-[#111111]',
+    teacher: 'bg-[#8655FF] hover:bg-[#6F3DE8] text-[#FFFFFF] border border-[#111111]',
+    primary: 'bg-[#111111] hover:bg-[#222222] text-[#FFFFFF] border border-[#111111]',
+    secondary: 'bg-[#FFFFFF] hover:bg-[#F7F7F7] text-[#111111] border border-[#111111]',
+    danger: 'bg-[#FFFFFF] hover:bg-[#111111] text-[#111111] hover:text-[#D7FF38] border border-[#111111]',
+    ghost: 'bg-transparent hover:bg-[#F7F7F7] text-[#111111] border border-transparent',
   };
 
   const sizeClasses: Record<string, string> = {
-    sm: 'px-3 py-2 text-xs min-h-[44px]',
-    md: 'px-5 py-2.5 text-xs sm:text-sm min-h-[44px]',
-    lg: 'px-6 py-3.5 text-sm min-h-[48px]',
+    sm: 'px-3.5 py-2 text-[11px] min-h-[40px]',
+    md: 'px-5 py-2.5 text-xs min-h-[44px]',
+    lg: 'px-6 py-3.5 text-xs min-h-[48px]',
   };
 
   return (
     <button
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl font-mono font-bold uppercase tracking-wider transition hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-[1px] active:translate-y-[1px] disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-none font-mono font-bold uppercase tracking-wider transition-colors disabled:opacity-45 disabled:cursor-not-allowed ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
       {...props}
     >
-      {loading ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : icon}
+      {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0 text-[#8655FF]" /> : icon}
       <span>{children}</span>
     </button>
   );

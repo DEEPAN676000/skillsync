@@ -2,11 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Heart,
+  MessageSquare,
   Share2,
   Volume2,
   VolumeX,
   Play,
-  Pause,
   UserPlus,
   UserCheck,
   ShieldCheck,
@@ -18,6 +18,7 @@ import {
   ChevronUp,
   ChevronDown,
   Copy,
+  Send,
   X,
 } from 'lucide-react';
 import storageService from '../services/storageService.js';
@@ -38,6 +39,7 @@ interface SingleReelCardProps {
   muted: boolean;
   onToggleMute: () => void;
   onLike: (reel: ReelItem) => void;
+  onOpenComments: (reel: ReelItem) => void;
   onFollow: (teacherId: string) => void;
   onShare: (reel: ReelItem) => void;
   onBookDemo: (teacherId: string) => void;
@@ -52,6 +54,7 @@ const SingleReelCard: React.FC<SingleReelCardProps> = ({
   muted,
   onToggleMute,
   onLike,
+  onOpenComments,
   onFollow,
   onShare,
   onBookDemo,
@@ -97,18 +100,18 @@ const SingleReelCard: React.FC<SingleReelCardProps> = ({
   return (
     <div
       data-reel-id={reel.id}
-      className="snap-start relative w-full max-w-[420px] h-[76vh] min-h-[520px] max-h-[760px] mx-auto bg-ink border-2 border-ink rounded-2xl overflow-hidden shadow-brutal-xl flex items-center justify-center shrink-0"
+      className="snap-start relative w-full max-w-[420px] h-[76vh] min-h-[520px] max-h-[760px] mx-auto bg-[#111111] border border-[#111111] rounded-none overflow-hidden flex items-center justify-center shrink-0"
     >
       {videoError ? (
         <div className="relative w-full h-full flex items-center justify-center">
           <img
             src={reel.thumbnailUrl}
             alt={reel.title}
-            className="w-full h-full object-cover opacity-60"
+            className="w-full h-full object-cover opacity-60 grayscale"
           />
-          <div className="absolute inset-0 bg-ink/50 flex flex-col items-center justify-center p-6 text-center text-softwhite space-y-3">
-            <Film className="w-10 h-10 text-mustard" />
-            <p className="font-sans text-sm font-bold">Video failed to load</p>
+          <div className="absolute inset-0 bg-[#111111]/60 flex flex-col items-center justify-center p-6 text-center text-[#FFFFFF] space-y-3">
+            <Film className="w-10 h-10 text-[#D7FF38]" />
+            <p className="font-mono text-xs uppercase font-bold">Video failed to load</p>
             <Button
               type="button"
               variant="secondary"
@@ -140,22 +143,22 @@ const SingleReelCard: React.FC<SingleReelCardProps> = ({
           type="button"
           onClick={handleTapToggle}
           aria-label="Play video"
-          className="absolute inset-0 m-auto w-16 h-16 rounded-full bg-softwhite/90 border-2 border-ink flex items-center justify-center text-ink shadow-brutal"
+          className="absolute inset-0 m-auto w-16 h-16 rounded-none bg-[#D7FF38] border border-[#111111] flex items-center justify-center text-[#111111]"
         >
-          <Play className="w-7 h-7 ml-0.5 fill-ink" />
+          <Play className="w-7 h-7 ml-0.5 fill-[#111111]" />
         </button>
       )}
 
       {/* Top Controls: Mute/Unmute & Duration */}
       <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-20 pointer-events-none">
-        <span className="px-2.5 py-1 bg-ink/80 text-softwhite rounded-full font-mono text-[11px] font-bold">
-          {reel.durationSeconds}s • {reel.views} views
+        <span className="px-2.5 py-1 bg-[#111111] text-[#D7FF38] border border-[#FFFFFF]/30 rounded-none font-mono text-[10px] font-bold uppercase tracking-widest">
+          {reel.durationSeconds}S • {reel.views} VIEWS
         </span>
         <button
           type="button"
           onClick={onToggleMute}
           aria-label={muted ? 'Unmute video' : 'Mute video'}
-          className="pointer-events-auto p-2.5 min-w-[44px] min-h-[44px] rounded-full bg-ink/80 text-softwhite hover:bg-ink border border-softwhite/30 flex items-center justify-center"
+          className="pointer-events-auto p-2.5 min-w-[44px] min-h-[44px] rounded-none bg-[#111111] text-[#FFFFFF] hover:bg-[#8655FF] border border-[#FFFFFF]/40 flex items-center justify-center transition"
         >
           {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
         </button>
@@ -169,16 +172,28 @@ const SingleReelCard: React.FC<SingleReelCardProps> = ({
           onClick={() => onLike(reel)}
           aria-label={isLiked ? 'Unlike reel' : 'Like reel'}
           title={isOwnReel ? 'Teachers cannot like their own reels' : 'Like'}
-          className="flex flex-col items-center gap-1 text-softwhite disabled:opacity-50"
+          className="flex flex-col items-center gap-1 text-[#FFFFFF] disabled:opacity-50"
         >
           <span
-            className={`w-11 h-11 rounded-full border-2 border-ink flex items-center justify-center shadow-brutal-sm transition ${
-              isLiked ? 'bg-terracotta text-softwhite' : 'bg-softwhite text-ink hover:bg-mustard'
+            className={`w-11 h-11 rounded-none border border-[#111111] flex items-center justify-center transition ${
+              isLiked ? 'bg-[#8655FF] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#111111] hover:bg-[#D7FF38]'
             }`}
           >
-            <Heart className={`w-5 h-5 ${isLiked ? 'fill-softwhite' : ''}`} />
+            <Heart className={`w-5 h-5 ${isLiked ? 'fill-[#FFFFFF]' : ''}`} />
           </span>
-          <span className="font-mono text-xs font-bold drop-shadow">{reel.likesCount}</span>
+          <span className="font-mono text-xs font-bold">{reel.likesCount}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenComments(reel)}
+          aria-label="Comments"
+          className="flex flex-col items-center gap-1 text-[#FFFFFF]"
+        >
+          <span className="w-11 h-11 rounded-none bg-[#FFFFFF] text-[#111111] hover:bg-[#D7FF38] border border-[#111111] flex items-center justify-center transition">
+            <MessageSquare className="w-5 h-5" />
+          </span>
+          <span className="font-mono text-xs font-bold">{reel.comments?.length || 0}</span>
         </button>
 
         <button
@@ -187,16 +202,16 @@ const SingleReelCard: React.FC<SingleReelCardProps> = ({
           onClick={() => onFollow(reel.teacherId)}
           aria-label={isFollowing ? 'Unfollow teacher' : 'Follow teacher'}
           title={isOwnReel ? 'Cannot follow yourself' : isFollowing ? 'Following' : 'Follow'}
-          className="flex flex-col items-center gap-1 text-softwhite disabled:opacity-50"
+          className="flex flex-col items-center gap-1 text-[#FFFFFF] disabled:opacity-50"
         >
           <span
-            className={`w-11 h-11 rounded-full border-2 border-ink flex items-center justify-center shadow-brutal-sm transition ${
-              isFollowing ? 'bg-[#2F5D46] text-softwhite' : 'bg-softwhite text-ink hover:bg-sage'
+            className={`w-11 h-11 rounded-none border border-[#111111] flex items-center justify-center transition ${
+              isFollowing ? 'bg-[#D7FF38] text-[#111111]' : 'bg-[#FFFFFF] text-[#111111] hover:bg-[#D7FF38]'
             }`}
           >
             {isFollowing ? <UserCheck className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />}
           </span>
-          <span className="font-mono text-[10px] font-bold drop-shadow">
+          <span className="font-mono text-[10px] font-bold uppercase">
             {isFollowing ? 'Following' : 'Follow'}
           </span>
         </button>
@@ -205,28 +220,28 @@ const SingleReelCard: React.FC<SingleReelCardProps> = ({
           type="button"
           onClick={() => onShare(reel)}
           aria-label="Share reel"
-          className="flex flex-col items-center gap-1 text-softwhite"
+          className="flex flex-col items-center gap-1 text-[#FFFFFF]"
         >
-          <span className="w-11 h-11 rounded-full bg-softwhite text-ink hover:bg-mustard border-2 border-ink flex items-center justify-center shadow-brutal-sm transition">
+          <span className="w-11 h-11 rounded-none bg-[#FFFFFF] text-[#111111] hover:bg-[#D7FF38] border border-[#111111] flex items-center justify-center transition">
             <Share2 className="w-5 h-5" />
           </span>
-          <span className="font-mono text-[10px] font-bold drop-shadow">Share</span>
+          <span className="font-mono text-[10px] font-bold uppercase">Share</span>
         </button>
       </div>
 
       {/* Bottom Info & Action Overlay */}
-      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-ink via-ink/85 to-transparent p-4 pt-12 text-softwhite z-10 space-y-2.5">
+      <div className="absolute bottom-0 left-0 right-0 bg-[#111111]/90 border-t border-[#FFFFFF]/20 p-4 text-[#FFFFFF] z-10 space-y-2.5">
         <div className="flex items-center gap-2.5">
           <img
             src={reel.teacherAvatar}
             alt={reel.teacherName}
-            className="w-9 h-9 rounded-full border-2 border-softwhite object-cover"
+            className="w-9 h-9 rounded-none border border-[#D7FF38] object-cover grayscale"
           />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <span className="font-sans text-sm font-bold truncate">{reel.teacherName}</span>
               {reel.teacherVerified && (
-                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-[#DCFCE7] text-[#166534] rounded-full text-[9px] font-mono font-bold">
+                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-[#D7FF38] text-[#111111] rounded-none text-[9px] font-mono font-bold uppercase">
                   <ShieldCheck className="w-3 h-3" /> Verified
                 </span>
               )}
@@ -235,16 +250,16 @@ const SingleReelCard: React.FC<SingleReelCardProps> = ({
         </div>
 
         <div className="pr-14 space-y-1">
-          <h2 className="font-sans font-bold text-sm text-softwhite line-clamp-1">{reel.title}</h2>
-          <p className="font-sans text-xs text-softwhite/80 line-clamp-2">{reel.description}</p>
+          <h2 className="font-anton uppercase tracking-wide text-base text-[#FFFFFF] line-clamp-1">{reel.title}</h2>
+          <p className="font-sans text-xs text-[#E5E5E5] line-clamp-2">{reel.description}</p>
           <div className="flex flex-wrap gap-1 pt-0.5">
             {reel.skillTags.map((tag) => (
-              <span key={tag} className="px-2 py-0.5 bg-mustard text-ink rounded font-mono text-[10px] font-bold">
+              <span key={tag} className="px-2 py-0.5 bg-[#D7FF38] text-[#111111] rounded-none font-mono text-[10px] font-bold uppercase">
                 {tag}
               </span>
             ))}
             {reel.hashtags.map((h) => (
-              <span key={h} className="font-mono text-[11px] text-sage-light">
+              <span key={h} className="font-mono text-[11px] text-[#8655FF]">
                 {h}
               </span>
             ))}
@@ -254,7 +269,7 @@ const SingleReelCard: React.FC<SingleReelCardProps> = ({
         <div className="grid grid-cols-2 gap-2 pt-1">
           <Link
             to={`/teachers/${reel.teacherId}`}
-            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 min-h-[44px] bg-softwhite text-ink hover:bg-mustard border-2 border-ink rounded-xl font-mono text-[11px] font-bold uppercase transition"
+            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 min-h-[44px] bg-[#FFFFFF] text-[#111111] hover:bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-[11px] font-bold uppercase transition"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             VIEW PROFILE
@@ -262,7 +277,7 @@ const SingleReelCard: React.FC<SingleReelCardProps> = ({
           <button
             type="button"
             onClick={() => onBookDemo(reel.teacherId)}
-            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 min-h-[44px] bg-[#2F5D46] text-softwhite hover:bg-[#244A37] border-2 border-ink rounded-xl font-mono text-[11px] font-bold uppercase transition"
+            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 min-h-[44px] bg-[#8655FF] text-[#FFFFFF] hover:bg-[#FFFFFF] hover:text-[#111111] border border-[#111111] rounded-none font-mono text-[11px] font-bold uppercase transition"
           >
             <Calendar className="w-3.5 h-3.5" />
             BOOK A DEMO
@@ -284,6 +299,8 @@ export const ShowcaseFeedPage: React.FC = () => {
   const [muted, setMuted] = useState(true);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [shareReel, setShareReel] = useState<ReelItem | null>(null);
+  const [commentReel, setCommentReel] = useState<ReelItem | null>(null);
+  const [commentInput, setCommentInput] = useState('');
   const [demoTeacher, setDemoTeacher] = useState<TeacherDirectoryItem | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -392,19 +409,19 @@ export const ShowcaseFeedPage: React.FC = () => {
   const allTags = Array.from(new Set(storageService.getReels().flatMap((r) => r.skillTags)));
 
   return (
-    <div className="min-h-screen bg-cream py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#FFFFFF] py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#111111]">
           <div>
-            <span className="inline-block px-3 py-1 bg-mustard border-2 border-ink rounded-full font-mono text-xs font-bold uppercase shadow-brutal-sm mb-2">
-              Short Skill Videos
+            <span className="inline-block px-3 py-1 bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-[10px] font-bold uppercase tracking-widest text-[#111111] mb-2">
+              /01 SHORT SKILL VIDEOS
             </span>
-            <h1 className="font-bungee text-3xl sm:text-5xl text-ink tracking-tight">
-              TEACHER REELS
+            <h1 className="font-anton text-4xl sm:text-6xl uppercase text-[#111111] tracking-tight leading-none">
+              REELS
             </h1>
-            <p className="font-sans text-sm text-ink-muted">
-              Watch quick 60-second lessons, follow teachers, and book a free demo.
+            <p className="font-sans text-xs sm:text-sm text-[#888888] mt-1">
+              Watch quick lessons, like or comment, follow teachers, and book a free online demo.
             </p>
           </div>
 
@@ -420,14 +437,14 @@ export const ShowcaseFeedPage: React.FC = () => {
         </div>
 
         {/* Skill Filter Bar */}
-        <div className="bg-softwhite border-2 border-ink rounded-2xl p-3 shadow-brutal-sm flex items-center gap-2 overflow-x-auto">
+        <div className="bg-[#F7F7F7] border border-[#111111] rounded-none p-3 flex items-center gap-2 overflow-x-auto">
           <button
             type="button"
             onClick={() => setSelectedSkill('ALL')}
-            className={`px-3.5 py-2 min-h-[40px] rounded-xl font-mono text-xs font-bold uppercase shrink-0 border-2 transition ${
+            className={`px-3.5 py-2 min-h-[40px] rounded-none font-mono text-xs font-bold uppercase shrink-0 border transition ${
               selectedSkill === 'ALL'
-                ? 'bg-burgundy text-softwhite border-ink'
-                : 'bg-cream text-ink border-ink/30 hover:border-ink'
+                ? 'bg-[#111111] text-[#D7FF38] border-[#111111]'
+                : 'bg-[#FFFFFF] text-[#111111] border-[#E5E5E5] hover:border-[#111111]'
             }`}
           >
             All Skills
@@ -437,10 +454,10 @@ export const ShowcaseFeedPage: React.FC = () => {
               key={tag}
               type="button"
               onClick={() => setSelectedSkill(tag)}
-              className={`px-3.5 py-2 min-h-[40px] rounded-xl font-mono text-xs font-bold uppercase shrink-0 border-2 transition ${
+              className={`px-3.5 py-2 min-h-[40px] rounded-none font-mono text-xs font-bold uppercase shrink-0 border transition ${
                 selectedSkill === tag
-                  ? 'bg-terracotta text-softwhite border-ink'
-                  : 'bg-cream text-ink border-ink/30 hover:border-ink'
+                  ? 'bg-[#8655FF] text-[#FFFFFF] border-[#111111]'
+                  : 'bg-[#FFFFFF] text-[#111111] border-[#E5E5E5] hover:border-[#111111]'
               }`}
             >
               {tag}
@@ -450,12 +467,12 @@ export const ShowcaseFeedPage: React.FC = () => {
 
         {/* Feed Container */}
         {loading ? (
-          <div className="min-h-[420px] flex items-center justify-center">
-            <div className="w-10 h-10 border-4 border-ink border-t-mustard rounded-full animate-spin" />
+          <div className="min-h-[420px] flex items-center justify-center border border-[#E5E5E5] bg-[#F7F7F7]">
+            <div className="w-10 h-10 border-2 border-[#111111] border-t-[#8655FF] animate-spin" />
           </div>
         ) : reels.length === 0 ? (
           <EmptyState
-            icon={<Film className="w-6 h-6 text-burgundy" />}
+            icon={<Film className="w-6 h-6 text-[#8655FF]" />}
             title="No reels for this skill yet."
             description="Try viewing all skills or check back soon for new teacher videos."
             actionLabel="Show All Reels"
@@ -475,6 +492,7 @@ export const ShowcaseFeedPage: React.FC = () => {
                   muted={muted}
                   onToggleMute={() => setMuted((m) => !m)}
                   onLike={handleLike}
+                  onOpenComments={(r) => setCommentReel(r)}
                   onFollow={handleFollow}
                   onShare={(r) => setShareReel(r)}
                   onBookDemo={handleBookDemo}
@@ -491,15 +509,15 @@ export const ShowcaseFeedPage: React.FC = () => {
                 type="button"
                 aria-label="Previous reel"
                 onClick={() => scrollStep(-1)}
-                className="p-3 bg-softwhite hover:bg-mustard border-2 border-ink rounded-xl shadow-brutal-sm"
+                className="p-3 bg-[#FFFFFF] hover:bg-[#D7FF38] border border-[#111111] rounded-none transition"
               >
-                <ChevronUp className="w-5 h-5" />
+                <ChevronUp className="w-5 h-5 text-[#111111]" />
               </button>
               <button
                 type="button"
                 aria-label="Next reel"
                 onClick={() => scrollStep(1)}
-                className="p-3 bg-softwhite hover:bg-mustard border-2 border-ink rounded-xl shadow-brutal-sm"
+                className="p-3 bg-[#FFFFFF] hover:bg-[#8655FF] hover:text-[#FFFFFF] border border-[#111111] rounded-none transition"
               >
                 <ChevronDown className="w-5 h-5" />
               </button>
@@ -519,24 +537,24 @@ export const ShowcaseFeedPage: React.FC = () => {
 
       {/* Share Mini Panel */}
       {shareReel && (
-        <div className="fixed inset-0 z-50 bg-ink/70 flex items-center justify-center p-4" onClick={() => setShareReel(null)}>
+        <div className="fixed inset-0 z-50 bg-[#111111]/75 flex items-center justify-center p-4" onClick={() => setShareReel(null)}>
           <div
-            className="bg-softwhite border-2 border-ink rounded-2xl p-5 max-w-sm w-full shadow-brutal-xl space-y-4"
+            className="bg-[#FFFFFF] border border-[#111111] rounded-none p-5 max-w-sm w-full space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-base text-ink">Share Reel</h3>
+              <h3 className="font-anton uppercase text-xl text-[#111111]">SHARE REEL</h3>
               <button type="button" onClick={() => setShareReel(null)} aria-label="Close share dialog">
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 text-[#111111]" />
               </button>
             </div>
-            <p className="font-sans text-xs text-ink-muted">{shareReel.title}</p>
+            <p className="font-sans text-xs text-[#888888]">{shareReel.title}</p>
             <div className="flex gap-2">
               <input
                 type="text"
                 readOnly
                 value={`https://skillsync.demo/reels/${shareReel.id}`}
-                className="flex-1 px-3 py-2 bg-cream border border-ink rounded-lg font-mono text-xs"
+                className="flex-1 px-3 py-2 bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs"
               />
               <Button
                 type="button"
@@ -551,6 +569,79 @@ export const ShowcaseFeedPage: React.FC = () => {
                 Copy link
               </Button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Comments Drawer Modal */}
+      {commentReel && (
+        <div
+          className="fixed inset-0 z-50 bg-[#111111]/75 flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => setCommentReel(null)}
+        >
+          <div
+            className="bg-[#FFFFFF] border border-[#111111] rounded-none p-5 max-w-md w-full space-y-4 max-h-[80vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+              <div>
+                <h3 className="font-anton uppercase text-xl text-[#111111]">
+                  COMMENTS ({(reels.find((r) => r.id === commentReel.id)?.comments || []).length})
+                </h3>
+                <p className="font-mono text-xs text-[#888888] truncate">{commentReel.title}</p>
+              </div>
+              <button type="button" onClick={() => setCommentReel(null)} aria-label="Close comments">
+                <X className="w-5 h-5 text-[#111111]" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
+              {(reels.find((r) => r.id === commentReel.id)?.comments || []).length === 0 ? (
+                <p className="font-sans text-sm text-[#888888] text-center py-6">
+                  No comments yet. Share a question or note below.
+                </p>
+              ) : (
+                (reels.find((r) => r.id === commentReel.id)?.comments || []).map((c) => (
+                  <div key={c.id} className="p-3 bg-[#F7F7F7] border border-[#E5E5E5] rounded-none space-y-1">
+                    <div className="flex items-center justify-between text-xs font-mono">
+                      <span className="font-bold text-[#111111]">{c.authorName}</span>
+                      <span className="px-2 py-0.5 rounded-none bg-[#D7FF38] border border-[#111111] text-[10px] font-bold uppercase text-[#111111]">
+                        {c.authorRole}
+                      </span>
+                    </div>
+                    <p className="font-sans text-xs text-[#111111]">{c.text}</p>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!user) {
+                  showToast('Please log in to comment', 'info');
+                  navigate('/login');
+                  return;
+                }
+                if (!commentInput.trim()) return;
+                storageService.addReelComment(commentReel.id, user.id, commentInput);
+                setCommentInput('');
+                loadReels();
+                showToast('Comment posted', 'success');
+              }}
+              className="flex gap-2 pt-2 border-t border-[#E5E5E5]"
+            >
+              <input
+                type="text"
+                value={commentInput}
+                onChange={(e) => setCommentInput(e.target.value)}
+                placeholder={user ? 'Write a comment...' : 'Log in to comment'}
+                className="flex-1 px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
+              />
+              <Button type="submit" variant="primary" size="sm" icon={<Send className="w-4 h-4" />}>
+                Post
+              </Button>
+            </form>
           </div>
         </div>
       )}

@@ -36,92 +36,94 @@ export const CourseFilters: React.FC<CourseFiltersProps> = ({
   onReset,
 }) => {
   return (
-    <div className="bg-gallery-canvas p-5 border-2 border-charcoal shadow-brutal space-y-6">
+    <div className="bg-[#FFFFFF] p-5 border border-[#111111] space-y-6 rounded-none">
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b-2 border-charcoal">
-        <div className="flex items-center gap-2 font-display font-black text-forest text-sm uppercase tracking-wider">
-          <SlidersHorizontal className="w-4 h-4 text-tangerine" /> Curatorial Filter
+      <div className="flex items-center justify-between pb-3 border-b border-[#E5E5E5]">
+        <div className="flex items-center gap-2 font-mono font-bold text-[#111111] text-xs uppercase tracking-widest">
+          <SlidersHorizontal className="w-3.5 h-3.5 text-[#8655FF]" /> FILTERS // INDEX
         </div>
         <button
           onClick={onReset}
-          className="font-mono text-[10px] uppercase font-bold text-charcoal/70 hover:text-tangerine flex items-center gap-1 transition"
+          className="font-mono text-[10px] uppercase font-bold text-[#888888] hover:text-[#8655FF] flex items-center gap-1 transition"
         >
-          <RotateCcw className="w-3 h-3" /> Clear
+          <RotateCcw className="w-3 h-3" /> CLEAR
         </button>
       </div>
 
-      {/* Sort By Curator Order */}
+      {/* Sort */}
       <div>
-        <label className="block font-mono text-[10px] font-bold text-charcoal uppercase tracking-widest mb-1.5">
-          Curator Order
+        <label className="block font-mono text-[10px] font-bold text-[#888888] uppercase tracking-widest mb-1.5">
+          SORT ORDER
         </label>
         <select
           value={sort}
           onChange={(e) => onSortChange(e.target.value)}
-          className="w-full font-mono text-xs font-bold border-2 border-charcoal p-2.5 bg-gallery text-charcoal outline-none shadow-brutal-sm focus:bg-acid transition"
+          className="w-full font-mono text-xs font-bold border border-[#E5E5E5] focus:border-[#111111] p-2.5 bg-[#F7F7F7] text-[#111111] outline-none rounded-none transition"
         >
-          <option value="popular">Most Acquired (Popular)</option>
-          <option value="rating">Highest Critical Rating</option>
-          <option value="newest">Fresh Studio Drops (New)</option>
-          <option value="price_asc">Acquisition: Low to High</option>
-          <option value="price_desc">Acquisition: High to Low</option>
+          <option value="popular">MOST POPULAR</option>
+          <option value="rating">HIGHEST RATED</option>
+          <option value="newest">NEWEST DROPS</option>
+          <option value="price_asc">PRICE: LOW TO HIGH</option>
+          <option value="price_desc">PRICE: HIGH TO LOW</option>
         </select>
       </div>
 
-      {/* Gallery Wings / Mediums */}
+      {/* Categories */}
       <div>
-        <label className="block font-mono text-[10px] font-bold text-charcoal uppercase tracking-widest mb-1.5">
-          Artistic Medium / Wing
+        <label className="block font-mono text-[10px] font-bold text-[#888888] uppercase tracking-widest mb-1.5">
+          SKILL CATEGORY
         </label>
         <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
           <button
             onClick={() => onSelectCategory('')}
-            className={`w-full text-left px-3 py-1.5 font-mono text-xs uppercase font-bold transition border border-transparent ${
+            className={`w-full text-left px-3 py-2 font-mono text-[11px] uppercase font-bold transition border ${
               selectedCategory === ''
-                ? 'bg-acid text-charcoal border-charcoal shadow-brutal-sm'
-                : 'text-charcoal hover:bg-gallery-mat'
+                ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                : 'bg-[#FFFFFF] text-[#111111] border-transparent hover:bg-[#F7F7F7] hover:border-[#E5E5E5]'
             }`}
           >
-            All Gallery Wings
+            ALL CATEGORIES
           </button>
           {categories.map((cat) => (
             <button
               key={cat._id}
               onClick={() => onSelectCategory(cat._id)}
-              className={`w-full text-left px-3 py-1.5 font-mono text-xs uppercase font-bold transition border border-transparent flex items-center justify-between ${
+              className={`w-full text-left px-3 py-2 font-mono text-[11px] uppercase font-bold transition border flex items-center justify-between ${
                 selectedCategory === cat._id
-                  ? 'bg-acid text-charcoal border-charcoal shadow-brutal-sm'
-                  : 'text-charcoal/80 hover:bg-gallery-mat'
+                  ? 'bg-[#8655FF] text-[#FFFFFF] border-[#111111]'
+                  : 'bg-[#FFFFFF] text-[#111111] border-transparent hover:bg-[#F7F7F7] hover:border-[#E5E5E5]'
               }`}
             >
               <span className="truncate">{cat.name}</span>
               {cat.courseCount !== undefined && (
-                <span className="text-[10px] text-charcoal/50">#{cat.courseCount}</span>
+                <span className={`text-[10px] ${selectedCategory === cat._id ? 'text-[#D7FF38]' : 'text-[#888888]'}`}>
+                  [{cat.courseCount}]
+                </span>
               )}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Mastery Level */}
+      {/* Difficulty */}
       <div>
-        <label className="block font-mono text-[10px] font-bold text-charcoal uppercase tracking-widest mb-1.5">
-          Atelier Level
+        <label className="block font-mono text-[10px] font-bold text-[#888888] uppercase tracking-widest mb-1.5">
+          SKILL LEVEL
         </label>
         <div className="grid grid-cols-2 gap-1.5">
           {[
             { id: 'all', label: 'All Levels' },
-            { id: 'beginner', label: 'Apprentice' },
-            { id: 'intermediate', label: 'Practitioner' },
-            { id: 'advanced', label: 'Master' },
+            { id: 'beginner', label: 'Beginner' },
+            { id: 'intermediate', label: 'Intermediate' },
+            { id: 'advanced', label: 'Advanced' },
           ].map((item) => (
             <button
               key={item.id}
               onClick={() => onDifficultyChange(item.id)}
-              className={`py-1.5 px-2 font-mono text-[10px] uppercase font-bold border transition ${
+              className={`py-2 px-2 font-mono text-[10px] uppercase font-bold border transition rounded-none ${
                 difficulty === item.id
-                  ? 'bg-tangerine text-white border-charcoal shadow-brutal-sm'
-                  : 'bg-gallery border-charcoal/30 text-charcoal hover:border-charcoal'
+                  ? 'bg-[#111111] text-[#D7FF38] border-[#111111]'
+                  : 'bg-[#F7F7F7] border-[#E5E5E5] text-[#111111] hover:border-[#111111]'
               }`}
             >
               {item.label}
@@ -130,10 +132,10 @@ export const CourseFilters: React.FC<CourseFiltersProps> = ({
         </div>
       </div>
 
-      {/* Acquisition Price Range */}
+      {/* Price Range */}
       <div>
-        <label className="block font-mono text-[10px] font-bold text-charcoal uppercase tracking-widest mb-1.5">
-          Acquisition Range (₹)
+        <label className="block font-mono text-[10px] font-bold text-[#888888] uppercase tracking-widest mb-1.5">
+          PRICE RANGE (₹)
         </label>
         <div className="flex items-center gap-2">
           <input
@@ -141,15 +143,15 @@ export const CourseFilters: React.FC<CourseFiltersProps> = ({
             placeholder="Min"
             value={minPrice}
             onChange={(e) => onMinPriceChange(e.target.value)}
-            className="w-full font-mono text-xs font-bold border-2 border-charcoal p-2 bg-gallery text-charcoal outline-none shadow-brutal-sm"
+            className="w-full font-mono text-xs font-bold border border-[#E5E5E5] focus:border-[#111111] p-2 bg-[#F7F7F7] text-[#111111] outline-none rounded-none"
           />
-          <span className="font-mono font-bold text-charcoal">—</span>
+          <span className="font-mono font-bold text-[#888888]">—</span>
           <input
             type="number"
             placeholder="Max"
             value={maxPrice}
             onChange={(e) => onMaxPriceChange(e.target.value)}
-            className="w-full font-mono text-xs font-bold border-2 border-charcoal p-2 bg-gallery text-charcoal outline-none shadow-brutal-sm"
+            className="w-full font-mono text-xs font-bold border border-[#E5E5E5] focus:border-[#111111] p-2 bg-[#F7F7F7] text-[#111111] outline-none rounded-none"
           />
         </div>
       </div>

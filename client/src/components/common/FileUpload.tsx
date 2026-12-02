@@ -176,31 +176,31 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           }}
           onDragLeave={() => setDragging(false)}
           onDrop={handleDrop}
-          className={`border-2 border-dashed rounded-xl text-center cursor-pointer transition flex flex-col items-center justify-center gap-2 ${
+          className={`border border-dashed rounded-none text-center cursor-pointer transition flex flex-col items-center justify-center gap-2 ${
             compact ? 'p-4' : 'p-6'
           } ${
             dragging
-              ? 'border-burgundy bg-mustard/20'
+              ? 'border-[#8655FF] bg-[#D7FF38]/20'
               : displayError
-              ? 'border-red-600 bg-red-50/40'
-              : 'border-ink/40 bg-cream/60 hover:border-ink hover:bg-cream'
+              ? 'border-[#111111] bg-[#D7FF38]/30'
+              : 'border-[#111111]/40 bg-[#F7F7F7] hover:border-[#111111] hover:bg-[#FFFFFF]'
           }`}
         >
-          <Upload className="w-6 h-6 text-burgundy" aria-hidden="true" />
-          <p className="font-mono text-xs font-bold text-ink">
+          <Upload className="w-6 h-6 text-[#8655FF]" aria-hidden="true" />
+          <p className="font-mono text-xs font-bold uppercase text-[#111111]">
             {checking ? 'Checking file...' : 'Drop file here or click to browse'}
           </p>
-          <p className="font-sans text-xs text-ink-muted">
+          <p className="font-mono text-[10px] uppercase text-[#888888]">
             {allowedExtensionsLabel} • Max {maxSizeMB} MB
             {maxDurationSeconds ? ` • Max ${maxDurationSeconds}s` : ''}
           </p>
         </div>
       ) : (
-        <div className="bg-cream border-2 border-ink rounded-xl p-3.5 space-y-3">
+        <div className="bg-[#F7F7F7] border border-[#111111] rounded-none p-3.5 space-y-3">
           {/* Preview Area */}
           {previewUrl ? (
             isImage ? (
-              <div className="relative rounded-lg overflow-hidden border border-ink bg-softwhite max-h-48 flex items-center justify-center">
+              <div className="relative rounded-none overflow-hidden border border-[#111111] bg-[#FFFFFF] max-h-48 flex items-center justify-center">
                 <img
                   src={previewUrl}
                   alt={value.fileName}
@@ -208,7 +208,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                 />
               </div>
             ) : isVideo ? (
-              <div className="relative rounded-lg overflow-hidden border border-ink bg-ink">
+              <div className="relative rounded-none overflow-hidden border border-[#111111] bg-[#111111]">
                 <video
                   src={previewUrl}
                   controls
@@ -216,28 +216,28 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                 />
               </div>
             ) : (
-              <div className="flex items-center gap-3 p-3 bg-softwhite border border-ink rounded-lg">
-                <FileText className="w-6 h-6 text-burgundy shrink-0" />
+              <div className="flex items-center gap-3 p-3 bg-[#FFFFFF] border border-[#111111] rounded-none">
+                <FileText className="w-6 h-6 text-[#8655FF] shrink-0" />
                 <div className="min-w-0">
-                  <p className="font-mono text-xs font-bold text-ink truncate">{value.fileName}</p>
-                  <p className="font-sans text-xs text-ink-muted">
+                  <p className="font-mono text-xs font-bold text-[#111111] truncate">{value.fileName}</p>
+                  <p className="font-mono text-[11px] text-[#888888]">
                     {(value.fileSize / 1024 / 1024).toFixed(2)} MB • Ready for preview
                   </p>
                 </div>
               </div>
             )
           ) : (
-            <div className="flex items-start gap-3 p-3 bg-mustard/20 border border-ink rounded-lg">
+            <div className="flex items-start gap-3 p-3 bg-[#D7FF38]/30 border border-[#111111] rounded-none">
               {isImage ? (
-                <ImageIcon className="w-5 h-5 text-burgundy shrink-0 mt-0.5" />
+                <ImageIcon className="w-5 h-5 text-[#111111] shrink-0 mt-0.5" />
               ) : isVideo ? (
-                <Film className="w-5 h-5 text-burgundy shrink-0 mt-0.5" />
+                <Film className="w-5 h-5 text-[#111111] shrink-0 mt-0.5" />
               ) : (
-                <FileText className="w-5 h-5 text-burgundy shrink-0 mt-0.5" />
+                <FileText className="w-5 h-5 text-[#111111] shrink-0 mt-0.5" />
               )}
               <div className="text-left min-w-0">
-                <p className="font-mono text-xs font-bold text-ink truncate">{value.fileName}</p>
-                <p className="font-sans text-xs text-ink/80">
+                <p className="font-mono text-xs font-bold text-[#111111] truncate">{value.fileName}</p>
+                <p className="font-sans text-xs text-[#888888]">
                   Preview not available after refresh. Please upload again.
                 </p>
               </div>
@@ -246,14 +246,14 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
           {/* Meta & Actions */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span className="font-mono text-xs text-ink-muted truncate max-w-[200px]">
+            <span className="font-mono text-xs text-[#888888] truncate max-w-[200px]">
               {value.fileName}
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => inputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] bg-softwhite hover:bg-mustard border border-ink rounded-lg font-mono text-xs font-bold text-ink transition"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] bg-[#FFFFFF] hover:bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase text-[#111111] transition"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 Replace
@@ -261,7 +261,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
               <button
                 type="button"
                 onClick={handleRemove}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] bg-red-50 hover:bg-red-100 border border-red-700 rounded-lg font-mono text-xs font-bold text-red-800 transition"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] bg-[#111111] hover:bg-[#8655FF] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase text-[#FFFFFF] transition"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Remove
@@ -272,11 +272,11 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       )}
 
       {helperText && !displayError && (
-        <p className="font-sans text-xs text-ink-muted">{helperText}</p>
+        <p className="font-sans text-xs text-[#888888]">{helperText}</p>
       )}
 
       {displayError && (
-        <p role="alert" className="font-sans text-xs font-semibold text-red-700 flex items-center gap-1.5">
+        <p role="alert" className="font-mono text-xs font-bold text-[#111111] bg-[#D7FF38] border border-[#111111] px-2.5 py-1.5 flex items-center gap-1.5">
           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
           <span>{displayError}</span>
         </p>

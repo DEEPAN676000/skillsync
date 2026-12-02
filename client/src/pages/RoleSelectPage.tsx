@@ -2,215 +2,30 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
 import { useToast } from '../context/ToastContext.js';
-import API from '../services/api.js';
-import { Course, TeacherProfile } from '../types/index.js';
+import { CyberCubeHero } from '../components/home/CyberCubeHero.js';
 import {
-  Sparkles,
-  ArrowRight,
-  GraduationCap,
-  Compass,
-  Paintbrush,
-  CheckCircle,
-  Video,
-  ShieldCheck,
-  Zap,
-  LogIn,
-  Flame,
-  Star,
-  Palette,
-  Users,
-  Award,
-  BookOpen,
-  Clock,
-  TrendingUp,
+  ArrowUpRight,
+  Box,
+  Grid,
   Layers,
-  Globe,
-  Camera,
-  Music,
-  Code,
-  Utensils,
-  Activity,
-  Heart,
-  MessageCircle,
+  Crosshair,
+  Cpu,
+  Scan,
+  Radio,
+  Video,
+  BookOpen,
+  Users,
 } from 'lucide-react';
-
-// --- CUSTOM HANDMADE & SCRAPBOOK SVGs ---
-
-const DoodleArrowLeft: React.FC<{ className?: string }> = ({ className = 'w-16 h-16' }) => (
-  <svg viewBox="0 0 120 70" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-    <path
-      d="M110 55 C80 65, 45 45, 15 25 M15 25 L35 15 M15 25 L30 40"
-      stroke="currentColor"
-      strokeWidth="3.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const DoodleArrowRight: React.FC<{ className?: string }> = ({ className = 'w-16 h-16' }) => (
-  <svg viewBox="0 0 120 70" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-    <path
-      d="M10 55 C40 65, 75 45, 105 25 M105 25 L85 15 M105 25 L90 40"
-      stroke="currentColor"
-      strokeWidth="3.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const DoodleCrown: React.FC<{ className?: string }> = ({ className = 'w-10 h-7' }) => (
-  <svg viewBox="0 0 80 50" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-    <path
-      d="M8 42 L16 12 L38 32 L62 10 L72 42 Z"
-      fill="currentColor"
-      stroke="#292523"
-      strokeWidth="3"
-      strokeLinejoin="round"
-    />
-    <circle cx="16" cy="10" r="4" fill="#D98778" stroke="#292523" strokeWidth="2" />
-    <circle cx="38" cy="28" r="4" fill="#A9B99C" stroke="#292523" strokeWidth="2" />
-    <circle cx="62" cy="8" r="4" fill="#E9C66D" stroke="#292523" strokeWidth="2" />
-  </svg>
-);
-
-const DoodleStar: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
-  <svg viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-    <path
-      d="M25 4 L30 18 L45 20 L34 30 L38 45 L25 36 L12 45 L16 30 L5 20 L20 18 Z"
-      fill="currentColor"
-      stroke="#292523"
-      strokeWidth="2.5"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const DoodleScribble: React.FC<{ className?: string }> = ({ className = 'w-48 h-8' }) => (
-  <svg viewBox="0 0 200 30" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-    <path
-      d="M5 20 Q 30 5, 55 22 T 105 18 T 155 24 T 195 10"
-      stroke="currentColor"
-      strokeWidth="4"
-      strokeLinecap="round"
-    />
-  </svg>
-);
-
-// Botanical leaf doodle for scrapbook style
-const BotanicalLeaf: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
-  <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-    <path
-      d="M5 35 Q 20 20, 35 5 Q 35 25, 20 30 Z"
-      fill="#A9B99C"
-      stroke="#292523"
-      strokeWidth="2"
-    />
-    <path d="M5 35 Q 18 22, 35 5" stroke="#292523" strokeWidth="2" />
-  </svg>
-);
-
-// Unique Scrapbook Illustration: LEARNER (Sage Green & Mustard Motif)
-const LearningIllustration: React.FC = () => (
-  <div className="relative w-full h-44 sm:h-52 bg-gingham-sage border-2 border-ink rounded-xl overflow-hidden flex items-center justify-center p-4">
-    {/* Floating Washi Stamps */}
-    <div className="absolute top-3 left-4 bg-sage text-ink border border-ink font-mono text-[10px] font-bold px-2 py-0.5 shadow-brutal-sm -rotate-3 flex items-center gap-1">
-      <BotanicalLeaf className="w-3 h-3 text-ink" /> APPRENTICE NOTEBOOK
-    </div>
-    <div className="absolute bottom-3 right-4 bg-mustard text-ink border border-ink font-mono text-[10px] font-bold px-2 py-0.5 shadow-brutal-sm rotate-2 flex items-center gap-1">
-      <Sparkles className="w-3 h-3 text-burgundy" /> FREE DEMO INCLUDED
-    </div>
-
-    {/* Center Scrapbook Composition */}
-    <div className="relative z-10 flex items-center gap-4">
-      {/* Journal with ruled paper lines */}
-      <div className="w-26 h-30 sm:w-30 sm:h-34 bg-softwhite border-2 border-ink rounded-lg shadow-brutal p-3 flex flex-col justify-between -rotate-2 hover:rotate-0 transition-transform">
-        <div className="flex items-center justify-between border-b border-ink/20 pb-1.5">
-          <span className="font-mono text-[9px] uppercase font-bold text-ink-muted">STUDY NOTES</span>
-          <div className="flex gap-1">
-            <span className="w-2 h-2 rounded-full bg-sage inline-block" />
-            <span className="w-2 h-2 rounded-full bg-mustard inline-block" />
-          </div>
-        </div>
-        <div className="space-y-1.5 py-1">
-          <div className="h-1.5 w-4/5 bg-sage/40 rounded" />
-          <div className="h-1.5 w-full bg-ink/15 rounded" />
-          <div className="h-1.5 w-3/5 bg-mustard/60 rounded" />
-          <div className="h-1.5 w-2/3 bg-ink/15 rounded" />
-        </div>
-        <div className="bg-sage text-ink font-mono text-[9px] font-bold text-center py-1 rounded border border-ink">
-          PRACTICE & LEARN
-        </div>
-      </div>
-
-      {/* Accompanying icons */}
-      <div className="flex flex-col gap-2.5">
-        <div className="w-11 h-11 rounded-lg bg-mustard border-2 border-ink shadow-brutal-sm flex items-center justify-center rotate-3">
-          <Palette className="w-5 h-5 text-ink" />
-        </div>
-        <div className="w-11 h-11 rounded-lg bg-softwhite border-2 border-ink shadow-brutal-sm flex items-center justify-center -rotate-3 text-burgundy">
-          <Music className="w-5 h-5 text-burgundy" />
-        </div>
-      </div>
-    </div>
-  </div>
-);
-
-// Unique Scrapbook Illustration: TEACHER (Terracotta & Burgundy Motif)
-const TeachingIllustration: React.FC = () => (
-  <div className="relative w-full h-44 sm:h-52 bg-gingham-terracotta border-2 border-ink rounded-xl overflow-hidden flex items-center justify-center p-4">
-    {/* Floating Elements */}
-    <div className="absolute top-3 right-4 bg-terracotta text-softwhite border border-ink font-mono text-[10px] font-bold px-2 py-0.5 shadow-brutal-sm rotate-2">
-      MASTER ATELIER
-    </div>
-    <div className="absolute bottom-3 left-4 bg-burgundy text-softwhite border border-ink font-mono text-[10px] font-bold px-2 py-0.5 shadow-brutal-sm -rotate-2 flex items-center gap-1">
-      <Award className="w-3 h-3 text-mustard" /> VERIFIED STUDIO
-    </div>
-
-    {/* Center Art Graphic */}
-    <div className="relative z-10 flex items-center gap-4">
-      {/* Artist Easel / Monograph Frame */}
-      <div className="w-26 h-30 sm:w-30 sm:h-34 bg-burgundy text-softwhite border-2 border-ink rounded-lg shadow-brutal p-3 flex flex-col justify-between rotate-2 hover:rotate-0 transition-transform">
-        <div className="flex items-center justify-between border-b border-softwhite/20 pb-1.5">
-          <span className="font-mono text-[9px] text-mustard font-bold uppercase">LIVE SESSION</span>
-          <span className="w-2 h-2 rounded-full bg-mustard animate-pulse inline-block" />
-        </div>
-        <div className="flex flex-col items-center justify-center py-1 space-y-1">
-          <GraduationCap className="w-7 h-7 text-mustard" />
-          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-softwhite">INSTRUCTOR</span>
-        </div>
-        <div className="bg-terracotta text-softwhite font-mono text-[9px] font-bold text-center py-1 rounded border border-ink">
-          SHARE YOUR TALENT
-        </div>
-      </div>
-
-      {/* Tool icons */}
-      <div className="flex flex-col gap-2.5">
-        <div className="w-11 h-11 rounded-lg bg-terracotta border-2 border-ink shadow-brutal-sm flex items-center justify-center -rotate-3 text-softwhite">
-          <Video className="w-5 h-5 text-softwhite" />
-        </div>
-        <div className="w-11 h-11 rounded-lg bg-softwhite border-2 border-ink shadow-brutal-sm flex items-center justify-center rotate-3 text-burgundy">
-          <Paintbrush className="w-5 h-5 text-burgundy" />
-        </div>
-      </div>
-    </div>
-  </div>
-);
 
 export const RoleSelectPage: React.FC = () => {
   const { user, activeRole, switchRole } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [teachers, setTeachers] = useState<TeacherProfile[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
 
   const viewingEntryExplicitly = searchParams.get('view') === 'entry';
 
-  // If already logged in and not returning via logo, skip entry page and open last used dashboard
   useEffect(() => {
     if (user && !viewingEntryExplicitly) {
       navigate(activeRole === 'teacher' ? '/dashboard/teacher' : '/dashboard/learner', {
@@ -231,643 +46,410 @@ export const RoleSelectPage: React.FC = () => {
     if (hasProfile) {
       switchRole(targetRole);
       showToast(
-        targetRole === 'teacher' ? 'Opened Teacher dashboard' : 'Opened Learner dashboard',
+        targetRole === 'teacher' ? 'OPENED TEACHER CONSOLE' : 'OPENED LEARNER DASHBOARD',
         'success'
       );
       navigate(targetRole === 'teacher' ? '/dashboard/teacher' : '/dashboard/learner');
     } else {
-      // Logged-in user adding second role: go directly to role profile form with details & KYC carried over
       navigate(targetRole === 'learner' ? '/register/learner' : '/register/teacher');
     }
   };
 
-  useEffect(() => {
-    const fetchExhibits = async () => {
-      try {
-        const [cRes, tRes] = await Promise.all([
-          API.get('/courses?limit=3'),
-          API.get('/teachers?limit=3'),
-        ]);
-        if (cRes.data.success) setCourses(cRes.data.data);
-        if (tRes.data.success) setTeachers(tRes.data.data);
-      } catch (err) {
-        console.warn('Using resilient local exhibition data:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchExhibits();
-  }, []);
+  const handleSubscribeNewsletter = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim() || !newsletterEmail.includes('@')) {
+      showToast('ENTER A VALID EMAIL', 'error');
+      return;
+    }
+    showToast('SUBSCRIBED TO SKILLSYNC SIGNAL', 'success');
+    setNewsletterEmail('');
+  };
 
-  // Popular skills with controlled fixed palette pills
-  const popularSkills = [
-    { name: 'Classical Violin & Bowing', tag: 'Music', icon: Music, color: 'bg-sage text-ink' },
-    { name: 'Watercolor & Gouache Painting', tag: 'Art', icon: Palette, color: 'bg-terracotta text-softwhite' },
-    { name: 'Full-Stack Web Development', tag: 'Coding', icon: Code, color: 'bg-mustard text-ink' },
-    { name: 'Artisan Baking & Sourdough', tag: 'Cooking', icon: Utensils, color: 'bg-cream-dark text-ink' },
-    { name: 'Contemporary & Jazz Dance', tag: 'Dance', icon: Activity, color: 'bg-sage text-ink' },
-    { name: 'Street Art & Mural Lettering', tag: 'Art', icon: Paintbrush, color: 'bg-burgundy text-softwhite' },
-    { name: 'Studio Portrait Photography', tag: 'Photo', icon: Camera, color: 'bg-terracotta text-softwhite' },
-    { name: 'Ceramics & Pottery Throwing', tag: 'Craft', icon: Flame, color: 'bg-mustard text-ink' },
+  const stepsFiveCols = [
+    {
+      num: '01',
+      title: 'DISCOVER SKILLS',
+      desc: 'Explore music, visual arts, coding, design, and cooking tracks.',
+      meta: 'MODE: ONLINE ONLY',
+      icon: Box,
+    },
+    {
+      num: '02',
+      title: 'FIND TEACHERS',
+      desc: 'Filter instructors by rating, fee, language, and years of experience.',
+      meta: 'VERIFIED_ROSTER',
+      icon: Grid,
+    },
+    {
+      num: '03',
+      title: 'WATCH DEMOS',
+      desc: 'Watch 60-second skill reels and book one free online demo class.',
+      meta: 'DEMO_FEE: ₹0',
+      icon: Layers,
+    },
+    {
+      num: '04',
+      title: 'LEARN LIVE',
+      desc: 'Join real-time online video classes and subscribe monthly only if satisfied.',
+      meta: '1-ON-1 + GROUP',
+      icon: Crosshair,
+    },
+    {
+      num: '05',
+      title: 'SHARE KNOWLEDGE',
+      desc: 'Register as a teacher, upload certificates, host demos, and earn monthly.',
+      meta: 'DUAL_ROLE READY',
+      icon: Cpu,
+    },
   ];
 
-  // Studio Achievement metrics with fixed palette
-  const achievements = [
-    { count: '450+', label: 'Skills Shared', sub: 'Across 9 categories', badgeBg: 'bg-mustard text-ink' },
-    { count: '1,280+', label: 'Classes Completed', sub: 'Hands-on sessions', badgeBg: 'bg-terracotta text-softwhite' },
-    { count: '8,500+', label: 'Active Learners', sub: 'Students & apprentices', badgeBg: 'bg-sage text-ink' },
-    { count: '180+', label: 'Verified Teachers', sub: 'Experienced instructors', badgeBg: 'bg-burgundy text-softwhite' },
-    { count: '95+', label: 'Specialist Topics', sub: 'Music, code & art', badgeBg: 'bg-mustard text-ink' },
+  const galleryCards = [
+    {
+      title: 'POPULAR TEACHERS',
+      category: '1-ON-1 INSTRUCTORS',
+      desc: 'Compare verified profiles, ratings, and free demo availability.',
+      to: '/teachers',
+      tag: 'SYS_DIR // 01',
+      icon: Users,
+      visual: 'grid',
+    },
+    {
+      title: 'TRENDING REELS',
+      category: 'SHORT VIDEO DEMOS',
+      desc: 'Watch bite-sized skill tips, like videos, and comment directly.',
+      to: '/showcase',
+      tag: 'REEL_STREAM // 02',
+      icon: Video,
+      visual: 'waves',
+    },
+    {
+      title: 'LIVE CLASSES',
+      category: 'ONLINE WORKSHOPS',
+      desc: 'Join scheduled real-time Q&A classes hosted by teachers.',
+      to: '/live',
+      tag: 'LIVE_ROOM // 03',
+      icon: Radio,
+      visual: 'pulse',
+    },
+    {
+      title: 'FEATURED COURSES',
+      category: 'STRUCTURED LESSONS',
+      desc: 'Browse organized lessons and start with a free online demo.',
+      to: '/explore',
+      tag: 'CURRICULUM // 04',
+      icon: BookOpen,
+      visual: 'orbit',
+    },
   ];
 
-  // Community Quotes
-  const communityQuotes = [
-    {
-      author: 'Maya Lin',
-      role: 'Violin Learner',
-      quote: 'The free demo class gave me the confidence to start learning again. The 1-on-1 feedback was friendly, clear and thorough.',
-      tag: 'Learner Experience',
-    },
-    {
-      author: 'Elena Rostova',
-      role: 'Master Violinist & Instructor',
-      quote: 'SkillSync gives me the freedom to mentor passionate students from anywhere in the world while setting my own atelier schedule.',
-      tag: 'Teacher Perspective',
-    },
-    {
-      author: 'Kiran Patel',
-      role: 'Full-Stack Student',
-      quote: 'Direct mentorship with working professionals helped me build my portfolio faster than any standard online tutorial course.',
-      tag: 'Student Review',
-    },
+  const platformMetrics = [
+    { label: 'ACTIVE TEACHERS', value: '180+ ONLINE', pct: 84 },
+    { label: 'AVAILABLE COURSES', value: '450+ MODULES', pct: 74 },
+    { label: 'LIVE SESSIONS', value: '32 / WEEK', pct: 64 },
+    { label: 'PLATFORM STATUS', value: 'ONLINE ONLY', pct: 100 },
+  ];
+
+  const techArchitectureLabels = [
+    'ONLINE_CLASSROOM',
+    'LIVE_WORKSHOPS',
+    'FREE_DEMO_PASS',
+    'VERIFIED_TEACHERS',
+    'REEL_FEED_v2',
+    'SINGLE_ACCOUNT_ROLES',
   ];
 
   return (
-    <div className="min-h-screen bg-cream text-ink relative overflow-hidden">
-      {/* ------------------------------------------------------------- */}
-      {/* 1. CENTRAL HERO & ROLE SELECTION SECTION                      */}
-      {/* ------------------------------------------------------------- */}
-      <section className="relative z-10 pt-12 pb-16 sm:pt-16 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        {/* Top Placard & Status Badges */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-softwhite border-2 border-ink shadow-brutal-sm font-mono text-xs font-bold uppercase tracking-wider text-ink -rotate-1">
-            <Sparkles className="w-4 h-4 text-burgundy" />
-            <span>CREATIVE LEARNING STUDIO</span>
-            <span className="text-ink/40">/</span>
-            <span className="text-burgundy font-black">CHOOSE YOUR PATH</span>
-          </div>
+    <div className="min-h-screen bg-[#FFFFFF] text-[#111111]">
+      <div className="max-w-[1440px] mx-auto flex">
+        {/* Thin Left Architectural Rail Matching Reference */}
+        <aside
+          aria-hidden="true"
+          className="hidden xl:flex w-10 shrink-0 border-r border-[#E5E5E5] flex-col items-center justify-between py-8 select-none"
+        >
+          <span className="font-mono text-[10px] text-[#888888] tracking-widest">+</span>
+          <span className="font-mono text-[10px] tracking-[0.22em] text-[#888888] -rotate-90 whitespace-nowrap uppercase">
+            2026 &nbsp;&nbsp; SKILLSYNC NETWORK
+          </span>
+          <span className="font-mono text-[10px] text-[#888888]">2026</span>
+        </aside>
 
-          <div className="hidden sm:flex items-center gap-3">
-            <span className="px-3 py-1 bg-sage text-ink border-2 border-ink shadow-brutal-sm font-mono text-xs font-bold rotate-1 flex items-center gap-1.5">
-              <DoodleCrown className="w-4 h-4 text-ink inline" /> VERIFIED TEACHERS
-            </span>
-            <span className="px-3 py-1 bg-mustard text-ink border-2 border-ink shadow-brutal-sm font-mono text-xs font-bold -rotate-1">
-              ★ FREE DEMO CLASSES
-            </span>
-          </div>
-        </div>
+        {/* Main Content Grid */}
+        <div className="flex-1 min-w-0">
+          {/* ========================================================= */}
+          {/* SECTION /01 — HERO SPLIT SCREEN                           */}
+          {/* ========================================================= */}
+          <section className="grid grid-cols-1 lg:grid-cols-12 border-b border-[#E5E5E5]">
+            {/* LEFT HERO COLUMN */}
+            <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 flex flex-col justify-between gap-8 bg-[#FFFFFF]">
+              <div className="space-y-5">
+                <span className="font-mono text-xs text-[#888888] block">/01</span>
 
-        {/* Hero Title & Sub-Manifesto */}
-        <div className="text-center max-w-3xl mx-auto space-y-4 mb-12 sm:mb-16">
-          <div className="inline-block relative">
-            <div className="flex flex-col items-center justify-center gap-2">
-              <span className="font-mono text-xs font-bold uppercase tracking-widest text-burgundy bg-mustard px-3 py-0.5 border border-ink shadow-brutal-sm -rotate-1">
-                SKILLSYNC ATELIER
-              </span>
-              <h1 className="font-bungee text-4xl sm:text-6xl md:text-7xl text-ink tracking-tight leading-tight">
-                SKILLSYNC
-              </h1>
-            </div>
-            <DoodleCrown className="absolute -top-6 -right-6 sm:-top-8 sm:-right-8 w-12 h-9 text-mustard rotate-12 hidden xs:block" />
-          </div>
+                <h1 className="font-anton text-5xl sm:text-7xl lg:text-[78px] leading-[0.94] tracking-tight text-[#111111] uppercase">
+                  SKILLSYNC
+                  <br />
+                  LEARN. CREATE. SHARE.
+                </h1>
 
-          <p className="font-sans text-base sm:text-lg text-ink/80 max-w-2xl mx-auto font-medium leading-relaxed">
-            A creative studio platform connecting curious learners with experienced teachers. Learn hands-on skills or share your craft with our community.
-          </p>
+                <p className="font-mono text-[11px] sm:text-xs font-bold tracking-[0.14em] text-[#8655FF] uppercase">
+                  ONLINE. LIVE. PRACTICAL.
+                </p>
 
-          {/* Hand-drawn scribble underline */}
-          <div className="flex justify-center pt-1">
-            <DoodleScribble className="text-terracotta w-48 sm:w-64" />
-          </div>
-        </div>
-
-        {/* ----------------------------------------------------------- */}
-        {/* THE TWO CENTRAL INTERACTIVE OPTIONS                         */}
-        {/* ----------------------------------------------------------- */}
-        <div className="relative max-w-5xl mx-auto">
-          {/* Decorative Doodles pointing to each option */}
-          <div className="hidden lg:block absolute -left-20 top-1/4 pointer-events-none text-ink/70">
-            <DoodleArrowRight className="w-16 h-14 text-sage -rotate-12" />
-            <span className="font-handwriting text-base font-bold text-ink block -rotate-6 ml-2">
-              Start learning!
-            </span>
-          </div>
-          <div className="hidden lg:block absolute -right-20 top-1/4 pointer-events-none text-ink/70">
-            <DoodleArrowLeft className="w-16 h-14 text-terracotta rotate-12" />
-            <span className="font-handwriting text-base font-bold text-ink block rotate-6 mr-2 text-right">
-              Start teaching!
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10 items-stretch">
-            {/* ======================================================== */}
-            {/* OPTION 1: TAKE A CLASS (LEARNER PATHWAY)                 */}
-            {/* SAGE GREEN COLOR IDENTITY                                */}
-            {/* ======================================================== */}
-            <div className="bg-softwhite border-2 border-ink shadow-[6px_6px_0px_#A9B99C] rounded-2xl p-6 sm:p-8 flex flex-col justify-between hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[8px_8px_0px_#A9B99C] transition duration-200 relative group -rotate-0.5 hover:rotate-0">
-              {/* Tilted Tape Strip Stamp */}
-              <div className="absolute -top-4 left-8 bg-sage text-ink px-4 py-1 border-2 border-ink font-mono text-xs font-bold tracking-widest uppercase shadow-brutal-sm -rotate-2 flex items-center gap-1.5">
-                <Compass className="w-3.5 h-3.5 text-ink" />
-                <span>OPTION 01 : LEARNER</span>
-              </div>
-
-              {/* Floating Free Demo Badge */}
-              <div className="absolute -top-3.5 right-6 bg-mustard text-ink px-3 py-0.5 border-2 border-ink font-mono text-[11px] font-bold uppercase shadow-brutal-sm rotate-3">
-                FREE DEMO
-              </div>
-
-              <div className="space-y-6 pt-2">
-                {/* Visual Sketch Illustration */}
-                <LearningIllustration />
-
-                <div className="space-y-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-ink bg-sage/30 px-2.5 py-0.5 border border-sage uppercase">
-                      ROLE: LEARN
-                    </span>
-                    <span className="font-mono text-xs font-semibold text-ink-muted uppercase">STUDENT</span>
-                  </div>
-
-                  <h2 className="font-bungee text-3xl sm:text-4xl text-ink tracking-tight">
-                    LEARN A SKILL
-                  </h2>
-
-                  <p className="font-sans text-ink/80 text-sm sm:text-base leading-relaxed">
-                    Find teachers and learn something new.
-                  </p>
-                </div>
-
-                {/* Highlights List */}
-                <div className="space-y-2.5 pt-3 border-t-2 border-ink/10 font-mono text-xs text-ink">
-                  <div className="flex items-center gap-2.5">
-                    <Zap className="w-4 h-4 text-mustard-dark flex-shrink-0" />
-                    <span>Free live demo class before payment</span>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <CheckCircle className="w-4 h-4 text-sage-dark flex-shrink-0" />
-                    <span>1-on-1 practical classes and friendly feedback</span>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <ShieldCheck className="w-4 h-4 text-sage-dark flex-shrink-0" />
-                    <span>Pay only if you are satisfied with your demo</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Action Button: START LEARNING */}
-              <div className="pt-8">
-                <button
-                  type="button"
-                  onClick={() => handleChooseOption('learner')}
-                  className="w-full inline-flex items-center justify-center gap-3 px-6 py-4 bg-[#2F5D46] text-softwhite hover:bg-[#244A37] border-2 border-ink shadow-brutal hover:shadow-brutal-lg hover:translate-x-[-2px] hover:translate-y-[-2px] transition font-mono font-bold text-sm uppercase tracking-wider group/btn rounded-xl min-h-[48px]"
-                >
-                  <span>START LEARNING</span>
-                  <ArrowRight className="w-5 h-5 text-softwhite group-hover/btn:translate-x-1.5 transition-transform" />
-                </button>
-                <div className="text-center mt-2.5">
-                  <span className="font-mono text-[11px] text-ink-muted uppercase">
-                    No upfront fees • Free demo included
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* ======================================================== */}
-            {/* OPTION 2: TEACH A CLASS (INSTRUCTOR PATHWAY)             */}
-            {/* TERRACOTTA COLOR IDENTITY                                */}
-            {/* ======================================================== */}
-            <div className="bg-softwhite border-2 border-ink shadow-[6px_6px_0px_#D98778] rounded-2xl p-6 sm:p-8 flex flex-col justify-between hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[8px_8px_0px_#D98778] transition duration-200 relative group rotate-0.5 hover:rotate-0">
-              {/* Tilted Tape Strip Stamp */}
-              <div className="absolute -top-4 left-8 bg-terracotta text-softwhite px-4 py-1 border-2 border-ink font-mono text-xs font-bold tracking-widest uppercase shadow-brutal-sm rotate-2 flex items-center gap-1.5">
-                <GraduationCap className="w-3.5 h-3.5 text-softwhite" />
-                <span>OPTION 02 : TEACHER</span>
-              </div>
-
-              {/* Floating Verified Badge */}
-              <div className="absolute -top-3.5 right-6 bg-burgundy text-softwhite px-3 py-0.5 border-2 border-ink font-mono text-[11px] font-bold uppercase shadow-brutal-sm -rotate-3">
-                VERIFIED TEACHER
-              </div>
-
-              <div className="space-y-6 pt-2">
-                {/* Visual Sketch Illustration */}
-                <TeachingIllustration />
-
-                <div className="space-y-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-softwhite bg-terracotta px-2.5 py-0.5 border border-ink uppercase">
-                      ROLE: TEACH
-                    </span>
-                    <span className="font-mono text-xs font-semibold text-ink-muted uppercase">INSTRUCTOR</span>
-                  </div>
-
-                  <h2 className="font-bungee text-3xl sm:text-4xl text-ink tracking-tight">
-                    TEACH A SKILL
-                  </h2>
-
-                  <p className="font-sans text-ink/80 text-sm sm:text-base leading-relaxed">
-                    Share your skills and earn money by teaching.
-                  </p>
-                </div>
-
-                {/* Highlights List */}
-                <div className="space-y-2.5 pt-3 border-t-2 border-ink/10 font-mono text-xs text-ink">
-                  <div className="flex items-center gap-2.5">
-                    <CheckCircle className="w-4 h-4 text-terracotta-dark flex-shrink-0" />
-                    <span>Create your verified teacher atelier profile</span>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <Video className="w-4 h-4 text-terracotta-dark flex-shrink-0" />
-                    <span>Host free demos and live video learning sessions</span>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <ShieldCheck className="w-4 h-4 text-terracotta-dark flex-shrink-0" />
-                    <span>Set your own rate and receive direct payouts</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Action Button: START TEACHING */}
-              <div className="pt-8">
-                <button
-                  type="button"
-                  onClick={() => handleChooseOption('teacher')}
-                  className="w-full inline-flex items-center justify-center gap-3 px-6 py-4 bg-terracotta text-softwhite hover:bg-terracotta-hover border-2 border-ink shadow-brutal hover:shadow-brutal-lg hover:translate-x-[-2px] hover:translate-y-[-2px] transition font-mono font-bold text-sm uppercase tracking-wider group/btn rounded-xl min-h-[48px]"
-                >
-                  <span>START TEACHING</span>
-                  <ArrowRight className="w-5 h-5 text-softwhite group-hover/btn:translate-x-1.5 transition-transform" />
-                </button>
-                <div className="text-center mt-2.5">
-                  <span className="font-mono text-[11px] text-ink-muted uppercase">
-                    Set your own rates • Reach learners worldwide
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ----------------------------------------------------------- */}
-        {/* ALREADY HAVE AN ACCOUNT? LOG IN                             */}
-        {/* ----------------------------------------------------------- */}
-        <div className="mt-10 text-center space-y-4">
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 bg-softwhite border-2 border-ink rounded-xl px-5 py-3 shadow-brutal-sm">
-            <LogIn className="w-4 h-4 text-burgundy" />
-            <span className="font-sans text-sm text-ink">Already have an account?</span>
-            <Link
-              to="/login"
-              className="font-mono text-xs font-bold uppercase text-burgundy hover:text-terracotta underline tracking-wider px-2 py-1"
-            >
-              LOG IN →
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------- */}
-      {/* 2. SKILLSYNC ACHIEVEMENTS SECTION                             */}
-      {/* ------------------------------------------------------------- */}
-      <section className="py-14 bg-burgundy text-softwhite border-y-2 border-ink relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b-2 border-softwhite/20 pb-4">
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-mustard text-ink font-mono text-[10px] font-bold uppercase tracking-widest border border-ink shadow-brutal-sm mb-2">
-                <Flame className="w-3.5 h-3.5 text-burgundy" /> OUR NUMBERS
-              </div>
-              <h3 className="font-bungee text-2xl sm:text-4xl text-softwhite tracking-tight">
-                SKILLSYNC ACHIEVEMENTS
-              </h3>
-            </div>
-            <div className="font-mono text-xs text-mustard bg-burgundy-dark px-3 py-1 border border-mustard/40 rounded">
-              COMMUNITY STATS
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 lg:gap-6">
-            {achievements.map((item, idx) => (
-              <div
-                key={idx}
-                className="bg-softwhite text-ink border-2 border-ink p-5 shadow-brutal-sm hover:shadow-brutal hover:translate-x-[-1px] hover:translate-y-[-1px] transition flex flex-col justify-between"
-              >
-                <div className="space-y-1">
-                  <span className={`inline-block px-2 py-0.5 ${item.badgeBg} border border-ink font-mono text-[10px] font-bold uppercase shadow-brutal-sm mb-2`}>
-                    #{idx + 1}
-                  </span>
-                  <div className="text-3xl sm:text-4xl font-bungee tracking-tight text-burgundy">
-                    {item.count}
-                  </div>
-                  <div className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
-                    {item.label}
-                  </div>
-                </div>
-                <div className="mt-3 pt-2 border-t border-ink/10 text-[11px] font-sans text-ink-muted">
-                  {item.sub}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------- */}
-      {/* 3. POPULAR SKILLS PEOPLE ARE LEARNING                         */}
-      {/* ------------------------------------------------------------- */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
-        <div className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-sage text-ink border-2 border-ink shadow-brutal-sm font-mono text-xs font-bold uppercase tracking-wider">
-            <TrendingUp className="w-4 h-4 text-ink" />
-            POPULAR SUBJECTS
-          </div>
-          <h2 className="font-bungee text-3xl sm:text-5xl text-ink tracking-tight">
-            POPULAR SKILLS
-          </h2>
-          <p className="font-sans text-ink/80 text-sm sm:text-base">
-            Explore hands-on crafts and techniques taught by verified instructors.
-          </p>
-        </div>
-
-        {/* Gallery Wall of Popular Skills */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {popularSkills.map((skill, index) => {
-            const Icon = skill.icon;
-            return (
-              <div
-                key={index}
-                className="bg-softwhite border-2 border-ink shadow-brutal-sm hover:shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] transition p-5 rounded-xl flex flex-col justify-between group"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className={`px-2 py-0.5 text-[10px] font-mono font-bold uppercase border border-ink ${skill.color}`}>
-                      {skill.tag}
-                    </span>
-                    <span className="font-mono text-xs text-ink/40">#{index + 1}</span>
-                  </div>
-                  <div className="w-10 h-10 rounded-lg bg-cream border-2 border-ink flex items-center justify-center text-ink group-hover:scale-105 transition-transform">
-                    <Icon className="w-5 h-5 text-burgundy" />
-                  </div>
-                  <h4 className="font-sans font-bold text-base text-ink group-hover:text-terracotta transition-colors">
-                    {skill.name}
-                  </h4>
-                </div>
-                <div className="mt-4 pt-3 border-t border-ink/10 flex items-center justify-between text-xs font-mono text-ink/70">
-                  <span>Free demo available</span>
-                  <span className="text-burgundy font-bold">→</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------- */}
-      {/* 4. FEATURED TEACHERS & CLASSES                                */}
-      {/* ------------------------------------------------------------- */}
-      <section className="py-16 bg-cream-dark/50 border-y-2 border-ink">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-terracotta text-softwhite font-mono text-xs font-bold uppercase tracking-widest border-2 border-ink shadow-brutal-sm">
-                <Award className="w-3.5 h-3.5 text-mustard" /> RESIDENT ARTISTS
-              </div>
-              <h2 className="font-bungee text-3xl sm:text-5xl text-ink tracking-tight">
-                FEATURED TEACHERS
-              </h2>
-            </div>
-            <Link
-              to="/explore"
-              className="font-mono text-xs font-bold uppercase tracking-wider text-ink hover:text-terracotta inline-flex items-center gap-1.5 underline decoration-2 underline-offset-4"
-            >
-              Browse All Classes →
-            </Link>
-          </div>
-
-          {/* Exhibition Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-            {courses.length > 0 ? (
-              courses.slice(0, 3).map((course, idx) => (
-                <div
-                  key={course._id || idx}
-                  className="bg-softwhite border-2 border-ink shadow-brutal rounded-xl overflow-hidden flex flex-col justify-between group hover:shadow-brutal-lg transition"
-                >
-                  <div className="relative aspect-[16/10] bg-cream border-b-2 border-ink overflow-hidden">
-                    <img
-                      src={course.thumbnail}
-                      alt={course.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute top-3 left-3 bg-mustard text-ink border border-ink font-mono text-[10px] font-bold px-2 py-0.5 shadow-brutal-sm uppercase">
-                      {course.category?.name || 'Class'}
-                    </div>
-                    {(course as any).hasDemo && (
-                      <div className="absolute top-3 right-3 bg-sage text-ink border border-ink font-mono text-[10px] font-bold px-2 py-0.5 shadow-brutal-sm uppercase">
-                        Free Demo
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
-                    <div>
-                      <h3 className="font-sans font-bold text-lg text-ink group-hover:text-terracotta transition-colors line-clamp-2">
-                        {course.title}
-                      </h3>
-                      <p className="font-sans text-xs text-ink/70 mt-1 line-clamp-2">
-                        {course.description}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 border-t border-ink/10 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <img
-                          src={course.teacher?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}
-                          alt={course.teacher?.name || 'Instructor'}
-                          className="w-7 h-7 rounded-full border border-ink object-cover"
-                        />
-                        <span className="font-mono text-xs font-bold text-ink truncate max-w-[120px]">
-                          {course.teacher?.name || 'Verified Teacher'}
-                        </span>
-                      </div>
-                      <Link
-                        to={`/courses/${course._id}`}
-                        className="px-3 py-1 bg-cream hover:bg-mustard border border-ink font-mono text-xs font-bold uppercase transition"
-                      >
-                        View Class
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              ))
-            ) : (
-              // Resilient Fallback Exhibition Cards
-              <>
-                <div className="bg-softwhite border-2 border-ink shadow-brutal rounded-xl p-6 space-y-4">
-                  <div className="h-40 bg-gingham-sage border-2 border-ink rounded-lg flex items-center justify-center p-4">
-                    <Music className="w-12 h-12 text-sage-dark" />
-                  </div>
-                  <h3 className="font-sans font-bold text-lg text-ink">
-                    Classical Violin: Posture, Intonation & Vibrato
-                  </h3>
-                  <p className="font-sans text-xs text-ink/70">
-                    Learn expressive phrasing and acoustic technique through personalized 1-on-1 ateliers.
-                  </p>
-                  <Link
-                    to="/explore"
-                    className="block text-center py-2 bg-sage text-ink border-2 border-ink font-mono text-xs font-bold uppercase shadow-brutal-sm hover:bg-sage-hover transition"
-                  >
-                    Explore Atelier
-                  </Link>
-                </div>
-
-                <div className="bg-softwhite border-2 border-ink shadow-brutal rounded-xl p-6 space-y-4">
-                  <div className="h-40 bg-gingham-terracotta border-2 border-ink rounded-lg flex items-center justify-center p-4">
-                    <Code className="w-12 h-12 text-terracotta" />
-                  </div>
-                  <h3 className="font-sans font-bold text-lg text-ink">
-                    Full-Stack TypeScript & React Architecture
-                  </h3>
-                  <p className="font-sans text-xs text-ink/70">
-                    Master clean production code and API design with practical weekly project critiques.
-                  </p>
-                  <Link
-                    to="/explore"
-                    className="block text-center py-2 bg-terracotta text-softwhite border-2 border-ink font-mono text-xs font-bold uppercase shadow-brutal-sm hover:bg-terracotta-hover transition"
-                  >
-                    Explore Atelier
-                  </Link>
-                </div>
-
-                <div className="bg-softwhite border-2 border-ink shadow-brutal rounded-xl p-6 space-y-4">
-                  <div className="h-40 bg-gingham-mustard border-2 border-ink rounded-lg flex items-center justify-center p-4">
-                    <Utensils className="w-12 h-12 text-burgundy" />
-                  </div>
-                  <h3 className="font-sans font-bold text-lg text-ink">
-                    Artisan Sourdough & Fresh Pasta Workshop
-                  </h3>
-                  <p className="font-sans text-xs text-ink/70">
-                    From wild starter fermentation to hand-extruded tagliatelle with traditional methods.
-                  </p>
-                  <Link
-                    to="/explore"
-                    className="block text-center py-2 bg-mustard text-ink border-2 border-ink font-mono text-xs font-bold uppercase shadow-brutal-sm hover:bg-mustard-hover transition"
-                  >
-                    Explore Atelier
-                  </Link>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------- */}
-      {/* 5. COMMUNITY HIGHLIGHTS (POSTCARD SCRAPBOOK WALL)             */}
-      {/* ------------------------------------------------------------- */}
-      <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
-        <div className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-mustard text-ink border-2 border-ink shadow-brutal-sm font-mono text-xs font-bold uppercase tracking-wider">
-            <MessageCircle className="w-4 h-4 text-burgundy" />
-            COMMUNITY VOICES
-          </div>
-          <h2 className="font-bungee text-3xl sm:text-5xl text-ink tracking-tight">
-            COMMUNITY VOICES
-          </h2>
-          <p className="font-sans text-ink/80 text-sm sm:text-base">
-            Read genuine reflections from learners discovering new skills and teachers sharing their craft.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {communityQuotes.map((item, index) => (
-            <div
-              key={index}
-              className="bg-softwhite border-2 border-ink rounded-2xl p-6 shadow-brutal flex flex-col justify-between relative group hover:translate-y-[-2px] transition"
-            >
-              {/* Decorative paper tape */}
-              <div className={`absolute -top-3 left-8 px-3 py-0.5 border border-ink font-mono text-[10px] font-bold uppercase tracking-wider shadow-brutal-sm -rotate-2 ${
-                index % 3 === 0 ? 'bg-sage text-ink' : index % 3 === 1 ? 'bg-terracotta text-softwhite' : 'bg-mustard text-ink'
-              }`}>
-                {item.tag}
-              </div>
-
-              <div className="space-y-4 pt-3">
-                <div className="flex items-center justify-between">
-                  <span className="font-handwriting text-2xl text-burgundy font-bold">“</span>
-                  <div className="flex items-center text-mustard-dark">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                    ))}
-                  </div>
-                </div>
-
-                <p className="font-sans text-ink/90 text-sm sm:text-base leading-relaxed italic">
-                  "{item.quote}"
+                <p className="font-sans text-sm text-[#111111]/80 max-w-md leading-relaxed">
+                  A platform where people learn new skills from experienced teachers.
                 </p>
               </div>
 
-              <div className="mt-6 pt-4 border-t-2 border-ink/10 flex items-center justify-between">
-                <div>
-                  <h4 className="font-sans font-bold text-sm text-ink">{item.author}</h4>
-                  <p className="font-mono text-[11px] text-ink-muted">{item.role}</p>
-                </div>
-                <div className="w-8 h-8 rounded-full bg-cream border border-ink flex items-center justify-center font-mono text-xs font-bold text-burgundy">
-                  ✓
-                </div>
+              <div className="flex flex-wrap items-center gap-6 pt-2">
+                <button
+                  type="button"
+                  onClick={() => handleChooseOption('learner')}
+                  className="inline-flex items-center justify-between gap-4 px-5 py-3.5 min-h-[46px] bg-[#111111] hover:bg-[#8655FF] text-[#FFFFFF] font-mono text-xs font-bold uppercase tracking-wider transition group"
+                >
+                  <span>EXPLORE CLASSES</span>
+                  <ArrowUpRight className="w-4 h-4 text-[#8655FF] group-hover:text-[#D7FF38] transition" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleChooseOption('teacher')}
+                  className="inline-flex items-center gap-2.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#111111] hover:text-[#8655FF] transition"
+                >
+                  <span>BECOME A TEACHER</span>
+                  <Scan className="w-4 h-4 text-[#111111]" />
+                </button>
               </div>
             </div>
-          ))}
+
+            {/* RIGHT HERO COLUMN — 3D VOXEL GEOMETRIC ARTWORK */}
+            <div className="lg:col-span-6">
+              <CyberCubeHero />
+            </div>
+          </section>
+
+          {/* ========================================================= */}
+          {/* SECTION /02 — HOW SKILLSYNC WORKS (5 COLUMNS)             */}
+          {/* ========================================================= */}
+          <section className="border-b border-[#E5E5E5] bg-[#FFFFFF]">
+            <div className="px-6 sm:px-10 py-5 border-b border-[#E5E5E5] flex items-center justify-between">
+              <div className="flex items-center gap-4 font-mono text-xs uppercase tracking-widest">
+                <span className="text-[#888888]">/02</span>
+                <span className="font-bold text-[#111111]">HOW SKILLSYNC WORKS</span>
+              </div>
+              <span className="font-mono text-[10px] text-[#888888] hidden sm:inline">
+                05_WORKFLOW_NODES
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#E5E5E5]">
+              {stepsFiveCols.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.num}
+                    className="p-6 flex flex-col justify-between gap-4 relative hover:bg-[#F7F7F7] transition-colors"
+                  >
+                    <div className="flex items-start justify-between">
+                      <Icon className="w-7 h-7 stroke-[1.25] text-[#111111]" />
+                      <span className="font-mono text-[10px] font-bold text-[#888888]">{item.num}</span>
+                    </div>
+                    <div className="space-y-2">
+                      <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#111111]">
+                        {item.title}
+                      </h3>
+                      <p className="font-sans text-xs text-[#888888] leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+                    <span className="font-mono text-[10px] text-[#8655FF] uppercase pt-2 border-t border-[#E5E5E5]">
+                      {item.meta}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* ========================================================= */}
+          {/* SECTION /03 — EXPLORE SKILLS (4 EQUAL GALLERY CARDS)      */}
+          {/* ========================================================= */}
+          <section className="px-6 sm:px-10 py-10 border-b border-[#E5E5E5] bg-[#FFFFFF]">
+            <div className="flex items-center justify-between mb-6 font-mono text-xs uppercase tracking-widest">
+              <div className="flex items-center gap-4">
+                <span className="text-[#888888]">/03</span>
+                <span className="font-bold text-[#111111]">EXPLORE SKILLS</span>
+              </div>
+              <span className="text-[10px] text-[#888888]">ONLINE PLATFORM MODULES</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {galleryCards.map((card) => {
+                const Icon = card.icon;
+                return (
+                  <Link
+                    key={card.title}
+                    to={card.to}
+                    className="bg-[#F7F7F7] border border-[#E5E5E5] hover:border-[#111111] p-3 flex flex-col justify-between gap-4 transition group"
+                  >
+                    {/* Rectangular Technical Visual Preview */}
+                    <div className="aspect-[16/10] bg-[#111111] relative overflow-hidden p-3 flex flex-col justify-between border border-[#111111]">
+                      <div className="flex items-center justify-between font-mono text-[9px] text-[#FFFFFF]/70">
+                        <span>{card.tag}</span>
+                        <span className="px-1.5 py-0.5 bg-[#D7FF38] text-[#111111] font-bold">ONLINE</span>
+                      </div>
+
+                      {/* Minimal Monochrome Architectural Grid Graphic */}
+                      <div className="flex items-center justify-center flex-1">
+                        <div className="relative flex items-center justify-center w-20 h-20 border border-[#FFFFFF]/20">
+                          <Icon className="w-7 h-7 text-[#FFFFFF] stroke-[1.3]" />
+                          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#8655FF]" />
+                          <span className="absolute -bottom-1 -left-1 w-2 h-2 bg-[#D7FF38]" />
+                        </div>
+                      </div>
+
+                      <div className="h-0.5 w-full bg-[#2A2A2A]">
+                        <div className="h-full w-2/3 bg-[#8655FF]" />
+                      </div>
+                    </div>
+
+                    {/* Text & Purple Corner Arrow */}
+                    <div className="flex items-end justify-between gap-2 pt-1">
+                      <div className="space-y-1 min-w-0">
+                        <h3 className="font-mono text-xs font-bold uppercase text-[#111111] group-hover:text-[#8655FF] transition truncate">
+                          {card.title}
+                        </h3>
+                        <p className="font-mono text-[10px] uppercase text-[#888888] truncate">
+                          {card.category}
+                        </p>
+                        <p className="font-sans text-[11px] text-[#888888] line-clamp-2 pt-0.5">
+                          {card.desc}
+                        </p>
+                      </div>
+                      <ArrowUpRight className="w-4 h-4 text-[#8655FF] shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* ========================================================= */}
+          {/* SECTIONS /04, /05, /06 — THREE-COLUMN SECTION             */}
+          {/* ========================================================= */}
+          <section className="grid grid-cols-1 lg:grid-cols-3 border-b border-[#E5E5E5] bg-[#FFFFFF] divide-y lg:divide-y-0 lg:divide-x divide-[#E5E5E5]">
+            {/* /04 — JOIN SKILLSYNC */}
+            <div className="p-6 sm:p-10 flex flex-col justify-between gap-6">
+              <div className="space-y-3">
+                <span className="font-mono text-xs text-[#888888] block">/04</span>
+                <h2 className="font-anton text-3xl text-[#111111] uppercase leading-none">
+                  JOIN SKILLSYNC
+                </h2>
+                <p className="font-sans text-xs text-[#888888] leading-relaxed max-w-xs">
+                  Book a free live demo before paying anything, or apply as a verified teacher to host online classes.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => handleChooseOption('learner')}
+                  className="inline-flex items-center gap-3 px-5 py-3 bg-[#111111] hover:bg-[#8655FF] text-[#FFFFFF] font-mono text-xs font-bold uppercase tracking-wider transition group"
+                >
+                  <span>START LEARNING</span>
+                  <ArrowUpRight className="w-4 h-4 text-[#8655FF] group-hover:text-[#D7FF38]" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleChooseOption('teacher')}
+                  className="font-mono text-[11px] font-bold uppercase text-[#111111] hover:text-[#8655FF] underline underline-offset-4"
+                >
+                  START TEACHING
+                </button>
+              </div>
+            </div>
+
+            {/* /05 — PLATFORM STATUS */}
+            <div className="p-6 sm:p-10 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <span className="font-mono text-xs text-[#888888] block">/05</span>
+                <h2 className="font-anton text-3xl text-[#111111] uppercase leading-none">
+                  PLATFORM STATUS
+                </h2>
+              </div>
+
+              <div className="space-y-2.5 font-mono text-[10px] uppercase">
+                {platformMetrics.map((m) => (
+                  <div key={m.label} className="grid grid-cols-12 items-center gap-2">
+                    <span className="col-span-5 text-[#111111] truncate">{m.label}</span>
+                    <div className="col-span-4 h-2 bg-[#E5E5E5]">
+                      <div className="h-full bg-[#8655FF]" style={{ width: `${m.pct}%` }} />
+                    </div>
+                    <span className="col-span-3 text-right text-[#888888] font-bold">{m.value}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="bg-[#D7FF38] text-[#111111] px-3 py-2 flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-wider">
+                <span>ALL SYSTEMS OPERATIONAL</span>
+                <span className="w-2 h-2 bg-[#111111]" />
+              </div>
+            </div>
+
+            {/* /06 — STAY CONNECTED */}
+            <div className="p-6 sm:p-10 flex flex-col justify-between gap-5 bg-[#F7F7F7]">
+              <div className="space-y-3">
+                <span className="font-mono text-xs text-[#888888] block">/06</span>
+                <h2 className="font-anton text-3xl text-[#111111] uppercase leading-none">
+                  STAY CONNECTED
+                </h2>
+                <p className="font-sans text-xs text-[#888888] leading-relaxed">
+                  Updates on new classes, featured teachers, and upcoming live workshops.
+                </p>
+              </div>
+
+              <form onSubmit={handleSubscribeNewsletter} className="flex flex-col sm:flex-row">
+                <input
+                  type="email"
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  placeholder="ENTER EMAIL"
+                  aria-label="Email for newsletter updates"
+                  className="flex-1 px-3 py-3 bg-[#FFFFFF] border border-[#E5E5E5] font-mono text-xs text-[#111111] placeholder-[#888888] focus:border-[#111111] outline-none"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#8655FF] hover:bg-[#6F3DE8] text-[#FFFFFF] font-mono text-xs font-bold uppercase tracking-wider transition shrink-0"
+                >
+                  <span>SUBSCRIBE</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </button>
+              </form>
+
+              <div className="h-3 w-full cyber-hatch" aria-hidden="true" />
+            </div>
+          </section>
+
+          {/* ========================================================= */}
+          {/* SECTION /07 — PLATFORM TECHNOLOGY STACK                   */}
+          {/* ========================================================= */}
+          <section className="px-6 sm:px-10 py-8 bg-[#FFFFFF]">
+            <div className="flex items-center gap-4 font-mono text-xs uppercase tracking-widest mb-5">
+              <span className="text-[#888888]">/07</span>
+              <span className="font-bold text-[#111111]">SYSTEM ARCHITECTURE</span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+              {techArchitectureLabels.map((label) => (
+                <div
+                  key={label}
+                  className="flex items-center gap-2.5 px-3 py-2.5 border border-[#E5E5E5] bg-[#F7F7F7] font-mono text-[10px] font-bold uppercase text-[#111111]"
+                >
+                  <span className="w-2 h-2 bg-[#111111] shrink-0" />
+                  <span className="truncate">{label}</span>
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
-      </section>
-
-      {/* ------------------------------------------------------------- */}
-      {/* 6. CALL TO ACTION BANNER                                      */}
-      {/* ------------------------------------------------------------- */}
-      <section className="py-20 sm:py-24 bg-burgundy text-softwhite text-center relative overflow-hidden border-t-2 border-ink">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10 space-y-6">
-          <div className="w-14 h-14 bg-mustard border-2 border-ink shadow-brutal flex items-center justify-center mx-auto text-ink rotate-3">
-            <Paintbrush className="w-7 h-7 text-burgundy" />
-          </div>
-
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-softwhite text-ink font-mono text-xs font-bold uppercase tracking-widest border border-ink shadow-brutal-sm">
-            <Flame className="w-4 h-4 text-terracotta" /> GET STARTED TODAY
-          </div>
-
-          <div className="space-y-3">
-            <h2 className="font-bungee text-3xl sm:text-5xl text-softwhite tracking-tight leading-tight">
-              JOIN THE SKILLSYNC ATELIER
-            </h2>
-          </div>
-
-          <p className="font-sans text-softwhite/80 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-            Every skilled teacher was once a beginner. Choose your role and start your journey today.
-          </p>
-
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              to="/register/learner"
-              className="px-8 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-ink bg-sage hover:bg-sage-hover border-2 border-ink shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] transition flex items-center gap-2"
-            >
-              <span>Take a Class</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              to="/register/teacher"
-              className="px-8 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-softwhite bg-terracotta hover:bg-terracotta-hover border-2 border-ink shadow-brutal hover:translate-x-[-2px] hover:translate-y-[-2px] transition flex items-center gap-2"
-            >
-              <span>Teach a Class</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
+      </div>
     </div>
   );
 };

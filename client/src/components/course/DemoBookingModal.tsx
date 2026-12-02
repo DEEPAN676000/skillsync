@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, Clock, Video, MapPin, ShieldCheck, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Calendar, Clock, Video, ShieldCheck, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Course, DemoSessionBooking, TeacherDirectoryItem } from '../../types/index.js';
 import storageService from '../../services/storageService.js';
 import { useAuth } from '../../context/AuthContext.js';
@@ -125,31 +125,25 @@ export const DemoBookingModal: React.FC<DemoBookingModalProps> = ({
     <Modal isOpen={isOpen} onClose={resetAndClose} title="Book Free Demo Class" maxWidth="lg">
       {confirmedDemo ? (
         <div className="space-y-5 py-2">
-          <div className="p-5 rounded-2xl bg-[#DCFCE7] border-2 border-[#166534] text-center space-y-2">
-            <CheckCircle2 className="w-10 h-10 text-[#166534] mx-auto" />
-            <h3 className="font-bungee text-xl text-ink">DEMO BOOKED!</h3>
-            <p className="font-sans text-xs text-ink/80">
+          <div className="p-5 rounded-none bg-[#D7FF38] border border-[#111111] text-center space-y-2">
+            <CheckCircle2 className="w-10 h-10 text-[#111111] mx-auto" />
+            <h3 className="font-anton text-2xl uppercase text-[#111111]">DEMO BOOKED</h3>
+            <p className="font-mono text-xs uppercase text-[#111111]">
               Added to your bookings. No payment required.
             </p>
           </div>
 
-          <div className="p-4 bg-cream border-2 border-ink rounded-xl space-y-2 font-sans text-sm">
-            <p><strong>Teacher:</strong> {confirmedDemo.teacherName}</p>
-            <p><strong>Skill:</strong> {confirmedDemo.skill}</p>
-            <p><strong>Date:</strong> {formatDateIST(confirmedDemo.scheduledDate)}</p>
-            <p><strong>Time:</strong> {confirmedDemo.timeSlot}</p>
-            <p><strong>Duration:</strong> {confirmedDemo.durationMinutes} minutes</p>
-            <p><strong>Mode:</strong> {confirmedDemo.mode}</p>
-            {confirmedDemo.mode === 'Online' && confirmedDemo.meetingLink && (
-              <div className="pt-2 border-t border-ink/15">
-                <p className="font-mono text-xs font-bold uppercase text-[#2F5D46]">Sample Meeting Link:</p>
-                <p className="font-mono text-xs break-all text-burgundy underline">{confirmedDemo.meetingLink}</p>
-              </div>
-            )}
-            {confirmedDemo.mode === 'Offline' && (
-              <div className="pt-2 border-t border-ink/15 flex items-center gap-2 text-xs">
-                <MapPin className="w-4 h-4 text-burgundy shrink-0" />
-                <span>{confirmedDemo.locationNote || confirmedDemo.teacherLocation}</span>
+          <div className="p-4 bg-[#F7F7F7] border border-[#111111] rounded-none space-y-2 font-mono text-xs text-[#111111]">
+            <p><strong className="text-[#888888]">TEACHER:</strong> {confirmedDemo.teacherName}</p>
+            <p><strong className="text-[#888888]">SKILL:</strong> {confirmedDemo.skill}</p>
+            <p><strong className="text-[#888888]">DATE:</strong> {formatDateIST(confirmedDemo.scheduledDate)}</p>
+            <p><strong className="text-[#888888]">TIME:</strong> {confirmedDemo.timeSlot}</p>
+            <p><strong className="text-[#888888]">DURATION:</strong> {confirmedDemo.durationMinutes} MIN</p>
+            <p><strong className="text-[#888888]">MODE:</strong> ONLINE</p>
+            {confirmedDemo.meetingLink && (
+              <div className="pt-2 border-t border-[#E5E5E5]">
+                <p className="font-mono text-[10px] font-bold uppercase text-[#8655FF]">SAMPLE MEETING LINK:</p>
+                <p className="font-mono text-xs break-all text-[#111111] underline">{confirmedDemo.meetingLink}</p>
               </div>
             )}
           </div>
@@ -167,10 +161,10 @@ export const DemoBookingModal: React.FC<DemoBookingModalProps> = ({
         </div>
       ) : !resolvedTeacher.hasFreeDemo ? (
         <div className="space-y-4 py-4 text-center">
-          <p className="font-sans text-sm font-bold text-ink">
+          <p className="font-sans text-sm font-bold text-[#111111]">
             {resolvedTeacher.user.fullName} does not offer free demo classes.
           </p>
-          <p className="font-sans text-xs text-ink-muted">
+          <p className="font-sans text-xs text-[#888888]">
             You can view their profile or start a monthly subscription directly.
           </p>
           <Button type="button" variant="secondary" onClick={resetAndClose}>
@@ -179,13 +173,13 @@ export const DemoBookingModal: React.FC<DemoBookingModalProps> = ({
         </div>
       ) : existingDemoForSkill ? (
         <div className="space-y-4 py-2">
-          <div className="p-4 bg-[#FEF3C7] border-2 border-[#92400E] rounded-xl flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-[#92400E] shrink-0 mt-0.5" />
+          <div className="p-4 bg-[#D7FF38] border border-[#111111] rounded-none flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-[#111111] shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <p className="font-sans text-sm font-bold text-ink">
+              <p className="font-sans text-sm font-bold text-[#111111]">
                 You already booked a demo with this teacher
               </p>
-              <p className="font-sans text-xs text-ink/80">
+              <p className="font-mono text-xs text-[#111111]">
                 Skill: {existingDemoForSkill.skill} • {formatDateIST(existingDemoForSkill.scheduledDate)} • Status: {existingDemoForSkill.status}
               </p>
             </div>
@@ -203,29 +197,29 @@ export const DemoBookingModal: React.FC<DemoBookingModalProps> = ({
         </div>
       ) : (
         <form onSubmit={handleBook} className="space-y-5">
-          <div className="p-3.5 bg-sage/25 border-2 border-ink rounded-xl flex items-center gap-3">
+          <div className="p-3.5 bg-[#F7F7F7] border border-[#111111] rounded-none flex items-center gap-3">
             <img
               src={resolvedTeacher.user.avatar}
               alt={resolvedTeacher.user.fullName}
-              className="w-12 h-12 rounded-xl border border-ink object-cover"
+              className="w-12 h-12 rounded-none border border-[#111111] object-cover grayscale"
             />
             <div>
-              <p className="font-sans text-sm font-bold text-ink">{resolvedTeacher.user.fullName}</p>
-              <p className="font-mono text-xs text-ink-muted">
-                Free {resolvedTeacher.demoDurationMinutes}-min demo • {resolvedTeacher.mode}
+              <p className="font-sans text-sm font-bold text-[#111111]">{resolvedTeacher.user.fullName}</p>
+              <p className="font-mono text-xs uppercase text-[#888888]">
+                Free {resolvedTeacher.demoDurationMinutes}-min demo • Online
               </p>
             </div>
           </div>
 
-          <div className="p-3 bg-mustard/25 border border-ink rounded-xl flex items-center gap-2 font-mono text-xs text-ink">
-            <ShieldCheck className="w-4 h-4 text-[#2F5D46] shrink-0" />
+          <div className="p-3 bg-[#F7F7F7] border border-[#E5E5E5] rounded-none flex items-center gap-2 font-mono text-xs text-[#111111]">
+            <ShieldCheck className="w-4 h-4 text-[#8655FF] shrink-0" />
             <span>100% Free Demo. One free demo per teacher per skill. No payment needed.</span>
           </div>
 
           {errorMsg && (
             <div
               role="alert"
-              className="p-3 bg-red-50 border-2 border-red-700 rounded-xl font-sans text-xs font-semibold text-red-800 flex items-center gap-2"
+              className="p-3 bg-[#111111] text-[#D7FF38] border border-[#111111] rounded-none font-mono text-xs font-bold flex items-center gap-2"
             >
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
@@ -234,14 +228,14 @@ export const DemoBookingModal: React.FC<DemoBookingModalProps> = ({
 
           {/* Skill Selector */}
           <div>
-            <label htmlFor="demo-skill" className="block font-mono text-xs font-bold uppercase text-ink mb-1.5">
+            <label htmlFor="demo-skill" className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
               Select Skill
             </label>
             <select
               id="demo-skill"
               value={selectedSkill}
               onChange={(e) => setSelectedSkill(e.target.value)}
-              className="w-full px-3 py-2.5 min-h-[44px] bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+              className="w-full px-3 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] outline-none"
             >
               {resolvedTeacher.skills.map((s) => (
                 <option key={s} value={s}>
@@ -253,7 +247,7 @@ export const DemoBookingModal: React.FC<DemoBookingModalProps> = ({
 
           {/* Available Dates (Next 14 Days) */}
           <div>
-            <span className="block font-mono text-xs font-bold uppercase text-ink mb-1.5">
+            <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
               Available Dates (Next 14 Days) *
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-36 overflow-y-auto p-0.5">
@@ -267,10 +261,10 @@ export const DemoBookingModal: React.FC<DemoBookingModalProps> = ({
                       setScheduledDate(d.dateStr);
                       setTimeSlot('');
                     }}
-                    className={`p-2 rounded-xl border-2 text-left transition ${
+                    className={`p-2 rounded-none border text-left transition ${
                       active
-                        ? 'bg-[#2F5D46] text-softwhite border-ink shadow-brutal-sm'
-                        : 'bg-cream text-ink border-ink/30 hover:border-ink'
+                        ? 'bg-[#111111] text-[#D7FF38] border-[#111111]'
+                        : 'bg-[#FFFFFF] text-[#111111] border-[#E5E5E5] hover:border-[#111111]'
                     }`}
                   >
                     <span className="font-mono text-[10px] uppercase block opacity-80">{d.dayName.slice(0, 3)}</span>
@@ -283,7 +277,7 @@ export const DemoBookingModal: React.FC<DemoBookingModalProps> = ({
 
           {/* Time Slots */}
           <div>
-            <span className="block font-mono text-xs font-bold uppercase text-ink mb-1.5">
+            <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
               Available Time Slots (IST) *
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto p-0.5">
@@ -295,19 +289,19 @@ export const DemoBookingModal: React.FC<DemoBookingModalProps> = ({
                     type="button"
                     disabled={slot.isBooked}
                     onClick={() => setTimeSlot(slot.label)}
-                    className={`py-2.5 px-3 min-h-[42px] rounded-xl border-2 font-mono text-xs font-bold flex items-center justify-between transition ${
+                    className={`py-2.5 px-3 min-h-[42px] rounded-none border font-mono text-xs font-bold flex items-center justify-between transition ${
                       slot.isBooked
-                        ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed'
+                        ? 'bg-[#F7F7F7] text-[#888888] border-[#E5E5E5] cursor-not-allowed'
                         : active
-                        ? 'bg-terracotta text-softwhite border-ink shadow-brutal-sm'
-                        : 'bg-cream text-ink border-ink/30 hover:border-ink'
+                        ? 'bg-[#8655FF] text-[#FFFFFF] border-[#111111]'
+                        : 'bg-[#FFFFFF] text-[#111111] border-[#E5E5E5] hover:border-[#111111]'
                     }`}
                   >
                     <span className="flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5" />
                       {slot.label}
                     </span>
-                    {slot.isBooked && <span className="text-[10px] uppercase text-red-700">Booked</span>}
+                    {slot.isBooked && <span className="text-[10px] uppercase">Booked</span>}
                   </button>
                 );
               })}
@@ -316,7 +310,7 @@ export const DemoBookingModal: React.FC<DemoBookingModalProps> = ({
 
           {/* Notes */}
           <div>
-            <label htmlFor="demo-notes" className="block font-mono text-xs font-bold uppercase text-ink mb-1.5">
+            <label htmlFor="demo-notes" className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
               Learning Goal / Notes (Optional)
             </label>
             <textarea
@@ -325,25 +319,16 @@ export const DemoBookingModal: React.FC<DemoBookingModalProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="What would you like to try in the demo class?"
-              className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl font-sans text-sm"
+              className="w-full px-3 py-2 bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
             />
           </div>
 
-          <div className="flex items-center gap-2 p-3 bg-cream border border-ink rounded-xl font-sans text-xs text-ink">
-            {resolvedTeacher.mode === 'Offline' ? (
-              <>
-                <MapPin className="w-4 h-4 text-burgundy shrink-0" />
-                <span>Offline class in {resolvedTeacher.location}. Studio address shared on booking.</span>
-              </>
-            ) : (
-              <>
-                <Video className="w-4 h-4 text-[#2F5D46] shrink-0" />
-                <span>Online video demo link is generated instantly upon booking.</span>
-              </>
-            )}
+          <div className="flex items-center gap-2 p-3 bg-[#F7F7F7] border border-[#E5E5E5] rounded-none font-mono text-xs text-[#111111]">
+            <Video className="w-4 h-4 text-[#8655FF] shrink-0" />
+            <span>Online video demo link is generated instantly upon booking.</span>
           </div>
 
-          <div className="flex justify-end gap-3 pt-2 border-t border-ink/10">
+          <div className="flex justify-end gap-3 pt-2 border-t border-[#E5E5E5]">
             <Button type="button" variant="secondary" onClick={resetAndClose}>
               Cancel
             </Button>

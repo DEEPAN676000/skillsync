@@ -150,22 +150,22 @@ export const LiveClassesPage: React.FC = () => {
   const skillOptions = Array.from(new Set(sessions.map((s) => s.skill)));
 
   return (
-    <div className="min-h-screen bg-cream py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#FFFFFF] py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#111111]">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-burgundy text-softwhite border-2 border-ink rounded-full font-mono text-xs font-bold uppercase shadow-brutal-sm mb-2">
-              <Radio className="w-3.5 h-3.5 text-mustard animate-pulse" />
-              Live Workshops & Q&A
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#111111] text-[#D7FF38] border border-[#111111] rounded-none font-mono text-[10px] font-bold uppercase tracking-widest mb-2">
+              <Radio className="w-3.5 h-3.5 text-[#D7FF38] animate-pulse" />
+              /01 ONLINE LIVE CLASSES
             </div>
-            <h1 className="font-bungee text-3xl sm:text-5xl text-ink tracking-tight">
-              LIVE SESSIONS
+            <h1 className="font-anton text-4xl sm:text-6xl uppercase text-[#111111] tracking-tight leading-none">
+              LIVE CLASSES
             </h1>
-            <p className="font-sans text-sm text-ink-muted mt-1">
+            <p className="font-sans text-xs sm:text-sm text-[#888888] mt-2">
               {isTeacherMode
-                ? 'Start an instant live class or schedule upcoming group sessions for learners.'
-                : 'Join live sessions, learn directly with teachers, and ask questions in real time.'}
+                ? 'Start a live online class now or schedule an upcoming group session.'
+                : 'Join live online sessions, learn with teachers, and ask questions in real time.'}
             </p>
           </div>
 
@@ -198,14 +198,14 @@ export const LiveClassesPage: React.FC = () => {
         </div>
 
         {/* Skill Filter Bar */}
-        <div className="bg-softwhite border-2 border-ink rounded-2xl p-3 flex items-center gap-2 overflow-x-auto shadow-brutal-sm">
+        <div className="bg-[#F7F7F7] border border-[#111111] rounded-none p-3 flex items-center gap-2 overflow-x-auto">
           <button
             type="button"
             onClick={() => setSkillFilter('ALL')}
-            className={`px-3.5 py-2 min-h-[40px] rounded-xl font-mono text-xs font-bold uppercase border-2 shrink-0 ${
+            className={`px-3.5 py-2 min-h-[40px] rounded-none font-mono text-xs font-bold uppercase border shrink-0 transition ${
               skillFilter === 'ALL'
-                ? 'bg-burgundy text-softwhite border-ink'
-                : 'bg-cream text-ink border-ink/30'
+                ? 'bg-[#111111] text-[#D7FF38] border-[#111111]'
+                : 'bg-[#FFFFFF] text-[#111111] border-[#E5E5E5] hover:border-[#111111]'
             }`}
           >
             All Skills
@@ -215,10 +215,10 @@ export const LiveClassesPage: React.FC = () => {
               key={sk}
               type="button"
               onClick={() => setSkillFilter(sk)}
-              className={`px-3.5 py-2 min-h-[40px] rounded-xl font-mono text-xs font-bold uppercase border-2 shrink-0 ${
+              className={`px-3.5 py-2 min-h-[40px] rounded-none font-mono text-xs font-bold uppercase border shrink-0 transition ${
                 skillFilter === sk
-                  ? 'bg-terracotta text-softwhite border-ink'
-                  : 'bg-cream text-ink border-ink/30'
+                  ? 'bg-[#8655FF] text-[#FFFFFF] border-[#111111]'
+                  : 'bg-[#FFFFFF] text-[#111111] border-[#E5E5E5] hover:border-[#111111]'
               }`}
             >
               {sk}
@@ -228,12 +228,12 @@ export const LiveClassesPage: React.FC = () => {
 
         {/* Live & Scheduled Grid */}
         {loading ? (
-          <div className="min-h-[300px] flex items-center justify-center">
-            <div className="w-10 h-10 border-4 border-ink border-t-mustard rounded-full animate-spin" />
+          <div className="min-h-[300px] flex items-center justify-center border border-[#E5E5E5] bg-[#F7F7F7]">
+            <div className="w-10 h-10 border-2 border-[#111111] border-t-[#8655FF] animate-spin" />
           </div>
         ) : visibleSessions.length === 0 ? (
           <EmptyState
-            icon={<Radio className="w-6 h-6 text-terracotta" />}
+            icon={<Radio className="w-6 h-6 text-[#8655FF]" />}
             title="No live sessions right now"
             description={
               isTeacherMode
@@ -245,7 +245,7 @@ export const LiveClassesPage: React.FC = () => {
             onAction={() => (isTeacherMode ? setShowCreateModal(true) : navigate('/showcase'))}
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {visibleSessions.map((sess) => {
               const isOwn = user?.id === sess.teacherId;
               const isFollowing = user ? storageService.isFollowingTeacher(user.id, sess.teacherId) : false;
@@ -258,34 +258,39 @@ export const LiveClassesPage: React.FC = () => {
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="px-2.5 py-0.5 bg-mustard border border-ink rounded-full font-mono text-[10px] font-bold uppercase">
-                        {sess.skill}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="px-2 py-0.5 bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-[10px] font-bold uppercase text-[#111111]">
+                          {sess.skill}
+                        </span>
+                        <span className="px-2 py-0.5 bg-[#111111] border border-[#111111] rounded-none font-mono text-[10px] font-bold uppercase text-[#FFFFFF]">
+                          ONLINE
+                        </span>
+                      </div>
                       <StatusPill status={sess.status} />
                     </div>
 
-                    <h2 className="font-display text-lg text-ink leading-snug">{sess.title}</h2>
-                    <p className="font-sans text-xs text-ink-muted line-clamp-2">{sess.description}</p>
+                    <h2 className="font-anton uppercase text-2xl text-[#111111] leading-snug">{sess.title}</h2>
+                    <p className="font-sans text-xs text-[#888888] line-clamp-2">{sess.description}</p>
 
-                    <div className="p-3 bg-cream border border-ink/25 rounded-xl space-y-1.5 font-mono text-xs">
+                    <div className="p-3 bg-[#F7F7F7] border border-[#E5E5E5] rounded-none space-y-1.5 font-mono text-xs text-[#111111]">
                       <div className="flex items-center gap-2">
-                        <Calendar className="w-3.5 h-3.5 text-burgundy shrink-0" />
+                        <Calendar className="w-3.5 h-3.5 text-[#8655FF] shrink-0" />
                         <span>{formatDateIST(sess.scheduledAt)}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Clock className="w-3.5 h-3.5 text-burgundy shrink-0" />
+                        <Clock className="w-3.5 h-3.5 text-[#8655FF] shrink-0" />
                         <span>
                           {formatTimeIST(sess.scheduledAt)} • {sess.durationMinutes} min
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Users className="w-3.5 h-3.5 text-burgundy shrink-0" />
+                        <Users className="w-3.5 h-3.5 text-[#8655FF] shrink-0" />
                         <span>{sess.participantsCount} attending</span>
                       </div>
                     </div>
 
                     {/* Teacher Info */}
-                    <div className="flex items-center justify-between pt-2 border-t border-ink/10">
+                    <div className="flex items-center justify-between pt-2 border-t border-[#E5E5E5]">
                       <Link
                         to={`/teachers/${sess.teacherId}`}
                         className="flex items-center gap-2.5 min-w-0 group"
@@ -293,14 +298,14 @@ export const LiveClassesPage: React.FC = () => {
                         <img
                           src={sess.teacherAvatar}
                           alt={sess.teacherName}
-                          className="w-9 h-9 rounded-full border border-ink object-cover shrink-0"
+                          className="w-9 h-9 rounded-none border border-[#111111] object-cover grayscale shrink-0"
                         />
                         <div className="min-w-0">
-                          <p className="font-sans text-xs font-bold text-ink truncate group-hover:underline">
+                          <p className="font-sans text-xs font-bold text-[#111111] truncate group-hover:text-[#8655FF]">
                             {sess.teacherName}
                           </p>
                           {sess.teacherVerified && (
-                            <span className="inline-flex items-center gap-0.5 font-mono text-[10px] text-[#166534]">
+                            <span className="inline-flex items-center gap-0.5 font-mono text-[10px] font-bold text-[#8655FF] uppercase">
                               <ShieldCheck className="w-3 h-3" /> Verified
                             </span>
                           )}
@@ -311,8 +316,8 @@ export const LiveClassesPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleFollow(sess.teacherId)}
-                          className={`px-2.5 py-1.5 rounded-lg border border-ink font-mono text-[11px] font-bold inline-flex items-center gap-1 ${
-                            isFollowing ? 'bg-[#2F5D46] text-softwhite' : 'bg-cream text-ink hover:bg-sage'
+                          className={`px-2.5 py-1.5 rounded-none border border-[#111111] font-mono text-[10px] font-bold uppercase inline-flex items-center gap-1 ${
+                            isFollowing ? 'bg-[#111111] text-[#D7FF38]' : 'bg-[#FFFFFF] text-[#111111] hover:bg-[#D7FF38]'
                           }`}
                         >
                           {isFollowing ? <UserCheck className="w-3 h-3" /> : <UserPlus className="w-3 h-3" />}
@@ -366,7 +371,7 @@ export const LiveClassesPage: React.FC = () => {
                         onClick={() => handleJoinSession(sess)}
                         icon={<Video className="w-4 h-4" />}
                       >
-                        {sess.status === 'Live Now' ? 'Join Live Session' : 'Enter Session Preview'}
+                        {sess.status === 'Live Now' ? 'Join Live' : 'Preview Session'}
                       </Button>
                     )}
                   </div>
@@ -392,7 +397,7 @@ export const LiveClassesPage: React.FC = () => {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Beginner Violin Bowing Q&A"
-              className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl text-sm"
+              className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none text-sm outline-none"
             />
           </FormField>
 
@@ -401,7 +406,7 @@ export const LiveClassesPage: React.FC = () => {
               id="ls-skill"
               value={skill}
               onChange={(e) => setSkill(e.target.value)}
-              className="w-full px-3 py-2 min-h-[44px] bg-cream border-2 border-ink rounded-xl text-sm"
+              className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase outline-none"
             >
               {Array.from(new Set([...(user?.teacherProfile?.skills || []), ...ALL_SKILLS_LIST])).map((s) => (
                 <option key={s} value={s}>
@@ -409,6 +414,13 @@ export const LiveClassesPage: React.FC = () => {
                 </option>
               ))}
             </select>
+          </FormField>
+
+          <FormField label="Class Mode">
+            <div className="w-full px-3 py-2 min-h-[42px] bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase text-[#111111] flex items-center gap-2">
+              <Video className="w-4 h-4 text-[#111111]" />
+              <span>Online</span>
+            </div>
           </FormField>
 
           <FormField label="Short Description" htmlFor="ls-desc" required>
@@ -419,7 +431,7 @@ export const LiveClassesPage: React.FC = () => {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="What will learners practice or learn in this live session?"
-              className="w-full p-3 bg-cream border-2 border-ink rounded-xl text-sm"
+              className="w-full p-3 bg-[#F7F7F7] border border-[#111111] rounded-none text-sm outline-none"
             />
           </FormField>
 
@@ -428,9 +440,9 @@ export const LiveClassesPage: React.FC = () => {
               type="checkbox"
               checked={startNow}
               onChange={(e) => setStartNow(e.target.checked)}
-              className="w-4 h-4 accent-[#702F40]"
+              className="w-4 h-4 accent-[#8655FF]"
             />
-            <span className="font-mono text-xs font-bold text-ink">Start live immediately (mock)</span>
+            <span className="font-mono text-xs font-bold uppercase text-[#111111]">Start live immediately (mock)</span>
           </label>
 
           {!startNow && (
@@ -442,7 +454,7 @@ export const LiveClassesPage: React.FC = () => {
                   min={new Date().toISOString().split('T')[0]}
                   value={scheduledDate}
                   onChange={(e) => setScheduledDate(e.target.value)}
-                  className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl text-sm"
+                  className="w-full px-3 py-2 bg-[#F7F7F7] border border-[#111111] rounded-none text-sm outline-none"
                 />
               </FormField>
               <FormField label="Time (IST)" htmlFor="ls-time">
@@ -451,7 +463,7 @@ export const LiveClassesPage: React.FC = () => {
                   type="time"
                   value={scheduledTime}
                   onChange={(e) => setScheduledTime(e.target.value)}
-                  className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl text-sm"
+                  className="w-full px-3 py-2 bg-[#F7F7F7] border border-[#111111] rounded-none text-sm outline-none"
                 />
               </FormField>
               <FormField label="Duration" htmlFor="ls-dur">
@@ -459,7 +471,7 @@ export const LiveClassesPage: React.FC = () => {
                   id="ls-dur"
                   value={durationMinutes}
                   onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                  className="w-full px-3 py-2 bg-cream border-2 border-ink rounded-xl text-sm"
+                  className="w-full px-3 py-2 bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs font-bold outline-none"
                 >
                   <option value={30}>30 min</option>
                   <option value={45}>45 min</option>
@@ -490,19 +502,19 @@ export const LiveClassesPage: React.FC = () => {
         {activeRoom && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="lg:col-span-2 space-y-3">
-              <div className="relative aspect-video bg-ink rounded-2xl border-2 border-ink overflow-hidden flex flex-col items-center justify-center text-softwhite p-6 text-center">
-                <span className="absolute top-3 left-3 px-2.5 py-1 bg-red-600 text-white rounded-full font-mono text-[10px] font-bold uppercase flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+              <div className="relative aspect-video bg-[#111111] rounded-none border border-[#111111] overflow-hidden flex flex-col items-center justify-center text-[#FFFFFF] p-6 text-center">
+                <span className="absolute top-3 left-3 px-2.5 py-1 bg-[#8655FF] text-[#FFFFFF] rounded-none font-mono text-[10px] font-bold uppercase flex items-center gap-1.5 border border-[#FFFFFF]">
+                  <span className="w-2 h-2 rounded-none bg-[#D7FF38] animate-pulse" />
                   DEMO LIVE STREAM
                 </span>
                 <img
                   src={activeRoom.teacherAvatar}
                   alt={activeRoom.teacherName}
-                  className="w-20 h-20 rounded-full border-2 border-mustard object-cover mb-3"
+                  className="w-20 h-20 rounded-none border border-[#D7FF38] object-cover mb-3 grayscale"
                 />
-                <p className="font-bungee text-xl text-mustard">{activeRoom.teacherName}</p>
-                <p className="font-sans text-xs text-softwhite/80 max-w-md mt-1">{activeRoom.description}</p>
-                <p className="font-mono text-[11px] text-sage mt-3">
+                <p className="font-anton uppercase text-2xl text-[#D7FF38]">{activeRoom.teacherName}</p>
+                <p className="font-sans text-xs text-[#E5E5E5] max-w-md mt-1">{activeRoom.description}</p>
+                <p className="font-mono text-[10px] uppercase text-[#8655FF] mt-3">
                   Simulated live interface — no external video server connected.
                 </p>
               </div>
@@ -535,25 +547,25 @@ export const LiveClassesPage: React.FC = () => {
             </div>
 
             {/* Simulated Live Chat */}
-            <div className="bg-cream border-2 border-ink rounded-2xl p-3 flex flex-col justify-between h-80 lg:h-auto">
-              <div className="font-mono text-xs font-bold uppercase border-b border-ink/15 pb-2">
+            <div className="bg-[#F7F7F7] border border-[#111111] rounded-none p-3 flex flex-col justify-between h-80 lg:h-auto">
+              <div className="font-mono text-xs font-bold uppercase border-b border-[#E5E5E5] pb-2 text-[#111111]">
                 Live Chat ({activeRoom.participantsCount} in room)
               </div>
               <div className="flex-1 overflow-y-auto space-y-2 py-3">
                 {chatMessages.map((msg, idx) => (
-                  <div key={idx} className="bg-softwhite p-2 rounded-lg border border-ink/20 text-xs">
-                    <strong className="text-burgundy">{msg.sender}: </strong>
-                    <span>{msg.text}</span>
+                  <div key={idx} className="bg-[#FFFFFF] p-2 rounded-none border border-[#E5E5E5] text-xs">
+                    <strong className="text-[#8655FF]">{msg.sender}: </strong>
+                    <span className="text-[#111111]">{msg.text}</span>
                   </div>
                 ))}
               </div>
-              <form onSubmit={handleSendChat} className="flex gap-2 pt-2 border-t border-ink/15">
+              <form onSubmit={handleSendChat} className="flex gap-2 pt-2 border-t border-[#E5E5E5]">
                 <input
                   type="text"
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
                   placeholder="Say hello..."
-                  className="flex-1 px-2.5 py-1.5 bg-softwhite border border-ink rounded-lg text-xs"
+                  className="flex-1 px-2.5 py-1.5 bg-[#FFFFFF] border border-[#111111] rounded-none text-xs outline-none"
                 />
                 <Button type="submit" variant="primary" size="sm" icon={<Send className="w-3.5 h-3.5" />}>
                   Send

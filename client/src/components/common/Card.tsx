@@ -13,12 +13,12 @@ export const Card: React.FC<CardProps> = ({
   accent = 'default',
   padding = 'md',
 }) => {
-  const shadowClasses: Record<string, string> = {
-    default: 'shadow-brutal',
-    learner: 'shadow-[5px_5px_0px_#A9B99C]',
-    teacher: 'shadow-[5px_5px_0px_#D98778]',
-    mustard: 'shadow-[5px_5px_0px_#E9C66D]',
-    burgundy: 'shadow-[5px_5px_0px_#702F40]',
+  const accentBorderClasses: Record<string, string> = {
+    default: 'border-[#E5E5E5]',
+    learner: 'border-[#111111]',
+    teacher: 'border-[#111111] border-t-2 border-t-[#8655FF]',
+    mustard: 'border-[#111111] border-t-2 border-t-[#D7FF38]',
+    burgundy: 'border-[#8655FF]',
   };
 
   const padClasses: Record<string, string> = {
@@ -30,7 +30,7 @@ export const Card: React.FC<CardProps> = ({
 
   return (
     <div
-      className={`bg-softwhite border-2 border-ink rounded-2xl ${shadowClasses[accent]} ${padClasses[padding]} ${className}`}
+      className={`bg-[#FFFFFF] border rounded-none ${accentBorderClasses[accent]} ${padClasses[padding]} ${className}`}
     >
       {children}
     </div>

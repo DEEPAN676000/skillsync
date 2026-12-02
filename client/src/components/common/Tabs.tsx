@@ -23,17 +23,12 @@ export const Tabs: React.FC<TabsProps> = ({
   className = '',
 }) => {
   const activeBg =
-    roleTheme === 'learner'
-      ? 'bg-[#2F5D46] text-softwhite border-ink shadow-brutal-sm'
-      : roleTheme === 'teacher'
-      ? 'bg-terracotta text-softwhite border-ink shadow-brutal-sm'
-      : 'bg-burgundy text-softwhite border-ink shadow-brutal-sm';
+    roleTheme === 'teacher'
+      ? 'bg-[#8655FF] text-[#FFFFFF] border-[#111111]'
+      : 'bg-[#111111] text-[#FFFFFF] border-[#111111]';
 
   return (
-    <div
-      role="tablist"
-      className={`flex flex-wrap items-center gap-2 ${className}`}
-    >
+    <div role="tablist" className={`flex flex-wrap items-center gap-1.5 ${className}`}>
       {tabs.map((tab) => {
         const isActive = tab.id === activeTab;
         return (
@@ -43,20 +38,18 @@ export const Tabs: React.FC<TabsProps> = ({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(tab.id)}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl font-mono text-xs font-bold uppercase tracking-wider border-2 transition ${
+            className={`inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-none font-mono text-[11px] font-bold uppercase tracking-wider border transition ${
               isActive
                 ? activeBg
-                : 'bg-softwhite text-ink border-ink/30 hover:border-ink hover:bg-cream-dark'
+                : 'bg-[#FFFFFF] text-[#111111] border-[#E5E5E5] hover:border-[#111111] hover:bg-[#F7F7F7]'
             }`}
           >
             {tab.icon}
             <span>{tab.label}</span>
             {typeof tab.count === 'number' && (
               <span
-                className={`px-1.5 py-0.5 rounded-full text-[10px] border ${
-                  isActive
-                    ? 'bg-softwhite text-ink border-ink'
-                    : 'bg-cream text-ink border-ink/30'
+                className={`px-1.5 py-0.5 text-[10px] ${
+                  isActive ? 'bg-[#D7FF38] text-[#111111]' : 'bg-[#F7F7F7] text-[#111111] border border-[#E5E5E5]'
                 }`}
               >
                 {tab.count}

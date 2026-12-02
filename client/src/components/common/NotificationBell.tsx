@@ -36,11 +36,11 @@ export const NotificationBell: React.FC = () => {
   };
 
   const getIcon = (type: string) => {
-    if (type === 'demo' || type === 'booking' || type === 'reminder') return <Calendar className="w-4 h-4 text-burgundy" />;
-    if (type === 'payment' || type === 'payout') return <CreditCard className="w-4 h-4 text-[#2F5D46]" />;
-    if (type === 'review') return <Star className="w-4 h-4 text-mustard-dark" />;
-    if (type === 'kyc' || type === 'certificate') return <ShieldCheck className="w-4 h-4 text-[#166534]" />;
-    return <Info className="w-4 h-4 text-ink" />;
+    if (type === 'demo' || type === 'booking' || type === 'reminder') return <Calendar className="w-4 h-4 text-[#8655FF]" />;
+    if (type === 'payment' || type === 'payout') return <CreditCard className="w-4 h-4 text-[#111111]" />;
+    if (type === 'review') return <Star className="w-4 h-4 text-[#8655FF]" />;
+    if (type === 'kyc' || type === 'certificate') return <ShieldCheck className="w-4 h-4 text-[#111111]" />;
+    return <Info className="w-4 h-4 text-[#111111]" />;
   };
 
   const latestFive = notifications.slice(0, 5);
@@ -52,11 +52,11 @@ export const NotificationBell: React.FC = () => {
         onClick={() => setIsOpen(!isOpen)}
         aria-label={`Notifications (${unreadCount} unread)`}
         aria-expanded={isOpen}
-        className="relative p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border-2 border-ink bg-softwhite text-ink hover:bg-mustard transition shadow-brutal-sm"
+        className="relative p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-none border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] hover:border-[#111111] transition"
       >
-        <Bell className="w-4 h-4 stroke-[2.5]" />
+        <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-terracotta text-[10px] font-mono font-black text-softwhite border-2 border-ink shadow-brutal-sm">
+          <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-[16px] px-1 items-center justify-center bg-[#D7FF38] text-[9px] font-mono font-bold text-[#111111] border border-[#111111]">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -66,13 +66,13 @@ export const NotificationBell: React.FC = () => {
         <div
           role="region"
           aria-label="Recent notifications"
-          className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-softwhite shadow-brutal-xl z-50 overflow-hidden border-2 border-ink"
+          className="absolute right-0 mt-2 w-80 sm:w-96 rounded-none bg-[#FFFFFF] z-50 overflow-hidden border border-[#111111]"
         >
-          <div className="flex items-center justify-between border-b-2 border-ink/15 px-4 py-3 bg-cream">
+          <div className="flex items-center justify-between border-b border-[#E5E5E5] px-4 py-3 bg-[#F7F7F7]">
             <div className="flex items-center gap-2">
-              <span className="font-display text-ink text-sm">Notifications</span>
+              <span className="font-mono text-xs font-bold uppercase text-[#111111]">Notifications</span>
               {unreadCount > 0 && (
-                <span className="rounded-full bg-mustard text-ink border border-ink px-2 py-0.5 text-[10px] font-mono font-black">
+                <span className="bg-[#D7FF38] text-[#111111] border border-[#111111] px-1.5 py-0.5 text-[10px] font-mono font-bold">
                   {unreadCount} NEW
                 </span>
               )}
@@ -81,22 +81,22 @@ export const NotificationBell: React.FC = () => {
               <button
                 type="button"
                 onClick={markAllAsRead}
-                className="font-mono text-xs font-bold text-[#2F5D46] hover:underline flex items-center gap-1"
+                className="font-mono text-[10px] font-bold uppercase text-[#8655FF] hover:underline flex items-center gap-1"
               >
-                <Check className="w-3.5 h-3.5" /> Mark all read
+                <Check className="w-3 h-3" /> Mark Read
               </button>
             )}
           </div>
 
-          <div className="max-h-80 overflow-y-auto divide-y divide-ink/10 bg-softwhite">
+          <div className="max-h-80 overflow-y-auto divide-y divide-[#E5E5E5] bg-[#FFFFFF]">
             {latestFive.length === 0 ? (
-              <div className="py-8 text-center font-sans text-xs text-ink-muted">No notifications yet.</div>
+              <div className="py-8 text-center font-mono text-xs text-[#888888] uppercase">NO_NOTIFICATIONS</div>
             ) : (
               latestFive.map((item) => (
                 <div
                   key={item.id}
-                  className={`p-3.5 hover:bg-cream/60 transition flex items-start gap-3 ${
-                    !item.isRead ? 'bg-mustard/15' : ''
+                  className={`p-3.5 hover:bg-[#F7F7F7] transition flex items-start gap-3 ${
+                    !item.isRead ? 'bg-[#F7F7F7]' : ''
                   }`}
                 >
                   <div className="mt-0.5 shrink-0">{getIcon(item.type)}</div>
@@ -107,14 +107,14 @@ export const NotificationBell: React.FC = () => {
                   >
                     <div className="flex items-center gap-1.5">
                       {!item.isRead && (
-                        <span className="w-2 h-2 rounded-full bg-terracotta border border-ink shrink-0" aria-label="Unread" />
+                        <span className="w-1.5 h-1.5 bg-[#8655FF] shrink-0" aria-label="Unread" />
                       )}
-                      <p className={`font-sans text-xs ${!item.isRead ? 'font-bold text-ink' : 'font-medium text-ink/80'}`}>
+                      <p className={`font-sans text-xs ${!item.isRead ? 'font-bold text-[#111111]' : 'font-medium text-[#111111]'}`}>
                         {item.title}
                       </p>
                     </div>
-                    <p className="font-sans text-xs text-ink-muted mt-0.5 line-clamp-2">{item.message}</p>
-                    <span className="font-mono text-[10px] text-ink/50 mt-1 block">
+                    <p className="font-sans text-xs text-[#888888] mt-0.5 line-clamp-2">{item.message}</p>
+                    <span className="font-mono text-[10px] text-[#888888] mt-1 block">
                       {formatRelativeTime(item.createdAt)}
                     </span>
                   </button>
@@ -125,7 +125,7 @@ export const NotificationBell: React.FC = () => {
                       e.stopPropagation();
                       deleteNotification(item.id);
                     }}
-                    className="p-1.5 text-ink/40 hover:text-red-700 rounded transition"
+                    className="p-1 text-[#888888] hover:text-[#111111] transition"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -134,16 +134,16 @@ export const NotificationBell: React.FC = () => {
             )}
           </div>
 
-          <div className="border-t-2 border-ink/15 bg-cream px-4 py-2.5 text-center">
+          <div className="border-t border-[#E5E5E5] bg-[#F7F7F7] px-4 py-2.5 text-center">
             <button
               type="button"
               onClick={() => {
                 setIsOpen(false);
                 navigate('/notifications');
               }}
-              className="font-mono text-xs font-bold uppercase text-burgundy hover:underline"
+              className="font-mono text-[11px] font-bold uppercase text-[#8655FF] hover:underline"
             >
-              View all notifications →
+              VIEW ALL NOTIFICATIONS ↗
             </button>
           </div>
         </div>

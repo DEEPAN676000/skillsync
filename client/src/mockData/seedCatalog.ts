@@ -42,6 +42,10 @@ export const SEED_REELS: ReelItem[] = [
     skillTags: ['Violin', 'Music'],
     hashtags: ['#ViolinTips', '#ClassicalMusic', '#BowHold'],
     likesCount: 42,
+    comments: [
+      { id: 'rc_1', authorId: 'usr_aarav', authorName: 'Aarav', authorRole: 'learner', text: 'So helpful for beginners! My bow feels much lighter now.', createdAt: pastDateISO(2) },
+      { id: 'rc_2', authorId: 'usr_seed_1', authorName: 'Neha', authorRole: 'learner', text: 'Excited to try this in my free demo class!', createdAt: pastDateISO(1) },
+    ],
     views: 310,
     createdAt: pastDateISO(3),
   },
@@ -60,6 +64,9 @@ export const SEED_REELS: ReelItem[] = [
     skillTags: ['Kathak', 'Contemporary Dance'],
     hashtags: ['#Kathak', '#DancePractice', '#Rhythm'],
     likesCount: 58,
+    comments: [
+      { id: 'rc_3', authorId: 'usr_seed_4', authorName: 'Anjali', authorRole: 'learner', text: 'Tried this 3-count drill today and did not get dizzy!', createdAt: pastDateISO(1) },
+    ],
     views: 490,
     createdAt: pastDateISO(2),
   },
