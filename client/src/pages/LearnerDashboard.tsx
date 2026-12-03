@@ -326,7 +326,7 @@ export const LearnerDashboard: React.FC = () => {
               />
             </div>
             <div>
-              <span className="inline-block px-2.5 py-0.5 bg-[#D7FF38] text-[#111111] border border-[#111111] rounded-none font-mono text-[10px] font-bold uppercase tracking-widest mb-1">
+              <span className="inline-block px-2.5 py-0.5 bg-[#D7FF38] text-[#111111] border border-[#111111] rounded-none font-mono text-[11px] font-bold uppercase tracking-widest mb-1.5">
                 /LEARNER_CONSOLE
               </span>
               <h1 className="font-anton text-3xl sm:text-4xl uppercase text-[#111111] tracking-tight leading-none">
@@ -404,29 +404,29 @@ export const LearnerDashboard: React.FC = () => {
             <div className="space-y-6">
               {/* Summary Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <Card accent="learner" padding="sm" className="space-y-1">
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#888888]">NEXT CLASS</span>
-                  <p className="font-anton text-3xl text-[#111111]">{upcomingDemos.length}</p>
-                  <span className="font-sans text-xs text-[#888888] block truncate">
+                <Card accent="learner" padding="sm" className="space-y-1.5">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#666666]">NEXT CLASS</span>
+                  <p className="font-anton text-3xl sm:text-4xl text-[#111111]">{upcomingDemos.length}</p>
+                  <span className="font-sans text-xs sm:text-sm text-[#555555] block truncate">
                     {upcomingDemos[0] ? `${upcomingDemos[0].skill}` : 'No upcoming demos'}
                   </span>
                 </Card>
 
-                <Card accent="mustard" padding="sm" className="space-y-1">
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#888888]">DEMO DECISIONS</span>
-                  <p className="font-anton text-3xl text-[#111111]">{pendingDecisions.length}</p>
-                  <span className="font-sans text-xs text-[#888888]">Awaiting feedback</span>
+                <Card accent="mustard" padding="sm" className="space-y-1.5">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#666666]">DEMO DECISIONS</span>
+                  <p className="font-anton text-3xl sm:text-4xl text-[#111111]">{pendingDecisions.length}</p>
+                  <span className="font-sans text-xs sm:text-sm text-[#555555]">Awaiting feedback</span>
                 </Card>
 
-                <Card accent="learner" padding="sm" className="space-y-1">
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#888888]">SUBSCRIPTIONS</span>
-                  <p className="font-anton text-3xl text-[#111111]">{activeSubs.length}</p>
-                  <span className="font-sans text-xs text-[#888888]">Active monthly plans</span>
+                <Card accent="learner" padding="sm" className="space-y-1.5">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#666666]">SUBSCRIPTIONS</span>
+                  <p className="font-anton text-3xl sm:text-4xl text-[#111111]">{activeSubs.length}</p>
+                  <span className="font-sans text-xs sm:text-sm text-[#555555]">Active monthly plans</span>
                 </Card>
 
-                <Card accent="default" padding="sm" className="space-y-1">
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#888888]">NOTIFICATIONS</span>
-                  <p className="font-anton text-3xl text-[#111111]">{unreadCount}</p>
+                <Card accent="default" padding="sm" className="space-y-1.5">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#666666]">NOTIFICATIONS</span>
+                  <p className="font-anton text-3xl sm:text-4xl text-[#111111]">{unreadCount}</p>
                   <Link to="/notifications" className="font-mono text-xs font-bold uppercase text-[#8655FF] hover:text-[#111111] underline">
                     View all →
                   </Link>

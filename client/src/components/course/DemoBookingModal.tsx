@@ -228,14 +228,14 @@ export const DemoBookingModal: React.FC<DemoBookingModalProps> = ({
 
           {/* Skill Selector */}
           <div>
-            <label htmlFor="demo-skill" className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
+            <label htmlFor="demo-skill" className="block font-mono text-xs font-bold uppercase tracking-wider text-[#111111] mb-2">
               Select Skill
             </label>
             <select
               id="demo-skill"
               value={selectedSkill}
               onChange={(e) => setSelectedSkill(e.target.value)}
-              className="w-full px-3 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] outline-none"
+              className="w-full px-3.5 py-2.5 min-h-[46px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs sm:text-sm font-bold text-[#111111] outline-none"
             >
               {resolvedTeacher.skills.map((s) => (
                 <option key={s} value={s}>
@@ -247,10 +247,10 @@ export const DemoBookingModal: React.FC<DemoBookingModalProps> = ({
 
           {/* Available Dates (Next 14 Days) */}
           <div>
-            <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
+            <span className="block font-mono text-xs font-bold uppercase tracking-wider text-[#111111] mb-2">
               Available Dates (Next 14 Days) *
             </span>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-36 overflow-y-auto p-0.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-0.5">
               {availableDates.map((d) => {
                 const active = effectiveDate === d.dateStr;
                 return (
@@ -261,13 +261,13 @@ export const DemoBookingModal: React.FC<DemoBookingModalProps> = ({
                       setScheduledDate(d.dateStr);
                       setTimeSlot('');
                     }}
-                    className={`p-2 rounded-none border text-left transition ${
+                    className={`p-2.5 rounded-none border text-left transition ${
                       active
                         ? 'bg-[#111111] text-[#D7FF38] border-[#111111]'
                         : 'bg-[#FFFFFF] text-[#111111] border-[#E5E5E5] hover:border-[#111111]'
                     }`}
                   >
-                    <span className="font-mono text-[10px] uppercase block opacity-80">{d.dayName.slice(0, 3)}</span>
+                    <span className="font-mono text-[11px] uppercase block opacity-80">{d.dayName.slice(0, 3)}</span>
                     <span className="font-mono text-xs font-bold">{d.label}</span>
                   </button>
                 );
@@ -277,7 +277,7 @@ export const DemoBookingModal: React.FC<DemoBookingModalProps> = ({
 
           {/* Time Slots */}
           <div>
-            <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
+            <span className="block font-mono text-xs font-bold uppercase tracking-wider text-[#111111] mb-2">
               Available Time Slots (IST) *
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto p-0.5">

@@ -21,20 +21,23 @@
     background-color: #FFFFFF;
     color: #111111;
     font-family: 'Inter', system-ui, sans-serif;
-    font-size: 14px;
+    font-size: 16px;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
 
   h1, h2 {
     font-family: 'Anton', Impact, sans-serif;
     text-transform: uppercase;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.015em;
+    line-height: 1.04;
     color: #111111;
     font-weight: 400;
   }
 
   h3, h4 {
     font-family: 'Space Mono', monospace;
+    line-height: 1.3;
     color: #111111;
     font-weight: 700;
   }
@@ -97,7 +100,8 @@
 .font-handwriting {
   font-family: 'Space Mono', monospace;
   text-transform: uppercase;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.05em;
 }
 
 /* Enforce sharp architectural corners across global form controls inside retrofitted modules */

@@ -102,7 +102,7 @@ export const Navbar: React.FC = () => {
     <header className="sticky top-0 z-40 w-full bg-[#FFFFFF] border-b border-[#E5E5E5]">
       <DemoBanner />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14 gap-3">
+        <div className="flex items-center justify-between h-16 gap-4">
           {/* Left: Geometric Logo + Wordmark */}
           <div className="flex items-center gap-4 shrink-0">
             <Link to="/?view=entry" className="flex items-center gap-2.5 group">
@@ -112,7 +112,7 @@ export const Navbar: React.FC = () => {
                 <rect x="2" y="11" width="7" height="7" fill="#111111" />
                 <rect x="11" y="11" width="7" height="7" fill="#D7FF38" />
               </svg>
-              <span className="font-mono text-sm font-bold tracking-wider uppercase text-[#111111] group-hover:text-[#8655FF] transition-colors">
+              <span className="font-mono text-base font-bold tracking-wider uppercase text-[#111111] group-hover:text-[#8655FF] transition-colors">
                 SKILLSYNC_
               </span>
             </Link>
@@ -122,16 +122,16 @@ export const Navbar: React.FC = () => {
           {/* Center: Small Monospace Uppercase Links with "/" Dividers */}
           <nav
             aria-label="Main navigation"
-            className="hidden lg:flex items-center gap-1 font-mono text-[11px] uppercase tracking-widest"
+            className="hidden lg:flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest"
           >
             {centerLinks.map((item, idx) => {
               const active = isActive(item.to) || (item.to === '/showcase' && isActive('/reels'));
               return (
                 <React.Fragment key={item.to}>
-                  {idx > 0 && <span className="text-[#CCCCCC] px-1 select-none">/</span>}
+                  {idx > 0 && <span className="text-[#CCCCCC] px-1.5 select-none">/</span>}
                   <Link
                     to={item.to}
-                    className={`px-2.5 py-1.5 transition ${active
+                    className={`px-3 py-2 transition ${active
                       ? 'bg-[#111111] text-[#FFFFFF] font-bold'
                       : 'text-[#111111] hover:text-[#8655FF]'
                       }`}
@@ -145,22 +145,22 @@ export const Navbar: React.FC = () => {
 
           {/* Right: SYS.TIME + Auth / Role Actions */}
           <div className="hidden md:flex items-center gap-3">
-            <div className="hidden xl:flex flex-col text-right pr-3 border-r border-[#E5E5E5] font-mono text-[10px] leading-tight">
-              <span className="text-[#888888]">SYS.TIME</span>
+            <div className="hidden xl:flex flex-col text-right pr-3 border-r border-[#E5E5E5] font-mono text-[11px] leading-tight">
+              <span className="text-[#777777]">SYS.TIME</span>
               <span className="text-[#111111] font-bold">{sysTime}</span>
             </div>
 
             {user ? (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <NotificationBell />
 
                 <Link
                   to={getDashboardLink()}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[38px] bg-[#111111] hover:bg-[#222222] text-[#FFFFFF] font-mono text-[11px] font-bold uppercase tracking-wider border border-[#111111] transition"
+                  className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] bg-[#111111] hover:bg-[#222222] text-[#FFFFFF] font-mono text-xs font-bold uppercase tracking-wider border border-[#111111] transition"
                 >
-                  <LayoutDashboard className="w-3.5 h-3.5 text-[#8655FF]" />
+                  <LayoutDashboard className="w-4 h-4 text-[#8655FF]" />
                   <span>DASHBOARD</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#8655FF]" />
+                  <ArrowUpRight className="w-4 h-4 text-[#8655FF]" />
                 </Link>
 
                 <div className="relative">
@@ -210,23 +210,23 @@ export const Navbar: React.FC = () => {
                         <Link
                           to={getDashboardLink()}
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 font-mono text-[11px] font-bold uppercase text-[#111111] hover:bg-[#F7F7F7]"
+                          className="flex items-center gap-2.5 px-4 py-2.5 font-mono text-xs font-bold uppercase text-[#111111] hover:bg-[#F7F7F7]"
                         >
-                          <LayoutDashboard className="w-3.5 h-3.5 text-[#8655FF]" />
+                          <LayoutDashboard className="w-4 h-4 text-[#8655FF]" />
                           {myDashboardLabel}
                         </Link>
 
                         <button
                           type="button"
                           onClick={handleSwitchOrBecomeOtherRole}
-                          className="w-full flex items-center justify-between px-4 py-2 font-mono text-[11px] font-bold uppercase text-[#111111] hover:bg-[#F7F7F7] text-left"
+                          className="w-full flex items-center justify-between px-4 py-2.5 font-mono text-xs font-bold uppercase text-[#111111] hover:bg-[#F7F7F7] text-left"
                         >
                           <span className="flex items-center gap-2.5">
-                            <ArrowLeftRight className="w-3.5 h-3.5 text-[#8655FF]" />
+                            <ArrowLeftRight className="w-4 h-4 text-[#8655FF]" />
                             {becomeLabel}
                           </span>
                           {otherRoleUnreadCount > 0 && (
-                            <span className="px-1.5 py-0.5 bg-[#D7FF38] border border-[#111111] text-[9px]">
+                            <span className="px-1.5 py-0.5 bg-[#D7FF38] border border-[#111111] text-[10px]">
                               {otherRoleUnreadCount}
                             </span>
                           )}
@@ -235,9 +235,9 @@ export const Navbar: React.FC = () => {
                         <Link
                           to="/notifications"
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 font-mono text-[11px] font-bold uppercase text-[#111111] hover:bg-[#F7F7F7]"
+                          className="flex items-center gap-2.5 px-4 py-2.5 font-mono text-xs font-bold uppercase text-[#111111] hover:bg-[#F7F7F7]"
                         >
-                          <Bell className="w-3.5 h-3.5 text-[#111111]" />
+                          <Bell className="w-4 h-4 text-[#111111]" />
                           NOTIFICATIONS
                         </Link>
                       </div>
@@ -246,17 +246,17 @@ export const Navbar: React.FC = () => {
                         <button
                           type="button"
                           onClick={handleResetDemo}
-                          className="w-full flex items-center justify-center gap-2 py-2 font-mono text-[10px] font-bold uppercase text-[#111111] bg-[#F7F7F7] hover:bg-[#D7FF38] border border-[#E5E5E5] transition"
+                          className="w-full flex items-center justify-center gap-2 py-2.5 font-mono text-[11px] font-bold uppercase text-[#111111] bg-[#F7F7F7] hover:bg-[#D7FF38] border border-[#E5E5E5] transition"
                         >
-                          <RotateCcw className="w-3 h-3" />
+                          <RotateCcw className="w-3.5 h-3.5" />
                           RESET DEMO DATA
                         </button>
                         <button
                           type="button"
                           onClick={handleLogout}
-                          className="w-full flex items-center justify-center gap-2 py-2 font-mono text-[10px] font-bold uppercase text-[#FFFFFF] bg-[#111111] hover:bg-[#8655FF] transition"
+                          className="w-full flex items-center justify-center gap-2 py-2.5 font-mono text-[11px] font-bold uppercase text-[#FFFFFF] bg-[#111111] hover:bg-[#8655FF] transition"
                         >
-                          <LogOut className="w-3 h-3" />
+                          <LogOut className="w-3.5 h-3.5" />
                           LOG OUT
                         </button>
                       </div>
@@ -265,17 +265,17 @@ export const Navbar: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider font-bold">
+              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider font-bold">
                 <Link
                   to="/login"
-                  className="px-3 py-2 text-[#111111] hover:text-[#8655FF] transition"
+                  className="px-3.5 py-2 text-[#111111] hover:text-[#8655FF] transition"
                 >
                   LOGIN
                 </Link>
                 <span className="text-[#E5E5E5]">|</span>
                 <Link
                   to="/register/teacher"
-                  className="px-3 py-2 text-[#111111] border border-[#E5E5E5] hover:border-[#8655FF] hover:text-[#8655FF] transition"
+                  className="px-3.5 py-2 text-[#111111] border border-[#E5E5E5] hover:border-[#8655FF] hover:text-[#8655FF] transition"
                 >
                   TEACH
                 </Link>
@@ -284,7 +284,7 @@ export const Navbar: React.FC = () => {
                   className="inline-flex items-center gap-2 px-4 py-2 bg-[#111111] hover:bg-[#8655FF] text-[#FFFFFF] border border-[#111111] transition group"
                 >
                   <span>LEARN</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#8655FF] group-hover:text-[#D7FF38]" />
+                  <ArrowUpRight className="w-4 h-4 text-[#8655FF] group-hover:text-[#D7FF38]" />
                 </Link>
               </div>
             )}

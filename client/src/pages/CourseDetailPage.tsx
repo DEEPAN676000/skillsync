@@ -242,12 +242,12 @@ export const CourseDetailPage: React.FC = () => {
             {/* What you will learn */}
             {course.whatYouWillLearn && course.whatYouWillLearn.length > 0 && (
               <div className="p-6 sm:p-8 rounded-none bg-[#F7F7F7] border border-[#111111] space-y-4">
-                <h3 className="font-anton uppercase text-xl text-[#111111] flex items-center gap-2">
+                <h3 className="font-anton uppercase text-2xl text-[#111111] flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-[#8655FF]" /> WHAT YOU WILL LEARN
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {course.whatYouWillLearn.map((item, idx) => (
-                    <div key={idx} className="flex items-start gap-2.5 font-sans text-xs sm:text-sm text-[#111111]">
+                    <div key={idx} className="flex items-start gap-2.5 font-sans text-sm text-[#111111]">
                       <CheckCircle2 className="w-4 h-4 text-[#8655FF] shrink-0 mt-0.5" />
                       <span>{item}</span>
                     </div>
@@ -260,10 +260,10 @@ export const CourseDetailPage: React.FC = () => {
             <div className="p-6 sm:p-8 rounded-none bg-[#FFFFFF] border border-[#111111] space-y-5">
               <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4">
                 <div>
-                  <h3 className="font-anton uppercase text-xl text-[#111111] flex items-center gap-2">
+                  <h3 className="font-anton uppercase text-2xl text-[#111111] flex items-center gap-2">
                     <BookOpen className="w-5 h-5 text-[#8655FF]" /> COURSE CURRICULUM
                   </h3>
-                  <p className="font-mono text-xs text-[#888888] mt-0.5 uppercase">
+                  <p className="font-mono text-xs text-[#666666] mt-1 uppercase">
                     {lessons.length} LESSONS • REFERENCE NOTES INCLUDED
                   </p>
                 </div>
@@ -273,22 +273,22 @@ export const CourseDetailPage: React.FC = () => {
                 {lessons.map((lesson, idx) => (
                   <div
                     key={lesson._id}
-                    className="p-4 sm:p-5 flex items-center justify-between hover:bg-[#F7F7F7] transition"
+                    className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-[#F7F7F7] transition"
                   >
                     <div className="flex items-center gap-3.5">
-                      <div className="w-8 h-8 rounded-none bg-[#D7FF38] text-[#111111] border border-[#111111] flex items-center justify-center font-mono text-xs font-bold shrink-0">
+                      <div className="w-9 h-9 rounded-none bg-[#D7FF38] text-[#111111] border border-[#111111] flex items-center justify-center font-mono text-xs font-bold shrink-0">
                         {String(idx + 1).padStart(2, '0')}
                       </div>
                       <div>
-                        <h4 className="font-sans font-bold text-sm text-[#111111]">{lesson.title}</h4>
-                        <p className="font-mono text-xs text-[#888888] line-clamp-1 mt-0.5">
+                        <h4 className="font-sans font-bold text-sm sm:text-base text-[#111111]">{lesson.title}</h4>
+                        <p className="font-mono text-xs text-[#666666] line-clamp-1 mt-0.5">
                           {lesson.description || 'Video lesson and practice resources.'}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs text-[#888888] font-semibold">{lesson.durationMinutes} MIN</span>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className="font-mono text-xs text-[#666666] font-semibold">{lesson.durationMinutes} MIN</span>
                       {isEnrolled || lesson.isFreePreview ? (
                         <button
                           onClick={() => {
@@ -349,7 +349,7 @@ export const CourseDetailPage: React.FC = () => {
                     <p className="font-mono text-xs font-bold uppercase text-[#8655FF] mt-0.5">
                       {teacherProfile.title}
                     </p>
-                    <p className="font-sans text-xs text-[#888888] mt-2 leading-relaxed">
+                    <p className="font-sans text-sm text-[#555555] mt-2 leading-relaxed">
                       {teacherProfile.bio}
                     </p>
                     <Link
@@ -365,12 +365,12 @@ export const CourseDetailPage: React.FC = () => {
 
             {/* Student Reviews */}
             <div className="p-6 sm:p-8 rounded-none bg-[#FFFFFF] border border-[#111111] space-y-4">
-              <h3 className="font-anton uppercase text-xl text-[#111111]">
+              <h3 className="font-anton uppercase text-2xl text-[#111111]">
                 STUDENT REVIEWS ({reviews.length})
               </h3>
 
               {reviews.length === 0 ? (
-                <p className="font-mono text-xs uppercase text-[#888888] py-4">
+                <p className="font-mono text-xs uppercase text-[#666666] py-4">
                   No reviews yet. Be the first student to review this course.
                 </p>
               ) : (
@@ -386,17 +386,17 @@ export const CourseDetailPage: React.FC = () => {
                           />
                           <span className="font-mono font-bold text-xs uppercase text-[#111111]">{rev.user?.name}</span>
                           {rev.isVerifiedLearner && (
-                            <span className="font-mono text-[9px] font-bold text-[#111111] bg-[#D7FF38] px-2 py-0.5 rounded-none border border-[#111111]">
+                            <span className="font-mono text-[10px] font-bold text-[#111111] bg-[#D7FF38] px-2 py-0.5 rounded-none border border-[#111111]">
                               VERIFIED LEARNER
                             </span>
                           )}
                         </div>
-                        <span className="font-mono text-[11px] text-[#888888]">
+                        <span className="font-mono text-xs text-[#666666]">
                           {new Date(rev.createdAt).toLocaleDateString()}
                         </span>
                       </div>
                       <StarRating rating={rev.rating} size="sm" showCount={false} />
-                      <p className="font-sans text-xs text-[#111111] leading-relaxed bg-[#F7F7F7] p-3 rounded-none border border-[#E5E5E5]">
+                      <p className="font-sans text-sm text-[#111111] leading-relaxed bg-[#F7F7F7] p-3.5 rounded-none border border-[#E5E5E5]">
                         "{rev.comment}"
                       </p>
                     </div>

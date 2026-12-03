@@ -23,9 +23,9 @@ export const ForgotPasswordPage: React.FC = () => {
   return (
     <div className="min-h-[75vh] bg-[#FFFFFF] cyber-grid-bg flex items-center justify-center py-12 px-4">
       <Card padding="lg" className="max-w-md w-full space-y-6">
-        <div className="text-center space-y-2">
-          <h1 className="font-anton text-3xl sm:text-4xl uppercase text-[#111111]">FORGOT PASSWORD</h1>
-          <p className="font-sans text-xs text-[#888888]">
+        <div className="text-center space-y-2.5">
+          <h1 className="font-anton text-4xl sm:text-5xl uppercase text-[#111111]">FORGOT PASSWORD</h1>
+          <p className="font-sans text-sm text-[#555555]">
             Demo screen — enter your email to simulate a reset link.
           </p>
         </div>
@@ -33,8 +33,8 @@ export const ForgotPasswordPage: React.FC = () => {
         {submitted ? (
           <div className="p-5 rounded-none bg-[#D7FF38] border border-[#111111] text-center space-y-3">
             <CheckCircle2 className="w-8 h-8 text-[#111111] mx-auto" />
-            <p className="font-sans text-sm font-bold text-ink">Reset link sent</p>
-            <p className="font-sans text-xs text-ink/80">
+            <p className="font-sans text-base font-bold text-[#111111]">Reset link sent</p>
+            <p className="font-sans text-sm text-[#111111]/85">
               If an account exists for <strong>{email}</strong>, password reset instructions have been prepared (Demo mode).
             </p>
             <Link to="/login" className="inline-block pt-2">
@@ -46,27 +46,27 @@ export const ForgotPasswordPage: React.FC = () => {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <p role="alert" className="font-sans text-xs font-semibold text-red-700 flex items-center gap-1.5">
-                <AlertCircle className="w-4 h-4" />
+              <p role="alert" className="font-mono text-xs font-bold text-[#111111] bg-[#D7FF38] border border-[#111111] px-3 py-2 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
                 {error}
               </p>
             )}
             <div>
               <label
                 htmlFor="reset-email"
-                className="block font-mono text-xs font-bold uppercase text-ink mb-1.5"
+                className="block font-mono text-xs font-bold uppercase text-[#111111] mb-2"
               >
-                Email Address <span className="text-red-700">*</span>
+                Email Address <span className="text-[#8655FF]">*</span>
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-ink/50 absolute left-3 top-3.5" />
+                <Mail className="w-4 h-4 text-[#8655FF] absolute left-3.5 top-3.5" />
                 <input
                   id="reset-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full pl-9 pr-3 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs text-[#111111] outline-none"
+                  className="w-full pl-10 pr-3.5 py-2.5 min-h-[46px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs sm:text-sm text-[#111111] outline-none"
                 />
               </div>
             </div>

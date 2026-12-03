@@ -180,21 +180,21 @@ export const RoleSelectPage: React.FC = () => {
           {/* ========================================================= */}
           <section className="grid grid-cols-1 lg:grid-cols-12 border-b border-[#E5E5E5]">
             {/* LEFT HERO COLUMN */}
-            <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 flex flex-col justify-between gap-8 bg-[#FFFFFF]">
+            <div className="lg:col-span-6 p-7 sm:p-10 lg:p-14 flex flex-col justify-between gap-8 bg-[#FFFFFF]">
               <div className="space-y-5">
-                <span className="font-mono text-xs text-[#888888] block">/01</span>
+                <span className="font-mono text-xs sm:text-sm text-[#777777] block">/01</span>
 
-                <h1 className="font-anton text-5xl sm:text-7xl lg:text-[78px] leading-[0.94] tracking-tight text-[#111111] uppercase">
+                <h1 className="font-anton text-5xl sm:text-7xl lg:text-[82px] leading-[0.94] tracking-tight text-[#111111] uppercase">
                   SKILLSYNC
                   <br />
                   LEARN. CREATE. SHARE.
                 </h1>
 
-                <p className="font-mono text-[11px] sm:text-xs font-bold tracking-[0.14em] text-[#8655FF] uppercase">
+                <p className="font-mono text-xs sm:text-sm font-bold tracking-[0.14em] text-[#8655FF] uppercase">
                   ONLINE. LIVE. PRACTICAL.
                 </p>
 
-                <p className="font-sans text-sm text-[#111111]/80 max-w-md leading-relaxed">
+                <p className="font-sans text-base sm:text-[17px] text-[#333333] max-w-lg leading-relaxed">
                   A platform where people learn new skills from experienced teachers.
                 </p>
               </div>
@@ -203,7 +203,7 @@ export const RoleSelectPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleChooseOption('learner')}
-                  className="inline-flex items-center justify-between gap-4 px-5 py-3.5 min-h-[46px] bg-[#111111] hover:bg-[#8655FF] text-[#FFFFFF] font-mono text-xs font-bold uppercase tracking-wider transition group"
+                  className="inline-flex items-center justify-between gap-4 px-6 py-4 min-h-[50px] bg-[#111111] hover:bg-[#8655FF] text-[#FFFFFF] font-mono text-xs sm:text-sm font-bold uppercase tracking-wider transition group"
                 >
                   <span>EXPLORE CLASSES</span>
                   <ArrowUpRight className="w-4 h-4 text-[#8655FF] group-hover:text-[#D7FF38] transition" />
@@ -212,7 +212,7 @@ export const RoleSelectPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleChooseOption('teacher')}
-                  className="inline-flex items-center gap-2.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#111111] hover:text-[#8655FF] transition"
+                  className="inline-flex items-center gap-2.5 py-2.5 font-mono text-xs sm:text-sm font-bold uppercase tracking-wider text-[#111111] hover:text-[#8655FF] transition"
                 >
                   <span>BECOME A TEACHER</span>
                   <Scan className="w-4 h-4 text-[#111111]" />
@@ -231,11 +231,11 @@ export const RoleSelectPage: React.FC = () => {
           {/* ========================================================= */}
           <section className="border-b border-[#E5E5E5] bg-[#FFFFFF]">
             <div className="px-6 sm:px-10 py-5 border-b border-[#E5E5E5] flex items-center justify-between">
-              <div className="flex items-center gap-4 font-mono text-xs uppercase tracking-widest">
-                <span className="text-[#888888]">/02</span>
+              <div className="flex items-center gap-4 font-mono text-xs sm:text-sm uppercase tracking-widest">
+                <span className="text-[#777777]">/02</span>
                 <span className="font-bold text-[#111111]">HOW SKILLSYNC WORKS</span>
               </div>
-              <span className="font-mono text-[10px] text-[#888888] hidden sm:inline">
+              <span className="font-mono text-[11px] text-[#777777] hidden sm:inline">
                 05_WORKFLOW_NODES
               </span>
             </div>
@@ -246,21 +246,21 @@ export const RoleSelectPage: React.FC = () => {
                 return (
                   <div
                     key={item.num}
-                    className="p-6 flex flex-col justify-between gap-4 relative hover:bg-[#F7F7F7] transition-colors"
+                    className="p-6 sm:p-7 flex flex-col justify-between gap-5 relative hover:bg-[#F7F7F7] transition-colors"
                   >
                     <div className="flex items-start justify-between">
-                      <Icon className="w-7 h-7 stroke-[1.25] text-[#111111]" />
-                      <span className="font-mono text-[10px] font-bold text-[#888888]">{item.num}</span>
+                      <Icon className="w-7 h-7 stroke-[1.35] text-[#111111]" />
+                      <span className="font-mono text-xs font-bold text-[#777777]">{item.num}</span>
                     </div>
-                    <div className="space-y-2">
-                      <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#111111]">
+                    <div className="space-y-2.5">
+                      <h3 className="font-mono text-sm font-bold uppercase tracking-wider text-[#111111]">
                         {item.title}
                       </h3>
-                      <p className="font-sans text-xs text-[#888888] leading-relaxed">
+                      <p className="font-sans text-sm text-[#555555] leading-relaxed">
                         {item.desc}
                       </p>
                     </div>
-                    <span className="font-mono text-[10px] text-[#8655FF] uppercase pt-2 border-t border-[#E5E5E5]">
+                    <span className="font-mono text-[11px] font-bold text-[#8655FF] uppercase pt-3 border-t border-[#E5E5E5]">
                       {item.meta}
                     </span>
                   </div>
@@ -272,35 +272,35 @@ export const RoleSelectPage: React.FC = () => {
           {/* ========================================================= */}
           {/* SECTION /03 — EXPLORE SKILLS (4 EQUAL GALLERY CARDS)      */}
           {/* ========================================================= */}
-          <section className="px-6 sm:px-10 py-10 border-b border-[#E5E5E5] bg-[#FFFFFF]">
-            <div className="flex items-center justify-between mb-6 font-mono text-xs uppercase tracking-widest">
+          <section className="px-6 sm:px-10 py-12 border-b border-[#E5E5E5] bg-[#FFFFFF]">
+            <div className="flex items-center justify-between mb-7 font-mono text-xs sm:text-sm uppercase tracking-widest">
               <div className="flex items-center gap-4">
-                <span className="text-[#888888]">/03</span>
+                <span className="text-[#777777]">/03</span>
                 <span className="font-bold text-[#111111]">EXPLORE SKILLS</span>
               </div>
-              <span className="text-[10px] text-[#888888]">ONLINE PLATFORM MODULES</span>
+              <span className="text-[11px] text-[#777777]">ONLINE PLATFORM MODULES</span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {galleryCards.map((card) => {
                 const Icon = card.icon;
                 return (
                   <Link
                     key={card.title}
                     to={card.to}
-                    className="bg-[#F7F7F7] border border-[#E5E5E5] hover:border-[#111111] p-3 flex flex-col justify-between gap-4 transition group"
+                    className="bg-[#F7F7F7] border border-[#E5E5E5] hover:border-[#111111] p-4 flex flex-col justify-between gap-4 transition group"
                   >
                     {/* Rectangular Technical Visual Preview */}
-                    <div className="aspect-[16/10] bg-[#111111] relative overflow-hidden p-3 flex flex-col justify-between border border-[#111111]">
-                      <div className="flex items-center justify-between font-mono text-[9px] text-[#FFFFFF]/70">
+                    <div className="aspect-[16/10] bg-[#111111] relative overflow-hidden p-3.5 flex flex-col justify-between border border-[#111111]">
+                      <div className="flex items-center justify-between font-mono text-[10px] text-[#FFFFFF]/80">
                         <span>{card.tag}</span>
-                        <span className="px-1.5 py-0.5 bg-[#D7FF38] text-[#111111] font-bold">ONLINE</span>
+                        <span className="px-2 py-0.5 bg-[#D7FF38] text-[#111111] font-bold">ONLINE</span>
                       </div>
 
                       {/* Minimal Monochrome Architectural Grid Graphic */}
                       <div className="flex items-center justify-center flex-1">
-                        <div className="relative flex items-center justify-center w-20 h-20 border border-[#FFFFFF]/20">
-                          <Icon className="w-7 h-7 text-[#FFFFFF] stroke-[1.3]" />
+                        <div className="relative flex items-center justify-center w-20 h-20 border border-[#FFFFFF]/25">
+                          <Icon className="w-7 h-7 text-[#FFFFFF] stroke-[1.35]" />
                           <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#8655FF]" />
                           <span className="absolute -bottom-1 -left-1 w-2 h-2 bg-[#D7FF38]" />
                         </div>
@@ -313,18 +313,18 @@ export const RoleSelectPage: React.FC = () => {
 
                     {/* Text & Purple Corner Arrow */}
                     <div className="flex items-end justify-between gap-2 pt-1">
-                      <div className="space-y-1 min-w-0">
-                        <h3 className="font-mono text-xs font-bold uppercase text-[#111111] group-hover:text-[#8655FF] transition truncate">
+                      <div className="space-y-1.5 min-w-0">
+                        <h3 className="font-mono text-sm font-bold uppercase text-[#111111] group-hover:text-[#8655FF] transition truncate">
                           {card.title}
                         </h3>
-                        <p className="font-mono text-[10px] uppercase text-[#888888] truncate">
+                        <p className="font-mono text-[11px] uppercase text-[#666666] truncate">
                           {card.category}
                         </p>
-                        <p className="font-sans text-[11px] text-[#888888] line-clamp-2 pt-0.5">
+                        <p className="font-sans text-xs sm:text-sm text-[#555555] leading-relaxed line-clamp-2 pt-0.5">
                           {card.desc}
                         </p>
                       </div>
-                      <ArrowUpRight className="w-4 h-4 text-[#8655FF] shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      <ArrowUpRight className="w-5 h-5 text-[#8655FF] shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                     </div>
                   </Link>
                 );
@@ -337,21 +337,21 @@ export const RoleSelectPage: React.FC = () => {
           {/* ========================================================= */}
           <section className="grid grid-cols-1 lg:grid-cols-3 border-b border-[#E5E5E5] bg-[#FFFFFF] divide-y lg:divide-y-0 lg:divide-x divide-[#E5E5E5]">
             {/* /04 — JOIN SKILLSYNC */}
-            <div className="p-6 sm:p-10 flex flex-col justify-between gap-6">
-              <div className="space-y-3">
-                <span className="font-mono text-xs text-[#888888] block">/04</span>
-                <h2 className="font-anton text-3xl text-[#111111] uppercase leading-none">
+            <div className="p-7 sm:p-10 flex flex-col justify-between gap-6">
+              <div className="space-y-3.5">
+                <span className="font-mono text-xs sm:text-sm text-[#777777] block">/04</span>
+                <h2 className="font-anton text-3xl sm:text-4xl text-[#111111] uppercase leading-none">
                   JOIN SKILLSYNC
                 </h2>
-                <p className="font-sans text-xs text-[#888888] leading-relaxed max-w-xs">
+                <p className="font-sans text-sm text-[#555555] leading-relaxed max-w-sm">
                   Book a free live demo before paying anything, or apply as a verified teacher to host online classes.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-4">
+              <div className="flex flex-wrap items-center gap-5">
                 <button
                   type="button"
                   onClick={() => handleChooseOption('learner')}
-                  className="inline-flex items-center gap-3 px-5 py-3 bg-[#111111] hover:bg-[#8655FF] text-[#FFFFFF] font-mono text-xs font-bold uppercase tracking-wider transition group"
+                  className="inline-flex items-center gap-3 px-6 py-3.5 bg-[#111111] hover:bg-[#8655FF] text-[#FFFFFF] font-mono text-xs sm:text-sm font-bold uppercase tracking-wider transition group"
                 >
                   <span>START LEARNING</span>
                   <ArrowUpRight className="w-4 h-4 text-[#8655FF] group-hover:text-[#D7FF38]" />
@@ -359,7 +359,7 @@ export const RoleSelectPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleChooseOption('teacher')}
-                  className="font-mono text-[11px] font-bold uppercase text-[#111111] hover:text-[#8655FF] underline underline-offset-4"
+                  className="font-mono text-xs sm:text-sm font-bold uppercase text-[#111111] hover:text-[#8655FF] underline underline-offset-4"
                 >
                   START TEACHING
                 </button>
@@ -367,40 +367,40 @@ export const RoleSelectPage: React.FC = () => {
             </div>
 
             {/* /05 — PLATFORM STATUS */}
-            <div className="p-6 sm:p-10 flex flex-col justify-between gap-5">
-              <div className="space-y-3">
-                <span className="font-mono text-xs text-[#888888] block">/05</span>
-                <h2 className="font-anton text-3xl text-[#111111] uppercase leading-none">
+            <div className="p-7 sm:p-10 flex flex-col justify-between gap-5">
+              <div className="space-y-3.5">
+                <span className="font-mono text-xs sm:text-sm text-[#777777] block">/05</span>
+                <h2 className="font-anton text-3xl sm:text-4xl text-[#111111] uppercase leading-none">
                   PLATFORM STATUS
                 </h2>
               </div>
 
-              <div className="space-y-2.5 font-mono text-[10px] uppercase">
+              <div className="space-y-3 font-mono text-[11px] uppercase">
                 {platformMetrics.map((m) => (
                   <div key={m.label} className="grid grid-cols-12 items-center gap-2">
-                    <span className="col-span-5 text-[#111111] truncate">{m.label}</span>
-                    <div className="col-span-4 h-2 bg-[#E5E5E5]">
+                    <span className="col-span-5 text-[#111111] font-bold truncate">{m.label}</span>
+                    <div className="col-span-3 h-2 bg-[#E5E5E5]">
                       <div className="h-full bg-[#8655FF]" style={{ width: `${m.pct}%` }} />
                     </div>
-                    <span className="col-span-3 text-right text-[#888888] font-bold">{m.value}</span>
+                    <span className="col-span-4 text-right text-[#555555] font-bold whitespace-nowrap">{m.value}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="bg-[#D7FF38] text-[#111111] px-3 py-2 flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-wider">
+              <div className="bg-[#D7FF38] text-[#111111] px-3.5 py-2.5 flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider">
                 <span>ALL SYSTEMS OPERATIONAL</span>
                 <span className="w-2 h-2 bg-[#111111]" />
               </div>
             </div>
 
             {/* /06 — STAY CONNECTED */}
-            <div className="p-6 sm:p-10 flex flex-col justify-between gap-5 bg-[#F7F7F7]">
-              <div className="space-y-3">
-                <span className="font-mono text-xs text-[#888888] block">/06</span>
-                <h2 className="font-anton text-3xl text-[#111111] uppercase leading-none">
+            <div className="p-7 sm:p-10 flex flex-col justify-between gap-5 bg-[#F7F7F7]">
+              <div className="space-y-3.5">
+                <span className="font-mono text-xs sm:text-sm text-[#777777] block">/06</span>
+                <h2 className="font-anton text-3xl sm:text-4xl text-[#111111] uppercase leading-none">
                   STAY CONNECTED
                 </h2>
-                <p className="font-sans text-xs text-[#888888] leading-relaxed">
+                <p className="font-sans text-sm text-[#555555] leading-relaxed">
                   Updates on new classes, featured teachers, and upcoming live workshops.
                 </p>
               </div>
@@ -412,14 +412,14 @@ export const RoleSelectPage: React.FC = () => {
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   placeholder="ENTER EMAIL"
                   aria-label="Email for newsletter updates"
-                  className="flex-1 px-3 py-3 bg-[#FFFFFF] border border-[#E5E5E5] font-mono text-xs text-[#111111] placeholder-[#888888] focus:border-[#111111] outline-none"
+                  className="flex-1 px-4 py-3.5 bg-[#FFFFFF] border border-[#E5E5E5] font-mono text-xs sm:text-sm text-[#111111] placeholder-[#777777] focus:border-[#111111] outline-none"
                 />
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#8655FF] hover:bg-[#6F3DE8] text-[#FFFFFF] font-mono text-xs font-bold uppercase tracking-wider transition shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-[#8655FF] hover:bg-[#6F3DE8] text-[#FFFFFF] font-mono text-xs sm:text-sm font-bold uppercase tracking-wider transition shrink-0"
                 >
                   <span>SUBSCRIBE</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <ArrowUpRight className="w-4 h-4" />
                 </button>
               </form>
 
@@ -430,9 +430,9 @@ export const RoleSelectPage: React.FC = () => {
           {/* ========================================================= */}
           {/* SECTION /07 — PLATFORM TECHNOLOGY STACK                   */}
           {/* ========================================================= */}
-          <section className="px-6 sm:px-10 py-8 bg-[#FFFFFF]">
-            <div className="flex items-center gap-4 font-mono text-xs uppercase tracking-widest mb-5">
-              <span className="text-[#888888]">/07</span>
+          <section className="px-6 sm:px-10 py-10 bg-[#FFFFFF]">
+            <div className="flex items-center gap-4 font-mono text-xs sm:text-sm uppercase tracking-widest mb-6">
+              <span className="text-[#777777]">/07</span>
               <span className="font-bold text-[#111111]">SYSTEM ARCHITECTURE</span>
             </div>
 
@@ -440,7 +440,7 @@ export const RoleSelectPage: React.FC = () => {
               {techArchitectureLabels.map((label) => (
                 <div
                   key={label}
-                  className="flex items-center gap-2.5 px-3 py-2.5 border border-[#E5E5E5] bg-[#F7F7F7] font-mono text-[10px] font-bold uppercase text-[#111111]"
+                  className="flex items-center gap-2.5 px-3.5 py-3 border border-[#E5E5E5] bg-[#F7F7F7] font-mono text-[11px] font-bold uppercase text-[#111111]"
                 >
                   <span className="w-2 h-2 bg-[#111111] shrink-0" />
                   <span className="truncate">{label}</span>

@@ -398,17 +398,17 @@ export const LearnerRegisterPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] cyber-grid-bg py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto bg-[#FFFFFF] border border-[#111111] rounded-none p-5 sm:p-8 space-y-6">
+      <div className="max-w-3xl mx-auto bg-[#FFFFFF] border border-[#111111] rounded-none p-6 sm:p-10 space-y-6">
         {/* Header */}
-        <div className="text-center space-y-2 border-b border-[#E5E5E5] pb-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#D7FF38] text-[#111111] border border-[#111111] font-mono text-[10px] font-bold uppercase tracking-widest rounded-none">
+        <div className="text-center space-y-2.5 border-b border-[#E5E5E5] pb-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#D7FF38] text-[#111111] border border-[#111111] font-mono text-[11px] font-bold uppercase tracking-widest rounded-none">
             <Compass className="w-3.5 h-3.5" />
             {isAddingRoleToExisting ? '/ACTIVATE LEARNER PROFILE' : '/01 LEARNER REGISTRATION'}
           </div>
           <h1 className="font-anton text-4xl sm:text-5xl uppercase text-[#111111] leading-none">
             {isAddingRoleToExisting ? 'BECOME A LEARNER' : 'START LEARNING'}
           </h1>
-          <p className="font-sans text-sm text-[#888888] max-w-lg mx-auto">
+          <p className="font-sans text-sm sm:text-base text-[#555555] max-w-lg mx-auto">
             {isAddingRoleToExisting
               ? 'Your verified identity and basic info are already linked. Set your learning preferences below.'
               : 'Create your account to book free demo classes and learn directly from verified online teachers.'}
@@ -417,13 +417,13 @@ export const LearnerRegisterPage: React.FC = () => {
 
         {/* TOP Quick Demo Autofill (New registrations only) */}
         {!isAddingRoleToExisting && (
-          <div className="p-4 rounded-none bg-[#F7F7F7] border border-[#111111] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="p-4 sm:p-5 rounded-none bg-[#F7F7F7] border border-[#111111] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <p className="font-mono text-xs font-bold uppercase text-[#111111] flex items-center gap-1.5">
+              <p className="font-mono text-xs sm:text-sm font-bold uppercase text-[#111111] flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-[#8655FF]" />
                 Quick Demo Registration
               </p>
-              <p className="font-sans text-xs text-[#888888]">
+              <p className="font-sans text-xs sm:text-sm text-[#555555] mt-0.5">
                 Fill all fields with sample learner data for instant testing.
               </p>
             </div>

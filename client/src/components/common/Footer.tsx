@@ -19,9 +19,9 @@ export const Footer: React.FC = () => {
                 <rect x="2" y="11" width="7" height="7" fill="#111111" />
                 <rect x="11" y="11" width="7" height="7" fill="#D7FF38" />
               </svg>
-              <span className="font-mono text-xs font-bold uppercase tracking-wider">SKILLSYNC_</span>
+              <span className="font-mono text-sm font-bold uppercase tracking-wider">SKILLSYNC_</span>
             </Link>
-            <p className="font-mono text-[10px] text-[#888888] leading-relaxed uppercase">
+            <p className="font-mono text-[11px] text-[#666666] leading-relaxed uppercase">
               © 2026 SKILLSYNC STUDIO.
               <br />
               ONLINE LEARNING PLATFORM.
@@ -30,10 +30,10 @@ export const Footer: React.FC = () => {
 
           {/* Col 2: Navigation */}
           <div>
-            <h4 className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-3">
+            <h4 className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#777777] mb-3.5">
               NAVIGATION
             </h4>
-            <ul className="space-y-1.5 font-mono text-[11px] text-[#111111]">
+            <ul className="space-y-2 font-mono text-xs text-[#111111]">
               {!isTeacherMode && (
                 <li>
                   <Link to="/teachers" className="hover:text-[#8655FF] transition">
@@ -61,10 +61,10 @@ export const Footer: React.FC = () => {
 
           {/* Col 3: Learning Resources */}
           <div>
-            <h4 className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-3">
+            <h4 className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#777777] mb-3.5">
               LEARNING
             </h4>
-            <ul className="space-y-1.5 font-mono text-[11px] text-[#111111]">
+            <ul className="space-y-2 font-mono text-xs text-[#111111]">
               <li>
                 <Link to="/register/learner" className="hover:text-[#8655FF] transition">
                   Start Learning
@@ -92,10 +92,10 @@ export const Footer: React.FC = () => {
 
           {/* Col 4: Teacher Resources */}
           <div>
-            <h4 className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-3">
+            <h4 className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#777777] mb-3.5">
               TEACHING
             </h4>
-            <ul className="space-y-1.5 font-mono text-[11px] text-[#111111]">
+            <ul className="space-y-2 font-mono text-xs text-[#111111]">
               <li>
                 <Link to="/register/teacher" className="hover:text-[#8655FF] transition">
                   Become a Teacher
@@ -121,10 +121,10 @@ export const Footer: React.FC = () => {
 
           {/* Col 5: Social Links */}
           <div>
-            <h4 className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-3">
+            <h4 className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#777777] mb-3.5">
               SOCIALS
             </h4>
-            <ul className="space-y-1.5 font-mono text-[11px] text-[#111111]">
+            <ul className="space-y-2 font-mono text-xs text-[#111111]">
               <li>
                 <Link to="/showcase" className="hover:text-[#8655FF] transition">
                   Reels Feed
@@ -144,11 +144,11 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Col 6: Global Node / Platform Info */}
-          <div className="col-span-2 sm:col-span-1 space-y-2">
-            <h4 className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888]">
+          <div className="col-span-2 sm:col-span-1 space-y-2.5">
+            <h4 className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#777777]">
               GLOBAL NODE
             </h4>
-            <div className="font-mono text-[10px] text-[#111111] flex items-center gap-1.5 flex-wrap">
+            <div className="font-mono text-[11px] text-[#111111] flex items-center gap-1.5 flex-wrap">
               <span>BLR</span>
               <span className="w-1.5 h-1.5 bg-[#8655FF] inline-block" />
               <span>BOM</span>
@@ -185,7 +185,7 @@ export const Footer: React.FC = () => {
       </div>
 
       {/* Thin Technical Status Bar (Exact Reference Replication) */}
-      <div className="border-t border-[#E5E5E5] bg-[#FFFFFF] grid grid-cols-1 md:grid-cols-3 font-mono text-[10px] uppercase tracking-widest">
+      <div className="border-t border-[#E5E5E5] bg-[#FFFFFF] grid grid-cols-1 md:grid-cols-3 font-mono text-[11px] uppercase tracking-widest">
         <div className="px-4 sm:px-8 py-2.5 flex items-center gap-2 text-[#111111] border-b md:border-b-0 md:border-r border-[#E5E5E5]">
           <span className="w-1.5 h-1.5 bg-[#D7FF38] border border-[#111111]" />
           <span>CONNECTION SECURE</span>

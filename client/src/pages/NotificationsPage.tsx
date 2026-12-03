@@ -89,11 +89,11 @@ export const NotificationsPage: React.FC = () => {
                       {!n.isRead && (
                         <span className="w-2.5 h-2.5 rounded-none bg-[#8655FF] border border-[#111111] shrink-0" />
                       )}
-                      <h2 className="font-sans text-sm font-bold text-[#111111]">{n.title}</h2>
+                      <h2 className="font-sans text-base font-bold text-[#111111]">{n.title}</h2>
                     </div>
-                    <p className="font-sans text-sm text-[#888888]">{n.message}</p>
+                    <p className="font-sans text-sm text-[#555555]">{n.message}</p>
                     <div className="flex flex-wrap items-center gap-4 pt-1">
-                      <span className="font-mono text-xs text-[#888888]">
+                      <span className="font-mono text-xs text-[#666666]">
                         {formatRelativeTime(n.createdAt)}
                       </span>
                       {n.link && (

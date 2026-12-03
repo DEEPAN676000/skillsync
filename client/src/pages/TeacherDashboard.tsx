@@ -502,26 +502,26 @@ export const TeacherDashboard: React.FC = () => {
               {/* 5 Key Metrics */}
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
                 <Card accent="teacher" padding="sm">
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#888888]">TOTAL STUDENTS</span>
-                  <p className="font-anton text-3xl text-[#111111] mt-1">{subs.length}</p>
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#666666]">TOTAL STUDENTS</span>
+                  <p className="font-anton text-3xl sm:text-4xl text-[#111111] mt-1">{subs.length}</p>
                 </Card>
                 <Card accent="teacher" padding="sm">
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#888888]">ACTIVE STUDENTS</span>
-                  <p className="font-anton text-3xl text-[#111111] mt-1">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#666666]">ACTIVE STUDENTS</span>
+                  <p className="font-anton text-3xl sm:text-4xl text-[#111111] mt-1">
                     {subs.filter((s) => s.status === 'Active').length}
                   </p>
                 </Card>
                 <Card accent="teacher" padding="sm">
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#888888]">UPCOMING</span>
-                  <p className="font-anton text-3xl text-[#111111] mt-1">{upcomingDemos.length}</p>
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#666666]">UPCOMING</span>
+                  <p className="font-anton text-3xl sm:text-4xl text-[#111111] mt-1">{upcomingDemos.length}</p>
                 </Card>
                 <Card accent="mustard" padding="sm">
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#888888]">DEMO REQUESTS</span>
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#666666]">DEMO REQUESTS</span>
                   <p className="font-anton text-3xl text-[#111111] mt-1">{demoRequests.length}</p>
                 </Card>
                 <Card accent="burgundy" padding="sm" className="col-span-2 sm:col-span-1">
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#888888]">MONTHLY NET</span>
-                  <p className="font-anton text-3xl text-[#111111] mt-1">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#666666]">MONTHLY NET</span>
+                  <p className="font-anton text-3xl sm:text-4xl text-[#111111] mt-1">
                     {formatCurrencyINR(earnings?.thisMonthNet || 0)}
                   </p>
                 </Card>
@@ -531,30 +531,30 @@ export const TeacherDashboard: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Card accent="teacher" className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-anton text-xl uppercase text-[#111111]">PROFILE COMPLETENESS</h2>
+                    <h2 className="font-anton text-2xl uppercase text-[#111111]">PROFILE COMPLETENESS</h2>
                     <span className="font-anton text-2xl text-[#8655FF]">{completenessPct}%</span>
                   </div>
                   <div className="w-full h-3 bg-[#F7F7F7] border border-[#111111] rounded-none overflow-hidden">
                     <div className="h-full bg-[#8655FF] transition-all" style={{ width: `${completenessPct}%` }} />
                   </div>
                   {missingItems.length > 0 ? (
-                    <div className="space-y-1">
-                      <p className="font-mono text-xs font-bold uppercase text-[#888888]">Missing items:</p>
-                      <ul className="list-disc pl-5 font-sans text-xs text-[#111111]">
+                    <div className="space-y-1.5">
+                      <p className="font-mono text-xs font-bold uppercase text-[#666666]">Missing items:</p>
+                      <ul className="list-disc pl-5 font-sans text-sm text-[#111111] space-y-0.5">
                         {missingItems.map((m) => (
                           <li key={m.label}>{m.label}</li>
                         ))}
                       </ul>
                     </div>
                   ) : (
-                    <p className="font-mono text-xs uppercase text-[#111111] bg-[#D7FF38] px-2 py-1 border border-[#111111] font-bold">
+                    <p className="font-mono text-xs uppercase text-[#111111] bg-[#D7FF38] px-2.5 py-1.5 border border-[#111111] font-bold">
                       ALL KEY PROFILE ITEMS COMPLETE
                     </p>
                   )}
                 </Card>
 
-                <Card accent="mustard" className="space-y-3">
-                  <h2 className="font-anton text-xl uppercase text-[#111111]">PENDING ACTIONS &amp; NEXT STEPS</h2>
+                <Card accent="mustard" className="space-y-3.5">
+                  <h2 className="font-anton text-2xl uppercase text-[#111111]">PENDING ACTIONS &amp; NEXT STEPS</h2>
                   <div className="space-y-2">
                     {demoRequests.length > 0 && (
                       <button

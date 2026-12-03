@@ -14,12 +14,12 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
   return (
     <div className="group relative bg-[#FFFFFF] border border-[#111111] flex flex-col justify-between overflow-hidden rounded-none transition-colors hover:border-[#8655FF]">
       {/* Top Technical Placard */}
-      <div className="px-3.5 py-2 bg-[#F7F7F7] border-b border-[#E5E5E5] flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-[#111111]">
-        <div className="flex items-center gap-2">
+      <div className="px-4 py-2.5 bg-[#F7F7F7] border-b border-[#E5E5E5] flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-widest text-[#111111]">
+        <div className="flex items-center gap-2 shrink-0">
           <span className="w-2 h-2 bg-[#D7FF38] border border-[#111111]" />
           <span>CRS_{exhibitId}</span>
         </div>
-        <span className="text-[#888888] font-bold">
+        <span className="text-[#666666] font-bold truncate">
           {course.category?.name || 'COURSE'}
         </span>
       </div>
@@ -48,10 +48,10 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
       </div>
 
       {/* Course Body */}
-      <div className="p-4 flex-1 flex flex-col justify-between space-y-4 bg-[#FFFFFF]">
+      <div className="p-5 flex-1 flex flex-col justify-between space-y-4 bg-[#FFFFFF]">
         <div>
           {/* Teacher */}
-          <div className="flex items-center gap-2 mb-2.5">
+          <div className="flex items-center gap-2.5 mb-2.5">
             <img
               src={
                 course.teacher?.avatar ||
@@ -60,16 +60,16 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
               alt={course.teacher?.name}
               className="w-6 h-6 rounded-none border border-[#111111] object-cover grayscale"
             />
-            <span className="font-mono text-[11px] font-bold text-[#888888] truncate uppercase tracking-widest">
+            <span className="font-mono text-xs font-bold text-[#666666] truncate uppercase tracking-widest">
               {course.teacher?.name || 'Teacher'}
             </span>
           </div>
 
-          <h3 className="font-anton text-lg text-[#111111] uppercase tracking-tight leading-snug group-hover:text-[#8655FF] transition-colors line-clamp-2">
+          <h3 className="font-anton text-xl text-[#111111] uppercase tracking-tight leading-snug group-hover:text-[#8655FF] transition-colors line-clamp-2">
             <Link to={`/courses/${course.slug || course._id}`}>{course.title}</Link>
           </h3>
 
-          <p className="font-sans text-xs text-[#888888] line-clamp-2 mt-1.5 leading-relaxed">
+          <p className="font-sans text-sm text-[#555555] line-clamp-2 mt-2 leading-relaxed">
             {course.description}
           </p>
 
@@ -79,7 +79,7 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
         </div>
 
         {/* Card Footer */}
-        <div className="pt-3 border-t border-[#E5E5E5] flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-[#888888]">
+        <div className="pt-3.5 border-t border-[#E5E5E5] flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#666666]">
           <div className="flex items-center gap-1.5 text-[#111111]">
             <BookOpen className="w-3.5 h-3.5 text-[#8655FF]" />
             <span>{course.lessonsCount || 1} LESSONS</span>

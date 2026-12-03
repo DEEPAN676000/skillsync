@@ -39,9 +39,9 @@ const TeacherDashboard = lazy(() =>
 );
 
 const PageLoader: React.FC = () => (
-  <div className="min-h-[60vh] flex flex-col items-center justify-center bg-cream gap-3">
-    <div className="w-10 h-10 border-4 border-ink border-t-mustard rounded-full animate-spin" />
-    <p className="font-mono text-xs font-bold uppercase text-ink-muted">Loading...</p>
+  <div className="min-h-[60vh] flex flex-col items-center justify-center bg-[#FFFFFF] gap-3">
+    <div className="w-10 h-10 border-2 border-[#111111] border-t-[#8655FF] rounded-none animate-spin" />
+    <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#666666]">LOADING...</p>
   </div>
 );
 

@@ -39,26 +39,26 @@ export const CourseFilters: React.FC<CourseFiltersProps> = ({
     <div className="bg-[#FFFFFF] p-5 border border-[#111111] space-y-6 rounded-none">
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-[#E5E5E5]">
-        <div className="flex items-center gap-2 font-mono font-bold text-[#111111] text-xs uppercase tracking-widest">
-          <SlidersHorizontal className="w-3.5 h-3.5 text-[#8655FF]" /> FILTERS // INDEX
+        <div className="flex items-center gap-2 font-mono font-bold text-[#111111] text-xs sm:text-sm uppercase tracking-widest">
+          <SlidersHorizontal className="w-4 h-4 text-[#8655FF]" /> FILTERS // INDEX
         </div>
         <button
           onClick={onReset}
-          className="font-mono text-[10px] uppercase font-bold text-[#888888] hover:text-[#8655FF] flex items-center gap-1 transition"
+          className="font-mono text-[11px] uppercase font-bold text-[#666666] hover:text-[#8655FF] flex items-center gap-1 transition"
         >
-          <RotateCcw className="w-3 h-3" /> CLEAR
+          <RotateCcw className="w-3.5 h-3.5" /> CLEAR
         </button>
       </div>
 
       {/* Sort */}
       <div>
-        <label className="block font-mono text-[10px] font-bold text-[#888888] uppercase tracking-widest mb-1.5">
+        <label className="block font-mono text-[11px] font-bold text-[#555555] uppercase tracking-widest mb-2">
           SORT ORDER
         </label>
         <select
           value={sort}
           onChange={(e) => onSortChange(e.target.value)}
-          className="w-full font-mono text-xs font-bold border border-[#E5E5E5] focus:border-[#111111] p-2.5 bg-[#F7F7F7] text-[#111111] outline-none rounded-none transition"
+          className="w-full font-mono text-xs font-bold border border-[#E5E5E5] focus:border-[#111111] p-2.5 min-h-[42px] bg-[#F7F7F7] text-[#111111] outline-none rounded-none transition"
         >
           <option value="popular">MOST POPULAR</option>
           <option value="rating">HIGHEST RATED</option>
@@ -70,13 +70,13 @@ export const CourseFilters: React.FC<CourseFiltersProps> = ({
 
       {/* Categories */}
       <div>
-        <label className="block font-mono text-[10px] font-bold text-[#888888] uppercase tracking-widest mb-1.5">
+        <label className="block font-mono text-[11px] font-bold text-[#555555] uppercase tracking-widest mb-2">
           SKILL CATEGORY
         </label>
-        <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
+        <div className="space-y-1 max-h-60 overflow-y-auto pr-1">
           <button
             onClick={() => onSelectCategory('')}
-            className={`w-full text-left px-3 py-2 font-mono text-[11px] uppercase font-bold transition border ${
+            className={`w-full text-left px-3 py-2.5 font-mono text-xs uppercase font-bold transition border ${
               selectedCategory === ''
                 ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
                 : 'bg-[#FFFFFF] text-[#111111] border-transparent hover:bg-[#F7F7F7] hover:border-[#E5E5E5]'
@@ -88,7 +88,7 @@ export const CourseFilters: React.FC<CourseFiltersProps> = ({
             <button
               key={cat._id}
               onClick={() => onSelectCategory(cat._id)}
-              className={`w-full text-left px-3 py-2 font-mono text-[11px] uppercase font-bold transition border flex items-center justify-between ${
+              className={`w-full text-left px-3 py-2.5 font-mono text-xs uppercase font-bold transition border flex items-center justify-between ${
                 selectedCategory === cat._id
                   ? 'bg-[#8655FF] text-[#FFFFFF] border-[#111111]'
                   : 'bg-[#FFFFFF] text-[#111111] border-transparent hover:bg-[#F7F7F7] hover:border-[#E5E5E5]'
@@ -96,7 +96,7 @@ export const CourseFilters: React.FC<CourseFiltersProps> = ({
             >
               <span className="truncate">{cat.name}</span>
               {cat.courseCount !== undefined && (
-                <span className={`text-[10px] ${selectedCategory === cat._id ? 'text-[#D7FF38]' : 'text-[#888888]'}`}>
+                <span className={`text-[11px] ${selectedCategory === cat._id ? 'text-[#D7FF38]' : 'text-[#666666]'}`}>
                   [{cat.courseCount}]
                 </span>
               )}
@@ -107,7 +107,7 @@ export const CourseFilters: React.FC<CourseFiltersProps> = ({
 
       {/* Difficulty */}
       <div>
-        <label className="block font-mono text-[10px] font-bold text-[#888888] uppercase tracking-widest mb-1.5">
+        <label className="block font-mono text-[11px] font-bold text-[#555555] uppercase tracking-widest mb-2">
           SKILL LEVEL
         </label>
         <div className="grid grid-cols-2 gap-1.5">
@@ -120,7 +120,7 @@ export const CourseFilters: React.FC<CourseFiltersProps> = ({
             <button
               key={item.id}
               onClick={() => onDifficultyChange(item.id)}
-              className={`py-2 px-2 font-mono text-[10px] uppercase font-bold border transition rounded-none ${
+              className={`py-2.5 px-2 font-mono text-[11px] uppercase font-bold border transition rounded-none ${
                 difficulty === item.id
                   ? 'bg-[#111111] text-[#D7FF38] border-[#111111]'
                   : 'bg-[#F7F7F7] border-[#E5E5E5] text-[#111111] hover:border-[#111111]'
@@ -134,7 +134,7 @@ export const CourseFilters: React.FC<CourseFiltersProps> = ({
 
       {/* Price Range */}
       <div>
-        <label className="block font-mono text-[10px] font-bold text-[#888888] uppercase tracking-widest mb-1.5">
+        <label className="block font-mono text-[11px] font-bold text-[#555555] uppercase tracking-widest mb-2">
           PRICE RANGE (₹)
         </label>
         <div className="flex items-center gap-2">
@@ -143,15 +143,15 @@ export const CourseFilters: React.FC<CourseFiltersProps> = ({
             placeholder="Min"
             value={minPrice}
             onChange={(e) => onMinPriceChange(e.target.value)}
-            className="w-full font-mono text-xs font-bold border border-[#E5E5E5] focus:border-[#111111] p-2 bg-[#F7F7F7] text-[#111111] outline-none rounded-none"
+            className="w-full font-mono text-xs font-bold border border-[#E5E5E5] focus:border-[#111111] p-2.5 min-h-[42px] bg-[#F7F7F7] text-[#111111] outline-none rounded-none"
           />
-          <span className="font-mono font-bold text-[#888888]">—</span>
+          <span className="font-mono font-bold text-[#666666]">—</span>
           <input
             type="number"
             placeholder="Max"
             value={maxPrice}
             onChange={(e) => onMaxPriceChange(e.target.value)}
-            className="w-full font-mono text-xs font-bold border border-[#E5E5E5] focus:border-[#111111] p-2 bg-[#F7F7F7] text-[#111111] outline-none rounded-none"
+            className="w-full font-mono text-xs font-bold border border-[#E5E5E5] focus:border-[#111111] p-2.5 min-h-[42px] bg-[#F7F7F7] text-[#111111] outline-none rounded-none"
           />
         </div>
       </div>

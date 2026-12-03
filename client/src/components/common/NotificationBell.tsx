@@ -95,9 +95,8 @@ export const NotificationBell: React.FC = () => {
               latestFive.map((item) => (
                 <div
                   key={item.id}
-                  className={`p-3.5 hover:bg-[#F7F7F7] transition flex items-start gap-3 ${
-                    !item.isRead ? 'bg-[#F7F7F7]' : ''
-                  }`}
+                  className={`p-3.5 hover:bg-[#F7F7F7] transition flex items-start gap-3 ${!item.isRead ? 'bg-[#F7F7F7]' : ''
+                    }`}
                 >
                   <div className="mt-0.5 shrink-0">{getIcon(item.type)}</div>
                   <button

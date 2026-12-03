@@ -155,14 +155,14 @@ export const LiveClassesPage: React.FC = () => {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#111111]">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#111111] text-[#D7FF38] border border-[#111111] rounded-none font-mono text-[10px] font-bold uppercase tracking-widest mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#111111] text-[#D7FF38] border border-[#111111] rounded-none font-mono text-[11px] font-bold uppercase tracking-widest mb-2">
               <Radio className="w-3.5 h-3.5 text-[#D7FF38] animate-pulse" />
               /01 ONLINE LIVE CLASSES
             </div>
             <h1 className="font-anton text-4xl sm:text-6xl uppercase text-[#111111] tracking-tight leading-none">
               LIVE CLASSES
             </h1>
-            <p className="font-sans text-xs sm:text-sm text-[#888888] mt-2">
+            <p className="font-sans text-sm sm:text-base text-[#555555] mt-2">
               {isTeacherMode
                 ? 'Start a live online class now or schedule an upcoming group session.'
                 : 'Join live online sessions, learn with teachers, and ask questions in real time.'}
@@ -245,7 +245,7 @@ export const LiveClassesPage: React.FC = () => {
             onAction={() => (isTeacherMode ? setShowCreateModal(true) : navigate('/showcase'))}
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {visibleSessions.map((sess) => {
               const isOwn = user?.id === sess.teacherId;
               const isFollowing = user ? storageService.isFollowingTeacher(user.id, sess.teacherId) : false;
@@ -259,10 +259,10 @@ export const LiveClassesPage: React.FC = () => {
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">
-                        <span className="px-2 py-0.5 bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-[10px] font-bold uppercase text-[#111111]">
+                        <span className="px-2.5 py-0.5 bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-[11px] font-bold uppercase text-[#111111]">
                           {sess.skill}
                         </span>
-                        <span className="px-2 py-0.5 bg-[#111111] border border-[#111111] rounded-none font-mono text-[10px] font-bold uppercase text-[#FFFFFF]">
+                        <span className="px-2.5 py-0.5 bg-[#111111] border border-[#111111] rounded-none font-mono text-[11px] font-bold uppercase text-[#FFFFFF]">
                           ONLINE
                         </span>
                       </div>
@@ -270,7 +270,7 @@ export const LiveClassesPage: React.FC = () => {
                     </div>
 
                     <h2 className="font-anton uppercase text-2xl text-[#111111] leading-snug">{sess.title}</h2>
-                    <p className="font-sans text-xs text-[#888888] line-clamp-2">{sess.description}</p>
+                    <p className="font-sans text-sm text-[#555555] line-clamp-2">{sess.description}</p>
 
                     <div className="p-3 bg-[#F7F7F7] border border-[#E5E5E5] rounded-none space-y-1.5 font-mono text-xs text-[#111111]">
                       <div className="flex items-center gap-2">

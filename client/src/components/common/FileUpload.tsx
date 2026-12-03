@@ -187,10 +187,10 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           }`}
         >
           <Upload className="w-6 h-6 text-[#8655FF]" aria-hidden="true" />
-          <p className="font-mono text-xs font-bold uppercase text-[#111111]">
+          <p className="font-mono text-xs sm:text-sm font-bold uppercase text-[#111111]">
             {checking ? 'Checking file...' : 'Drop file here or click to browse'}
           </p>
-          <p className="font-mono text-[10px] uppercase text-[#888888]">
+          <p className="font-mono text-[11px] uppercase text-[#666666]">
             {allowedExtensionsLabel} • Max {maxSizeMB} MB
             {maxDurationSeconds ? ` • Max ${maxDurationSeconds}s` : ''}
           </p>

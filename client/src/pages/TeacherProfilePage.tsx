@@ -218,13 +218,13 @@ export const TeacherProfilePage: React.FC = () => {
                 alt={teacher.user.fullName}
                 className="w-28 h-28 rounded-none object-cover border border-[#111111] grayscale hover:grayscale-0 transition-all shrink-0"
               />
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                  <h1 className="font-anton text-3xl sm:text-5xl uppercase text-[#111111] tracking-tight leading-none">
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                  <h1 className="font-anton text-4xl sm:text-5xl uppercase text-[#111111] tracking-tight leading-none">
                     {teacher.user.fullName}
                   </h1>
                   {teacher.verificationStatus === 'Verified' ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#D7FF38] text-[#111111] border border-[#111111] rounded-none font-mono text-[10px] font-bold uppercase tracking-widest">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#D7FF38] text-[#111111] border border-[#111111] rounded-none font-mono text-[11px] font-bold uppercase tracking-widest">
                       <ShieldCheck className="w-3.5 h-3.5" /> VERIFIED TEACHER
                     </span>
                   ) : (
@@ -232,9 +232,9 @@ export const TeacherProfilePage: React.FC = () => {
                   )}
                 </div>
 
-                <p className="font-mono text-xs sm:text-sm font-bold uppercase text-[#8655FF]">{teacher.title}</p>
+                <p className="font-mono text-sm font-bold uppercase text-[#8655FF]">{teacher.title}</p>
 
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 font-mono text-xs text-[#888888]">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 font-mono text-xs text-[#666666]">
                   <span className="inline-flex items-center gap-1 text-[#111111] font-bold">
                     <Star className="w-4 h-4 fill-[#111111] text-[#111111]" />
                     {ratingStats?.count ? `${ratingStats.average} (${ratingStats.count} REVIEWS)` : 'NEW TEACHER'}
@@ -250,11 +250,11 @@ export const TeacherProfilePage: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="flex flex-wrap justify-center sm:justify-start gap-1.5 pt-1">
+                <div className="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
                   {teacher.skills.map((skill) => (
                     <span
                       key={skill}
-                      className="px-2.5 py-1 bg-[#F7F7F7] border border-[#E5E5E5] rounded-none font-mono text-[11px] font-bold uppercase text-[#111111]"
+                      className="px-2.5 py-1 bg-[#F7F7F7] border border-[#E5E5E5] rounded-none font-mono text-xs font-bold uppercase text-[#111111]"
                     >
                       {skill}
                     </span>
@@ -264,28 +264,27 @@ export const TeacherProfilePage: React.FC = () => {
             </div>
 
             {/* Right Action & Fee Card */}
-            <div className="w-full lg:w-80 bg-[#F7F7F7] border border-[#111111] rounded-none p-5 space-y-4 shrink-0">
+            <div className="w-full lg:w-80 bg-[#F7F7F7] border border-[#111111] rounded-none p-5 sm:p-6 space-y-4 shrink-0">
               <div className="flex items-baseline justify-between border-b border-[#E5E5E5] pb-3">
                 <div>
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#888888] block">
+                  <span className="font-mono text-[11px] uppercase tracking-widest text-[#666666] block">
                     MONTHLY PLAN
                   </span>
-                  <span className="font-anton text-3xl text-[#111111]">{formatCurrencyINR(teacher.monthlyFee)}</span>
-                  <span className="font-mono text-xs text-[#888888]">/MO</span>
+                  <span className="font-anton text-3xl sm:text-4xl text-[#111111]">{formatCurrencyINR(teacher.monthlyFee)}</span>
+                  <span className="font-mono text-xs text-[#666666]">/MO</span>
                 </div>
                 <span className="font-mono text-xs font-bold text-[#111111]">
                   {formatCurrencyINR(teacher.pricePerClass)}/CLASS
                 </span>
               </div>
 
-              <div className="flex items-center justify-between font-mono text-[11px] uppercase">
-                <span className="text-[#888888]">MODE: <strong className="text-[#111111]">ONLINE</strong></span>
+              <div className="flex items-center justify-between font-mono text-xs uppercase">
+                <span className="text-[#666666]">MODE: <strong className="text-[#111111]">ONLINE</strong></span>
                 <span
-                  className={`px-2 py-0.5 rounded-none border font-bold ${
-                    teacher.hasFreeDemo
-                      ? 'bg-[#D7FF38] text-[#111111] border-[#111111]'
-                      : 'bg-[#FFFFFF] text-[#888888] border-[#E5E5E5]'
-                  }`}
+                  className={`px-2.5 py-0.5 rounded-none border font-bold ${teacher.hasFreeDemo
+                    ? 'bg-[#D7FF38] text-[#111111] border-[#111111]'
+                    : 'bg-[#FFFFFF] text-[#666666] border-[#E5E5E5]'
+                    }`}
                 >
                   {teacher.hasFreeDemo ? `${teacher.demoDurationMinutes}M FREE DEMO` : 'NO FREE DEMO'}
                 </span>
@@ -345,10 +344,10 @@ export const TeacherProfilePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-4 border-t border-ink/15 space-y-2">
-            <h2 className="font-mono text-xs font-bold uppercase text-ink">About This Teacher</h2>
-            <p className="font-sans text-sm text-ink/90 leading-relaxed">{teacher.bio}</p>
-            <p className="font-mono text-xs text-ink-muted pt-1">
+          <div className="pt-5 border-t border-[#E5E5E5] space-y-2.5">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#111111]">About This Teacher</h2>
+            <p className="font-sans text-sm sm:text-base text-[#333333] leading-relaxed">{teacher.bio}</p>
+            <p className="font-mono text-xs text-[#666666] pt-1">
               Available Days: {teacher.availableDays.join(', ')} • Class Duration: {teacher.classDurationMinutes} min
             </p>
           </div>
@@ -358,24 +357,24 @@ export const TeacherProfilePage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card className="space-y-4">
             <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
-              <h2 className="font-anton text-xl uppercase text-[#111111] flex items-center gap-2">
+              <h2 className="font-anton text-2xl uppercase text-[#111111] flex items-center gap-2">
                 <Award className="w-5 h-5 text-[#8655FF]" />
                 CERTIFICATES
               </h2>
-              <span className="font-mono text-xs text-[#888888]">{teacher.certificates.length} LISTED</span>
+              <span className="font-mono text-xs text-[#666666]">{teacher.certificates.length} LISTED</span>
             </div>
             {teacher.certificates.length === 0 ? (
-              <p className="font-sans text-sm text-[#888888]">No certificates listed yet.</p>
+              <p className="font-sans text-sm text-[#666666]">No certificates listed yet.</p>
             ) : (
               <div className="space-y-2.5">
                 {teacher.certificates.map((cert) => (
                   <div
                     key={cert.id}
-                    className="p-3.5 bg-[#F7F7F7] border border-[#E5E5E5] rounded-none flex items-center justify-between gap-3"
+                    className="p-4 bg-[#F7F7F7] border border-[#E5E5E5] rounded-none flex items-center justify-between gap-3"
                   >
                     <div>
-                      <p className="font-sans text-sm font-bold text-[#111111]">{cert.name}</p>
-                      <p className="font-mono text-xs text-[#888888]">
+                      <p className="font-sans text-sm sm:text-base font-bold text-[#111111]">{cert.name}</p>
+                      <p className="font-mono text-xs text-[#666666] mt-0.5">
                         {cert.issuingOrganization} • {cert.type}
                       </p>
                     </div>
@@ -388,12 +387,12 @@ export const TeacherProfilePage: React.FC = () => {
 
           <Card className="space-y-4">
             <div className="border-b border-[#E5E5E5] pb-3">
-              <h2 className="font-anton text-xl uppercase text-[#111111]">PORTFOLIO</h2>
+              <h2 className="font-anton text-2xl uppercase text-[#111111]">PORTFOLIO</h2>
             </div>
             {teacher.portfolio.length === 0 ? (
-              <p className="font-sans text-sm text-[#888888]">No portfolio items uploaded yet.</p>
+              <p className="font-sans text-sm text-[#666666]">No portfolio items uploaded yet.</p>
             ) : (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3.5">
                 {teacher.portfolio.map((item) => (
                   <button
                     key={item.id}
@@ -402,15 +401,15 @@ export const TeacherProfilePage: React.FC = () => {
                     className="text-left bg-[#F7F7F7] border border-[#111111] rounded-none overflow-hidden hover:border-[#8655FF] transition-colors"
                   >
                     {item.mediaUrl && item.type === 'image' ? (
-                      <img src={item.mediaUrl} alt={item.title} className="w-full h-28 object-cover grayscale hover:grayscale-0 transition-all" />
+                      <img src={item.mediaUrl} alt={item.title} className="w-full h-32 object-cover grayscale hover:grayscale-0 transition-all" />
                     ) : (
-                      <div className="w-full h-28 bg-[#E5E5E5] flex items-center justify-center">
+                      <div className="w-full h-32 bg-[#E5E5E5] flex items-center justify-center">
                         <Film className="w-7 h-7 text-[#8655FF]" />
                       </div>
                     )}
-                    <div className="p-2.5">
-                      <p className="font-sans text-xs font-bold text-[#111111] truncate">{item.title}</p>
-                      <p className="font-mono text-[10px] uppercase text-[#888888] truncate">{item.categoryTag}</p>
+                    <div className="p-3">
+                      <p className="font-sans text-xs sm:text-sm font-bold text-[#111111] truncate">{item.title}</p>
+                      <p className="font-mono text-[11px] uppercase text-[#666666] truncate">{item.categoryTag}</p>
                     </div>
                   </button>
                 ))}
@@ -423,7 +422,7 @@ export const TeacherProfilePage: React.FC = () => {
         {reels.length > 0 && (
           <Card className="space-y-4">
             <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
-              <h2 className="font-anton text-xl uppercase text-[#111111]">REELS BY {teacher.user.fullName}</h2>
+              <h2 className="font-anton text-2xl uppercase text-[#111111]">REELS BY {teacher.user.fullName}</h2>
               <Link to="/showcase" className="font-mono text-xs font-bold uppercase text-[#8655FF] hover:text-[#111111]">
                 OPEN REELS FEED →
               </Link>
@@ -435,10 +434,10 @@ export const TeacherProfilePage: React.FC = () => {
                   to="/showcase"
                   className="bg-[#F7F7F7] border border-[#111111] rounded-none overflow-hidden hover:border-[#8655FF] transition-colors"
                 >
-                  <img src={r.thumbnailUrl} alt={r.title} className="w-full h-36 object-cover grayscale hover:grayscale-0 transition-all" />
-                  <div className="p-3">
+                  <img src={r.thumbnailUrl} alt={r.title} className="w-full h-40 object-cover grayscale hover:grayscale-0 transition-all" />
+                  <div className="p-3.5">
                     <p className="font-sans text-sm font-bold text-[#111111] truncate">{r.title}</p>
-                    <p className="font-mono text-xs text-[#888888]">{r.views} VIEWS • {r.likesCount} LIKES</p>
+                    <p className="font-mono text-xs text-[#666666] mt-0.5">{r.views} VIEWS • {r.likesCount} LIKES</p>
                   </div>
                 </Link>
               ))}
@@ -450,8 +449,8 @@ export const TeacherProfilePage: React.FC = () => {
         <Card padding="lg" className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E5E5] pb-4">
             <div>
-              <h2 className="font-anton text-2xl uppercase text-[#111111]">REVIEWS & RATINGS</h2>
-              <p className="font-sans text-xs text-[#888888]">
+              <h2 className="font-anton text-2xl sm:text-3xl uppercase text-[#111111]">REVIEWS & RATINGS</h2>
+              <p className="font-sans text-sm text-[#555555] mt-1">
                 Verified feedback from learners who attended classes.
               </p>
             </div>
@@ -478,9 +477,8 @@ export const TeacherProfilePage: React.FC = () => {
                   {[1, 2, 3, 4, 5].map((s) => (
                     <Star
                       key={s}
-                      className={`w-4 h-4 ${
-                        s <= Math.round(ratingStats.average) ? 'fill-[#8655FF] text-[#8655FF]' : 'text-[#E5E5E5]'
-                      }`}
+                      className={`w-4 h-4 ${s <= Math.round(ratingStats.average) ? 'fill-[#8655FF] text-[#8655FF]' : 'text-[#E5E5E5]'
+                        }`}
                     />
                   ))}
                 </div>
@@ -642,9 +640,8 @@ export const TeacherProfilePage: React.FC = () => {
                             {[1, 2, 3, 4, 5].map((s) => (
                               <Star
                                 key={s}
-                                className={`w-3.5 h-3.5 ${
-                                  s <= rev.overallRating ? 'fill-[#8655FF] text-[#8655FF]' : 'text-[#E5E5E5]'
-                                }`}
+                                className={`w-3.5 h-3.5 ${s <= rev.overallRating ? 'fill-[#8655FF] text-[#8655FF]' : 'text-[#E5E5E5]'
+                                  }`}
                               />
                             ))}
                           </div>

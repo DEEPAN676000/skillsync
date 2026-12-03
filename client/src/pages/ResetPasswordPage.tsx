@@ -44,12 +44,12 @@ export const ResetPasswordPage: React.FC = () => {
   return (
     <div className="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 bg-[#FFFFFF] cyber-grid-bg relative overflow-hidden">
       <div className="max-w-md w-full bg-[#FFFFFF] p-8 sm:p-10 rounded-none border border-[#111111] space-y-6 relative z-10">
-        <div className="space-y-2">
-          <div className="inline-block bg-[#D7FF38] border border-[#111111] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-[#111111]">
+        <div className="space-y-2.5">
+          <div className="inline-block bg-[#D7FF38] border border-[#111111] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#111111]">
             /PASSWORD RESET
           </div>
-          <h2 className="text-3xl font-anton uppercase text-[#111111] tracking-tight">SET NEW PASSWORD</h2>
-          <p className="font-mono text-xs text-[#888888]">
+          <h2 className="text-4xl font-anton uppercase text-[#111111] tracking-tight">SET NEW PASSWORD</h2>
+          <p className="font-sans text-sm text-[#555555]">
             Please choose a secure password with at least 6 characters.
           </p>
         </div>
@@ -72,7 +72,7 @@ export const ResetPasswordPage: React.FC = () => {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block font-mono text-[10px] font-bold text-[#888888] uppercase tracking-widest mb-1.5">
+              <label className="block font-mono text-xs font-bold text-[#111111] uppercase tracking-wider mb-2">
                 New Password
               </label>
               <div className="relative">
@@ -84,13 +84,13 @@ export const ResetPasswordPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 6 characters"
-                  className="w-full font-mono text-xs sm:text-sm pl-10 pr-3 py-3 rounded-none border border-[#111111] bg-[#F7F7F7] outline-none focus:bg-[#FFFFFF]"
+                  className="w-full font-mono text-xs sm:text-sm pl-10 pr-3 py-3 min-h-[46px] rounded-none border border-[#111111] bg-[#F7F7F7] outline-none focus:bg-[#FFFFFF]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block font-mono text-[10px] font-bold text-[#888888] uppercase tracking-widest mb-1.5">
+              <label className="block font-mono text-xs font-bold text-[#111111] uppercase tracking-wider mb-2">
                 Confirm Password
               </label>
               <div className="relative">

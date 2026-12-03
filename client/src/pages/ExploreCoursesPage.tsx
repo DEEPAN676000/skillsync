@@ -91,28 +91,28 @@ export const ExploreCoursesPage: React.FC = () => {
         {/* Header Banner */}
         <div className="mb-10 pb-6 border-b border-[#111111] flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <div className="font-mono text-xs text-[#888888] tracking-widest uppercase mb-2 flex items-center gap-2">
+            <div className="font-mono text-xs text-[#666666] tracking-widest uppercase mb-2 flex items-center gap-2">
               <span className="w-2 h-2 bg-[#D7FF38] border border-[#111111]" />
               <span>/01 COURSE ARCHIVE // {totalCount} CLASSES AVAILABLE</span>
             </div>
             <h1 className="font-anton text-4xl sm:text-6xl text-[#111111] tracking-tight uppercase leading-none">
               COURSES
             </h1>
-            <p className="font-sans text-xs sm:text-sm text-[#888888] tracking-wide mt-2">
+            <p className="font-sans text-sm sm:text-base text-[#555555] tracking-wide mt-2.5 max-w-2xl">
               {selectedCategoryName ? `CATEGORY // ${selectedCategoryName.toUpperCase()}` : 'Explore structured online classes across creative, music, tech, and practical disciplines.'}
             </p>
           </div>
 
           {/* Search Bar */}
-          <div className="w-full md:w-80">
-            <div className="relative flex items-center bg-[#F7F7F7] border border-[#111111] p-2 rounded-none">
-              <Search className="w-4 h-4 text-[#8655FF] ml-1 mr-2 shrink-0" />
+          <div className="w-full md:w-96">
+            <div className="relative flex items-center bg-[#F7F7F7] border border-[#111111] px-3 py-2.5 min-h-[46px] rounded-none">
+              <Search className="w-4 h-4 text-[#8655FF] mr-2.5 shrink-0" />
               <input
                 type="text"
                 placeholder="SEARCH COURSES & SKILLS..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-transparent font-mono text-xs uppercase text-[#111111] outline-none placeholder-[#888888]"
+                className="w-full bg-transparent font-mono text-xs sm:text-sm uppercase text-[#111111] outline-none placeholder-[#777777]"
               />
             </div>
           </div>
@@ -166,7 +166,7 @@ export const ExploreCoursesPage: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {courses.map((course) => (
                   <CourseCard key={course._id} course={course} />
                 ))}

@@ -173,7 +173,7 @@ export const ReelUploadModal: React.FC<ReelUploadModalProps> = ({
         </FormField>
 
         <div className="space-y-2">
-          <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888]">
+          <span className="block font-mono text-xs font-bold uppercase tracking-wider text-[#111111]">
             Skill Tags ({skillTags.length}/5) *
           </span>
           <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-1">

@@ -46,14 +46,14 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
 
   return (
     <>
-      <Modal isOpen={isOpen && !showCheckout} onClose={onClose} title="Atelier Pass & Resident Tiers" maxWidth="4xl">
+      <Modal isOpen={isOpen && !showCheckout} onClose={onClose} title="Subscription Plans" maxWidth="4xl">
         <div className="space-y-6">
-          <div className="text-center max-w-xl mx-auto space-y-1">
-            <h3 className="text-xl font-display font-extrabold text-charcoal">
-              Expand Your Resident Atelier Footprint
+          <div className="text-center max-w-xl mx-auto space-y-1.5">
+            <h3 className="text-2xl font-anton uppercase text-[#111111]">
+              Upgrade Your Online Plan
             </h3>
-            <p className="font-mono text-xs text-charcoal/70">
-              Mount up to 50 concurrent masterclass exhibitions, priority placement on the Gallery Wall, lower platform fees, and live atelier analytics.
+            <p className="font-sans text-sm text-[#555555]">
+              Unlock additional online sessions, priority placement, lower platform fees, and analytics.
             </p>
           </div>
 
@@ -63,43 +63,43 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
               return (
                 <div
                   key={plan.id}
-                  className={`p-6 rounded-2xl border-2 border-charcoal flex flex-col justify-between relative transition duration-300 ${
+                  className={`p-6 rounded-none border border-[#111111] flex flex-col justify-between relative transition ${
                     plan.popular
-                      ? 'bg-acid/30 shadow-brutal-lg'
-                      : 'bg-white hover:bg-gallery-mat/50 shadow-brutal'
+                      ? 'bg-[#D7FF38]/25 border-t-2 border-t-[#8655FF]'
+                      : 'bg-[#FFFFFF] hover:bg-[#F7F7F7]'
                   }`}
                 >
                   {plan.popular && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-forest text-acid border border-charcoal font-mono text-[10px] font-black uppercase tracking-wider shadow-brutal-sm">
-                      CURATOR'S CHOICE
+                    <div className="absolute -top-3 left-4 px-3 py-0.5 rounded-none bg-[#111111] text-[#D7FF38] border border-[#111111] font-mono text-[11px] font-bold uppercase tracking-wider">
+                      POPULAR
                     </div>
                   )}
 
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <h4 className="font-display font-bold text-base text-charcoal">{plan.name}</h4>
+                      <h4 className="font-mono font-bold text-base uppercase text-[#111111]">{plan.name}</h4>
                       {isCurrent && (
-                        <span className="font-mono text-[10px] font-bold text-charcoal bg-acid px-2 py-0.5 rounded border border-charcoal uppercase">
+                        <span className="font-mono text-[11px] font-bold text-[#111111] bg-[#D7FF38] px-2 py-0.5 rounded-none border border-[#111111] uppercase">
                           CURRENT
                         </span>
                       )}
                     </div>
 
-                    <p className="font-sans text-xs text-charcoal/70 mb-4">{plan.description}</p>
+                    <p className="font-sans text-sm text-[#555555] mb-4">{plan.description}</p>
 
-                    <div className="mb-6 border-b-2 border-charcoal/10 pb-4">
-                      <span className="font-display font-extrabold text-3xl text-charcoal">
+                    <div className="mb-6 border-b border-[#E5E5E5] pb-4">
+                      <span className="font-anton text-4xl text-[#111111]">
                         {plan.price === 0 ? 'FREE' : `₹${plan.price}`}
                       </span>
-                      <span className="font-mono text-xs text-charcoal/60 ml-1">
+                      <span className="font-mono text-xs text-[#666666] ml-1">
                         /{plan.billingCycle}
                       </span>
                     </div>
 
-                    <ul className="space-y-2.5 font-mono text-xs text-charcoal/80 mb-6">
+                    <ul className="space-y-2.5 font-mono text-xs text-[#111111] mb-6">
                       {plan.features.map((feature, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <Check className="w-4 h-4 text-forest shrink-0 mt-0.5 stroke-[2.5]" />
+                          <Check className="w-4 h-4 text-[#8655FF] shrink-0 mt-0.5 stroke-[2.5]" />
                           <span>{feature}</span>
                         </li>
                       ))}
@@ -109,15 +109,15 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                   <button
                     onClick={() => handleSelectPlan(plan)}
                     disabled={isCurrent}
-                    className={`w-full py-2.5 rounded-xl font-mono font-bold text-xs border-2 border-charcoal transition shadow-brutal-sm ${
+                    className={`w-full py-3 min-h-[44px] rounded-none font-mono font-bold text-xs uppercase border border-[#111111] transition ${
                       isCurrent
-                        ? 'bg-gallery-mat text-charcoal/40 border-charcoal/30 cursor-not-allowed'
+                        ? 'bg-[#F7F7F7] text-[#888888] border-[#E5E5E5] cursor-not-allowed'
                         : plan.popular
-                        ? 'bg-forest text-acid hover:bg-forest/90'
-                        : 'bg-white text-charcoal hover:bg-acid'
+                        ? 'bg-[#8655FF] text-[#FFFFFF] hover:bg-[#111111]'
+                        : 'bg-[#FFFFFF] text-[#111111] hover:bg-[#D7FF38]'
                     }`}
                   >
-                    {isCurrent ? 'ACTIVE TIER' : plan.price === 0 ? 'DOWNGRADE TIER' : 'ACQUIRE TIER'}
+                    {isCurrent ? 'ACTIVE TIER' : plan.price === 0 ? 'DOWNGRADE TIER' : 'SELECT PLAN'}
                   </button>
                 </div>
               );

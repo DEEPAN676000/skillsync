@@ -24,7 +24,7 @@ export const Stepper: React.FC<StepperProps> = ({
 
   return (
     <div className="space-y-3" aria-label="Progress">
-      <div className="flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-wider text-[#111111]">
+      <div className="flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-[#111111]">
         <span>
           /0{currentStep} OF /0{steps.length} — {steps[currentStep - 1]?.label}
         </span>
@@ -40,7 +40,7 @@ export const Stepper: React.FC<StepperProps> = ({
       </div>
 
       {/* Rectangular Step Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-wrap gap-1.5 pt-1">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-wrap gap-2 pt-1">
         {steps.map((s, idx) => {
           const stepNum = idx + 1;
           const isDone = stepNum < currentStep;
@@ -53,21 +53,21 @@ export const Stepper: React.FC<StepperProps> = ({
               type="button"
               disabled={!clickable}
               onClick={() => clickable && onStepClick?.(stepNum)}
-              className={`flex items-center gap-2 px-3 py-2 rounded-none border font-mono text-[11px] font-bold uppercase tracking-wider transition min-h-[40px] ${
+              className={`flex items-center gap-2 px-3.5 py-2.5 rounded-none border font-mono text-xs font-bold uppercase tracking-wider transition min-h-[42px] ${
                 isCurrent
                   ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
                   : isDone
                   ? 'bg-[#F7F7F7] text-[#111111] border-[#111111] hover:border-[#8655FF]'
-                  : 'bg-[#FFFFFF] text-[#888888] border-[#E5E5E5] cursor-default'
+                  : 'bg-[#FFFFFF] text-[#777777] border-[#E5E5E5] cursor-default'
               }`}
             >
               <span
-                className={`w-4 h-4 flex items-center justify-center text-[10px] shrink-0 ${
+                className={`w-5 h-5 flex items-center justify-center text-[11px] shrink-0 ${
                   isDone
                     ? 'bg-[#D7FF38] text-[#111111]'
                     : isCurrent
                     ? 'bg-[#8655FF] text-[#FFFFFF]'
-                    : 'bg-[#F7F7F7] text-[#888888]'
+                    : 'bg-[#F7F7F7] text-[#777777]'
                 }`}
               >
                 {isDone ? <Check className="w-3 h-3 stroke-[3]" /> : stepNum}

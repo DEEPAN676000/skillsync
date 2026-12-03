@@ -58,78 +58,78 @@ export const AssignmentModal: React.FC<AssignmentModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={`Studio Assignment: ${assignment.title}`} maxWidth="lg">
+    <Modal isOpen={isOpen} onClose={onClose} title={`Course Assignment: ${assignment.title}`} maxWidth="lg">
       {success ? (
         <div className="py-8 text-center space-y-3">
-          <div className="w-14 h-14 rounded-xl bg-acid text-charcoal border-2 border-charcoal mx-auto flex items-center justify-center shadow-brutal-sm">
-            <CheckCircle2 className="w-8 h-8 text-charcoal" />
+          <div className="w-14 h-14 rounded-none bg-[#D7FF38] text-[#111111] border border-[#111111] mx-auto flex items-center justify-center">
+            <CheckCircle2 className="w-8 h-8 text-[#111111]" />
           </div>
-          <h3 className="font-display font-bold text-lg text-charcoal">Studio Piece Turned In!</h3>
-          <p className="font-mono text-xs text-charcoal/70">Your resident master has received your artwork submission.</p>
+          <h3 className="font-anton uppercase text-2xl text-[#111111]">ASSIGNMENT SUBMITTED</h3>
+          <p className="font-mono text-xs text-[#666666]">Your teacher has received your submission.</p>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="p-4 rounded-xl bg-gallery-mat border-2 border-charcoal shadow-brutal-sm">
-            <p className="font-mono text-[10px] font-bold text-forest uppercase tracking-wider mb-1">
-              Curator Prompt & Brief
+          <div className="p-4 rounded-none bg-[#F7F7F7] border border-[#111111]">
+            <p className="font-mono text-[11px] font-bold text-[#8655FF] uppercase tracking-wider mb-1">
+              Assignment Brief
             </p>
-            <p className="font-sans text-xs text-charcoal leading-relaxed whitespace-pre-line">
+            <p className="font-sans text-sm text-[#111111] leading-relaxed whitespace-pre-line">
               {assignment.description}
             </p>
-            <div className="mt-2 text-[11px] font-mono text-charcoal/80 font-bold flex items-center gap-2 pt-2 border-t border-charcoal/10">
-              <span>Max Appraisal: {assignment.maxScore} pts</span>
+            <div className="mt-2.5 text-xs font-mono text-[#666666] font-bold flex items-center gap-2 pt-2 border-t border-[#E5E5E5]">
+              <span>Max Score: {assignment.maxScore} pts</span>
               <span>•</span>
               <span>Deadline: {new Date(assignment.dueDate).toLocaleDateString()}</span>
             </div>
           </div>
 
           {error && (
-            <div className="p-3 rounded-xl bg-rose/30 border-2 border-charcoal text-charcoal font-mono text-xs font-bold shadow-brutal-sm">
+            <div className="p-3 rounded-none bg-[#111111] border border-[#111111] text-[#D7FF38] font-mono text-xs font-bold">
               {error}
             </div>
           )}
 
           <div>
-            <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider mb-1.5">
-              Apprentice Notes & Process Description *
+            <label className="block font-mono text-xs font-bold text-[#111111] uppercase tracking-wider mb-2">
+              Notes &amp; Project Description *
             </label>
             <textarea
               required
               rows={4}
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="Outline your process, medium selections, GitHub/Behance links, and portfolio observations..."
-              className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-3 bg-white outline-none shadow-brutal-sm"
+              placeholder="Outline your process, notes, or repository links..."
+              className="w-full font-sans text-sm rounded-none border border-[#111111] p-3 bg-[#F7F7F7] focus:bg-[#FFFFFF] outline-none"
             />
           </div>
 
           <div>
-            <label className="block font-mono text-xs font-bold text-charcoal uppercase tracking-wider mb-1.5">
-              Artwork Attachment or Portfolio URL (optional)
+            <label className="block font-mono text-xs font-bold text-[#111111] uppercase tracking-wider mb-2">
+              Attachment or Portfolio URL (optional)
             </label>
             <input
               type="url"
               value={attachmentUrl}
               onChange={(e) => setAttachmentUrl(e.target.value)}
               placeholder="https://drive.google.com/... or https://behance.net/..."
-              className="w-full font-mono text-xs rounded-xl border-2 border-charcoal p-2.5 bg-white outline-none shadow-brutal-sm"
+              className="w-full font-mono text-xs sm:text-sm rounded-none border border-[#111111] p-3 min-h-[44px] bg-[#F7F7F7] focus:bg-[#FFFFFF] outline-none"
             />
           </div>
 
-          <div className="pt-2 flex items-center justify-end gap-3 border-t-2 border-charcoal/10">
+          <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#E5E5E5]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 font-mono text-xs font-bold text-charcoal hover:bg-gallery-mat rounded-xl border border-charcoal transition"
+              className="px-4 py-2.5 min-h-[44px] font-mono text-xs font-bold uppercase text-[#111111] hover:bg-[#F7F7F7] rounded-none border border-[#111111] transition"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-6 py-2.5 font-mono text-xs font-bold text-acid bg-forest border-2 border-charcoal shadow-brutal hover:-translate-y-0.5 active:translate-y-0 rounded-xl transition disabled:opacity-50"
+              className="px-6 py-2.5 min-h-[44px] font-mono text-xs font-bold uppercase text-[#FFFFFF] bg-[#111111] hover:bg-[#8655FF] border border-[#111111] rounded-none transition disabled:opacity-50"
             >
-              {submitting ? 'SUBMITTING...' : 'TURN IN STUDIO PIECE'}
+              {submitting ? 'SUBMITTING...' : 'SUBMIT ASSIGNMENT'}
             </button>
           </div>
         </form>

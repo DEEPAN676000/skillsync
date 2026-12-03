@@ -174,8 +174,8 @@ export const CourseLearnPage: React.FC = () => {
             <ChevronLeft className="w-4 h-4 stroke-[3]" />
           </Link>
           <div className="min-w-0">
-            <h2 className="font-anton uppercase tracking-wide text-lg text-[#111111] truncate max-w-md">{course.title}</h2>
-            <div className="flex items-center gap-2 font-mono text-[10px] uppercase text-[#888888]">
+            <h2 className="font-anton uppercase tracking-wide text-xl text-[#111111] truncate max-w-md">{course.title}</h2>
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase text-[#666666]">
               <span>{completedLessonIds.length} OF {lessons.length} LESSONS COMPLETED</span>
               <span>•</span>
               <span className="text-[#8655FF] font-bold">{progressPercentage}% COMPLETE</span>
@@ -232,11 +232,11 @@ export const CourseLearnPage: React.FC = () => {
           {/* Lesson Title & Mark Complete CTA */}
           <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E5E5E5]">
             <div>
-              <div className="inline-block px-2.5 py-0.5 rounded-none bg-[#D7FF38] border border-[#111111] font-mono text-[10px] font-bold uppercase mb-1">
+              <div className="inline-block px-2.5 py-0.5 rounded-none bg-[#D7FF38] border border-[#111111] font-mono text-[11px] font-bold uppercase mb-1.5">
                 CURRENT LESSON
               </div>
-              <h1 className="text-2xl sm:text-3xl font-anton uppercase text-[#111111]">{activeLesson?.title}</h1>
-              <p className="font-mono text-xs uppercase text-[#888888] mt-1">
+              <h1 className="text-3xl sm:text-4xl font-anton uppercase text-[#111111]">{activeLesson?.title}</h1>
+              <p className="font-mono text-xs uppercase text-[#666666] mt-1">
                 DURATION: {activeLesson?.durationMinutes} MIN • INSTRUCTOR: {course.teacher?.name}
               </p>
             </div>
@@ -244,7 +244,7 @@ export const CourseLearnPage: React.FC = () => {
             <button
               onClick={handleMarkComplete}
               disabled={completing}
-              className={`px-6 py-3 rounded-none font-mono font-bold text-xs uppercase flex items-center gap-2 border border-[#111111] transition ${isCurrentLessonComplete
+              className={`px-6 py-3.5 min-h-[46px] rounded-none font-mono font-bold text-xs sm:text-sm uppercase flex items-center gap-2 border border-[#111111] transition ${isCurrentLessonComplete
                 ? 'bg-[#D7FF38] text-[#111111]'
                 : 'bg-[#111111] text-[#FFFFFF] hover:bg-[#8655FF]'
                 }`}
@@ -261,10 +261,10 @@ export const CourseLearnPage: React.FC = () => {
           {/* Lesson Content / Notes */}
           <div className="py-6 space-y-6">
             <div>
-              <h3 className="font-mono text-xs font-bold uppercase tracking-widest text-[#8655FF] mb-2">
+              <h3 className="font-mono text-xs font-bold uppercase tracking-widest text-[#8655FF] mb-2.5">
                 LESSON NOTES &amp; INSTRUCTIONS
               </h3>
-              <p className="font-sans text-xs sm:text-sm text-[#111111] leading-relaxed whitespace-pre-line bg-[#F7F7F7] p-5 rounded-none border border-[#111111]">
+              <p className="font-sans text-sm sm:text-base text-[#111111] leading-relaxed whitespace-pre-line bg-[#F7F7F7] p-5 sm:p-6 rounded-none border border-[#111111]">
                 {activeLesson?.content || activeLesson?.description || 'No additional notes provided for this lesson.'}
               </p>
             </div>

@@ -238,11 +238,11 @@ export const SubscribePage: React.FC = () => {
         ) : (
           <Card accent="learner" padding="lg" className="space-y-6">
             <div>
-              <span className="font-mono text-[10px] uppercase tracking-widest text-[#888888] block mb-1">
+              <span className="font-mono text-[11px] uppercase tracking-widest text-[#666666] block mb-1.5">
                 /CHECKOUT // MONTHLY PASS
               </span>
-              <h1 className="font-anton text-3xl sm:text-4xl uppercase text-[#111111]">MONTHLY SUBSCRIPTION</h1>
-              <p className="font-sans text-xs text-[#888888]">
+              <h1 className="font-anton text-4xl sm:text-5xl uppercase text-[#111111]">MONTHLY SUBSCRIPTION</h1>
+              <p className="font-sans text-sm text-[#555555] mt-1.5">
                 Simple monthly pass. Cancel anytime before the next renewal date.
               </p>
             </div>
@@ -284,14 +284,14 @@ export const SubscribePage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label htmlFor="sub-skill" className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
+                  <label htmlFor="sub-skill" className="block font-mono text-xs font-bold uppercase tracking-wider text-[#111111] mb-2">
                     Select Skill / Course
                   </label>
                   <select
                     id="sub-skill"
                     value={selectedSkill}
                     onChange={(e) => setSelectedSkill(e.target.value)}
-                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111]"
+                    className="w-full px-3.5 py-2.5 min-h-[46px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs sm:text-sm font-bold text-[#111111]"
                   >
                     {teacher.skills.map((s) => (
                       <option key={s} value={s}>

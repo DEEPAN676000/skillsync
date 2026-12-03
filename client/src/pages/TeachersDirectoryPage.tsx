@@ -153,7 +153,7 @@ export const TeachersDirectoryPage: React.FC = () => {
   const FilterControls = () => (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
       <div>
-        <label htmlFor="f-loc" className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
+        <label htmlFor="f-loc" className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#555555] mb-2">
           LOCATION
         </label>
         <select
@@ -172,14 +172,14 @@ export const TeachersDirectoryPage: React.FC = () => {
       </div>
 
       <div>
-        <label htmlFor="f-exp" className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
+        <label htmlFor="f-exp" className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#555555] mb-2">
           EXPERIENCE
         </label>
         <select
           id="f-exp"
           value={experienceFilter}
           onChange={(e) => setExperienceFilter(e.target.value)}
-          className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#E5E5E5] focus:border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] outline-none"
+          className="w-full px-3 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#E5E5E5] focus:border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] outline-none"
         >
           <option value="">ANY EXPERIENCE</option>
           <option value="0-2">0–2 YEARS</option>
@@ -190,14 +190,14 @@ export const TeachersDirectoryPage: React.FC = () => {
       </div>
 
       <div>
-        <label htmlFor="f-rate" className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
+        <label htmlFor="f-rate" className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#555555] mb-2">
           RATING
         </label>
         <select
           id="f-rate"
           value={ratingFilter}
           onChange={(e) => setRatingFilter(e.target.value)}
-          className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#E5E5E5] focus:border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] outline-none"
+          className="w-full px-3 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#E5E5E5] focus:border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] outline-none"
         >
           <option value="">ANY RATING</option>
           <option value="4">4+ STARS</option>
@@ -206,20 +206,20 @@ export const TeachersDirectoryPage: React.FC = () => {
       </div>
 
       <div>
-        <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
+        <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#555555] mb-2">
           TEACHING MODE
         </span>
-        <div className="w-full px-3 py-2 min-h-[44px] bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] flex items-center justify-between uppercase">
+        <div className="w-full px-3 py-2.5 min-h-[44px] bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] flex items-center justify-between uppercase">
           <span className="inline-flex items-center gap-1.5">
-            <Video className="w-3.5 h-3.5 text-[#111111]" />
+            <Video className="w-4 h-4 text-[#111111]" />
             <span>ONLINE</span>
           </span>
-          <CheckCircle2 className="w-3.5 h-3.5 text-[#111111]" />
+          <CheckCircle2 className="w-4 h-4 text-[#111111]" />
         </div>
       </div>
 
       <div>
-        <label htmlFor="f-price" className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#888888] mb-1.5">
+        <label htmlFor="f-price" className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#555555] mb-2">
           MAX FEE: {maxPrice >= 3500 ? 'ANY' : `${formatCurrencyINR(maxPrice)}/MO`}
         </label>
         <div className="pt-3 px-1">
@@ -244,7 +244,7 @@ export const TeachersDirectoryPage: React.FC = () => {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#111111]">
           <div>
-            <div className="font-mono text-xs font-bold uppercase tracking-widest text-[#888888] mb-2 flex items-center gap-2">
+            <div className="font-mono text-xs font-bold uppercase tracking-widest text-[#666666] mb-2 flex items-center gap-2">
               <span className="w-2 h-2 bg-[#D7FF38] border border-[#111111]" />
               <span>
                 /01 TEACHER DIRECTORY // {filteredTeachers.length}{' '}
@@ -254,12 +254,12 @@ export const TeachersDirectoryPage: React.FC = () => {
             <h1 className="font-anton text-4xl sm:text-6xl text-[#111111] uppercase tracking-tight leading-none">
               FIND TEACHERS
             </h1>
-            <p className="font-sans text-xs sm:text-sm text-[#888888] mt-2">
+            <p className="font-sans text-sm sm:text-base text-[#555555] mt-2.5 max-w-2xl">
               Browse verified online teachers, read student reviews, and book a free live demo class.
             </p>
           </div>
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#F7F7F7] border border-[#111111] font-mono text-[10px] uppercase tracking-widest text-[#111111]">
-            <Users className="w-3.5 h-3.5 text-[#8655FF]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#F7F7F7] border border-[#111111] font-mono text-[11px] font-bold uppercase tracking-widest text-[#111111] shrink-0">
+            <Users className="w-4 h-4 text-[#8655FF]" />
             <span>MODE: ONLINE_ONLY</span>
           </div>
         </div>
@@ -390,7 +390,7 @@ export const TeachersDirectoryPage: React.FC = () => {
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {visibleTeachers.map((teacher) => {
                 const visibleSkills = teacher.skills.slice(0, 3);
                 const extraSkillsCount = teacher.skills.length - visibleSkills.length;
@@ -398,7 +398,7 @@ export const TeachersDirectoryPage: React.FC = () => {
                 return (
                   <article
                     key={teacher.id}
-                    className="group bg-[#FFFFFF] border border-[#111111] rounded-none p-5 flex flex-col justify-between gap-4 hover:border-[#8655FF] transition-colors"
+                    className="group bg-[#FFFFFF] border border-[#111111] rounded-none p-5 sm:p-6 flex flex-col justify-between gap-4 hover:border-[#8655FF] transition-colors"
                   >
                     <div className="space-y-3.5">
                       {/* Header Row */}
@@ -412,22 +412,22 @@ export const TeachersDirectoryPage: React.FC = () => {
                         </div>
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <h2 className="font-anton text-xl uppercase text-[#111111] truncate tracking-tight">
+                            <h2 className="font-anton text-2xl uppercase text-[#111111] truncate tracking-tight">
                               {teacher.user.fullName}
                             </h2>
                             {teacher.verificationStatus === 'Verified' && (
                               <span
                                 title="Verified Teacher"
-                                className="inline-flex items-center gap-0.5 px-2 py-0.5 bg-[#D7FF38] text-[#111111] border border-[#111111] rounded-none font-mono text-[10px] font-bold uppercase"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#D7FF38] text-[#111111] border border-[#111111] rounded-none font-mono text-[10px] font-bold uppercase"
                               >
                                 <ShieldCheck className="w-3 h-3" /> VERIFIED
                               </span>
                             )}
                           </div>
-                          <p className="font-mono text-[11px] font-bold uppercase text-[#8655FF] line-clamp-1">
+                          <p className="font-mono text-xs font-bold uppercase text-[#8655FF] line-clamp-1">
                             {teacher.title}
                           </p>
-                          <div className="flex items-center gap-3 font-mono text-[11px] text-[#888888]">
+                          <div className="flex items-center gap-3 font-mono text-xs text-[#666666]">
                             <span className="inline-flex items-center gap-1 text-[#111111] font-bold">
                               <Star className="w-3.5 h-3.5 fill-[#111111] text-[#111111]" />
                               {teacher.rating.toFixed(1)} ({teacher.numReviews})
@@ -440,15 +440,14 @@ export const TeachersDirectoryPage: React.FC = () => {
                       {/* Badges: Demo Availability & Online */}
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
-                          className={`px-2 py-0.5 rounded-none border font-mono text-[10px] font-bold uppercase tracking-wider ${
-                            teacher.hasFreeDemo
+                          className={`px-2.5 py-0.5 rounded-none border font-mono text-[11px] font-bold uppercase tracking-wider ${teacher.hasFreeDemo
                               ? 'bg-[#F7F7F7] text-[#111111] border-[#111111]'
-                              : 'bg-[#F7F7F7] text-[#888888] border-[#E5E5E5]'
-                          }`}
+                              : 'bg-[#F7F7F7] text-[#666666] border-[#E5E5E5]'
+                            }`}
                         >
                           {teacher.hasFreeDemo ? 'FREE DEMO AVAILABLE' : 'DIRECT SUBSCRIPTION'}
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-none bg-[#111111] border border-[#111111] font-mono text-[10px] font-bold uppercase text-[#D7FF38]">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-none bg-[#111111] border border-[#111111] font-mono text-[11px] font-bold uppercase text-[#D7FF38]">
                           <Video className="w-3 h-3" />
                           ONLINE
                         </span>
@@ -458,12 +457,12 @@ export const TeachersDirectoryPage: React.FC = () => {
                       </div>
 
                       {/* Short Biography */}
-                      <p className="font-sans text-xs text-[#888888] leading-relaxed line-clamp-2">
+                      <p className="font-sans text-sm text-[#555555] leading-relaxed line-clamp-2">
                         {teacher.bio}
                       </p>
 
                       {/* Location */}
-                      <p className="font-mono text-[11px] uppercase text-[#888888] flex items-center gap-1.5">
+                      <p className="font-mono text-xs uppercase text-[#666666] flex items-center gap-1.5">
                         <MapPin className="w-3.5 h-3.5 text-[#8655FF] shrink-0" />
                         <span>{teacher.location}</span>
                       </p>
@@ -473,13 +472,13 @@ export const TeachersDirectoryPage: React.FC = () => {
                         {visibleSkills.map((skill) => (
                           <span
                             key={skill}
-                            className="px-2 py-1 bg-[#F7F7F7] border border-[#E5E5E5] rounded-none font-mono text-[10px] uppercase font-bold text-[#111111]"
+                            className="px-2.5 py-1 bg-[#F7F7F7] border border-[#E5E5E5] rounded-none font-mono text-[11px] uppercase font-bold text-[#111111]"
                           >
                             {skill}
                           </span>
                         ))}
                         {extraSkillsCount > 0 && (
-                          <span className="px-2 py-1 bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-[10px] uppercase font-bold text-[#111111]">
+                          <span className="px-2.5 py-1 bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-[11px] uppercase font-bold text-[#111111]">
                             +{extraSkillsCount} MORE
                           </span>
                         )}
@@ -487,18 +486,18 @@ export const TeachersDirectoryPage: React.FC = () => {
                     </div>
 
                     {/* Footer Price & Actions */}
-                    <div className="pt-3 border-t border-[#E5E5E5] space-y-3">
+                    <div className="pt-3.5 border-t border-[#E5E5E5] space-y-3">
                       <div className="flex items-baseline justify-between">
                         <div>
-                          <span className="font-mono text-[10px] uppercase tracking-widest text-[#888888] block">
+                          <span className="font-mono text-[11px] uppercase tracking-widest text-[#666666] block">
                             MONTHLY PLAN
                           </span>
-                          <span className="font-anton text-2xl text-[#111111]">
+                          <span className="font-anton text-2xl sm:text-3xl text-[#111111]">
                             {formatCurrencyINR(teacher.monthlyFee)}
                           </span>
-                          <span className="font-mono text-xs text-[#888888]">/MO</span>
+                          <span className="font-mono text-xs text-[#666666]">/MO</span>
                         </div>
-                        <span className="font-mono text-xs font-bold text-[#888888]">
+                        <span className="font-mono text-xs font-bold text-[#666666]">
                           {formatCurrencyINR(teacher.pricePerClass)}/CLASS
                         </span>
                       </div>

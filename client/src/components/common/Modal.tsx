@@ -58,17 +58,17 @@ export const Modal: React.FC<ModalProps> = ({
         >
           {title && (
             <div className="flex items-center justify-between border-b border-[#E5E5E5] px-6 py-4 bg-[#F7F7F7]">
-              <h3 className="font-mono font-bold text-xs uppercase tracking-wider text-[#111111]">{title}</h3>
+              <h3 className="font-mono font-bold text-sm uppercase tracking-wider text-[#111111]">{title}</h3>
               <button
                 onClick={onClose}
                 aria-label="Close modal"
-                className="rounded-none p-1.5 border border-[#111111] bg-[#FFFFFF] text-[#111111] hover:bg-[#111111] hover:text-[#FFFFFF] transition"
+                className="rounded-none p-2 border border-[#111111] bg-[#FFFFFF] text-[#111111] hover:bg-[#111111] hover:text-[#FFFFFF] transition"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
           )}
-          <div className="px-6 py-5">{children}</div>
+          <div className="px-6 py-6">{children}</div>
         </div>
       </div>
     </div>
