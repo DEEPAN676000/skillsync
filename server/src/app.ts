@@ -24,6 +24,7 @@ import notificationsRoutes from './routes/notifications.js';
 import usersRoutes from './routes/users.js';
 import uploadRoutes from './routes/upload.js';
 import demosRoutes from './routes/demos.js';
+import schedulingRoutes from './routes/scheduling.js';
 
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -94,6 +95,7 @@ app.use('/api/notifications', notificationsRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/demos', demosRoutes);
+app.use('/api/scheduling', schedulingRoutes);
 
 // Error handler
 app.use(errorHandler);

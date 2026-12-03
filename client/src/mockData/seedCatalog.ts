@@ -9,6 +9,7 @@ import {
   Lesson,
   LiveClass,
   LiveSessionItem,
+  SkillExchangeRequest,
 } from '../types/index.js';
 import { SEED_CATEGORIES, SEED_USERS } from './seedUsers.js';
 
@@ -24,6 +25,13 @@ const pastDateISO = (daysAgo: number) => {
   const d = new Date();
   d.setDate(d.getDate() - daysAgo);
   return d.toISOString();
+};
+
+// Always lands inside the current calendar month so monthly earnings KPIs match active subscriptions
+const currentMonthDateISO = (dayOffsetFromStart = 0) => {
+  const now = new Date();
+  const safeDay = Math.max(1, Math.min(now.getDate(), 1 + dayOffsetFromStart));
+  return new Date(now.getFullYear(), now.getMonth(), safeDay, 10, 0, 0).toISOString();
 };
 
 export const SEED_REELS: ReelItem[] = [
@@ -416,6 +424,10 @@ export const SEED_SUBSCRIPTIONS: MonthlySubscription[] = [
     classesAttended: 6,
     totalClassesGoal: 12,
     progressNote: 'Great bow stability. Ready for A-major scale next week.',
+    sessionLogs: [
+      { id: 'sl_1', date: pastDateISO(14).split('T')[0], topic: 'Bow Hold & Open Strings', durationMinutes: 45, loggedBy: 'teacher', note: 'Solid posture on D and A strings.' },
+      { id: 'sl_2', date: pastDateISO(7).split('T')[0], topic: 'First Finger Intonation & Slurs', durationMinutes: 45, loggedBy: 'teacher', note: 'Ready for A-major scale next week.' },
+    ],
     createdAt: pastDateISO(18),
   },
   {
@@ -435,6 +447,10 @@ export const SEED_SUBSCRIPTIONS: MonthlySubscription[] = [
     classesAttended: 4,
     totalClassesGoal: 10,
     progressNote: 'Completed JSX and Tailwind grid module cleanly.',
+    sessionLogs: [
+      { id: 'sl_3', date: pastDateISO(10).split('T')[0], topic: 'React Components & Props', durationMinutes: 60, loggedBy: 'teacher', note: 'Clean component decomposition.' },
+      { id: 'sl_4', date: pastDateISO(3).split('T')[0], topic: 'Responsive Grid & Form State', durationMinutes: 60, loggedBy: 'teacher', note: 'Next: API integration.' },
+    ],
     createdAt: pastDateISO(14),
   },
   {
@@ -472,7 +488,7 @@ export const SEED_SUBSCRIPTION_PAYMENTS: SubscriptionPaymentRecord[] = [
     methodType: 'UPI',
     maskedMethod: 'aarav@okicici',
     status: 'Paid',
-    date: pastDateISO(18),
+    date: currentMonthDateISO(0),
   },
   {
     id: 'pay_2',
@@ -487,7 +503,7 @@ export const SEED_SUBSCRIPTION_PAYMENTS: SubscriptionPaymentRecord[] = [
     methodType: 'Debit Card',
     maskedMethod: 'Card ending 4242',
     status: 'Paid',
-    date: pastDateISO(14),
+    date: currentMonthDateISO(1),
   },
   {
     id: 'pay_3',
@@ -502,7 +518,7 @@ export const SEED_SUBSCRIPTION_PAYMENTS: SubscriptionPaymentRecord[] = [
     methodType: 'Bank Account',
     maskedMethod: 'HDFC XXXXXX1120',
     status: 'Paid',
-    date: pastDateISO(10),
+    date: currentMonthDateISO(2),
   },
   {
     id: 'pay_4',
@@ -517,7 +533,26 @@ export const SEED_SUBSCRIPTION_PAYMENTS: SubscriptionPaymentRecord[] = [
     methodType: 'Bank Account',
     maskedMethod: 'HDFC XXXXXX1120',
     status: 'Paid',
-    date: pastDateISO(40),
+    date: pastDateISO(35),
+  },
+];
+
+export const SEED_SKILL_EXCHANGES: SkillExchangeRequest[] = [
+  {
+    id: 'sx_priya_marcus',
+    fromUserId: 'usr_priya',
+    fromUserName: 'Priya Sharma',
+    fromUserAvatar: findUser('usr_priya').avatar,
+    toUserId: 'usr_marcus',
+    toUserName: 'Marcus Chen',
+    toUserAvatar: findUser('usr_marcus').avatar,
+    offeredSkill: 'Contemporary Dance',
+    requestedSkill: 'Web Development',
+    proposedSchedule: 'Saturday 05:00 PM IST (Online 1-for-1 Swap)',
+    message: 'Happy to coach rhythm and posture in exchange for React state patterns!',
+    mode: 'Online',
+    status: 'Accepted',
+    createdAt: pastDateISO(4),
   },
 ];
 

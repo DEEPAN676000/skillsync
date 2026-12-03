@@ -15,6 +15,17 @@ export interface IBooking extends Document {
   notes?: string;
   meetingLink?: string;
   cancellationReason?: string;
+  rescheduleRequest?: {
+    requestedBy: 'learner' | 'teacher';
+    proposedDate: string;
+    proposedTimeSlot: string;
+    reason: string;
+    deadlineAt: string;
+    status: 'Pending' | 'Accepted' | 'Declined';
+  };
+  scheduleType?: 'per_class' | 'weekly_recurring' | 'monthly_plan';
+  seriesId?: string;
+  attendanceStatus?: 'Pending' | 'Present' | 'Absent';
   createdAt: Date;
   updatedAt: Date;
 }
@@ -79,6 +90,21 @@ const BookingSchema = new Schema<IBooking>(
     cancellationReason: {
       type: String,
       default: '',
+    },
+    rescheduleRequest: {
+      type: Schema.Types.Mixed,
+      default: null,
+    },
+    scheduleType: {
+      type: String,
+      enum: ['per_class', 'weekly_recurring', 'monthly_plan'],
+      default: 'per_class',
+    },
+    seriesId: { type: String },
+    attendanceStatus: {
+      type: String,
+      enum: ['Pending', 'Present', 'Absent'],
+      default: 'Pending',
     },
   },
   { timestamps: true }

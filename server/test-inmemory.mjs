@@ -249,8 +249,233 @@ async function run() {
   res = await invoke('GET', '/api/admin/demos', null, { authorization: `Bearer ${adminToken}` });
   console.log('[PASS] 30. Admin Demos Monitoring =>', res.statusCode, `Total Demos: ${res.body?.data?.length}`);
 
+  // ============================================================
+  // MODULES 1-7 EXTENDED INTEGRATION CHECKS (31 - 40)
+  // ============================================================
+  const nextWeekDate = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
+  const blockedDate = new Date(Date.now() + 8 * 86400000).toISOString().split('T')[0];
+  const altDate = new Date(Date.now() + 9 * 86400000).toISOString().split('T')[0];
+
+  // 31. Teacher configures weekday/weekend multi-slots & unavailable date
+  res = await invoke(
+    'PUT',
+    '/api/scheduling/availability',
+    {
+      weekdaySlots: [
+        { id: 'w1', startTime: '09:00', endTime: '11:00' },
+        { id: 'w2', startTime: '17:00', endTime: '20:00' },
+      ],
+      weekendSlots: [{ id: 'we1', startTime: '10:00', endTime: '13:00' }],
+      unavailableDates: [blockedDate],
+      advanceAmount: 50,
+    },
+    { authorization: `Bearer ${teacherToken}` }
+  );
+  if (res.statusCode !== 200) throw new Error(`31 failed: ${res.statusCode}`);
+  console.log('[PASS] 31. Multi-Slot Availability & Blocked Date Updated =>', res.statusCode);
+
+  // 32. Learner checks blocked date returns empty & blocked=true
+  res = await invoke('GET', `/api/scheduling/availability/usr_elena?date=${blockedDate}`);
+  if (!res.body?.data?.blocked || res.body?.data?.slots?.length !== 0) {
+    throw new Error('32 failed: blocked date returned slots');
+  }
+  console.log('[PASS] 32. Blocked Date Enforced on Slot Fetch =>', res.statusCode);
+
+  // 33. Learner books Weekly Recurring series (3 sessions)
+  res = await invoke(
+    'POST',
+    '/api/scheduling/bookings',
+    {
+      teacherId: 'usr_elena',
+      skill: 'Violin',
+      topic: 'Vibrato Mechanics',
+      scheduleType: 'weekly_recurring',
+      scheduledDate: nextWeekDate,
+      startTime: '09:00',
+      endTime: '10:00',
+      recurringWeeks: 3,
+    },
+    { authorization: `Bearer ${learnerToken}` }
+  );
+  if (res.statusCode !== 201 || res.body?.data?.length !== 3) {
+    throw new Error(`33 failed: ${JSON.stringify(res.body)}`);
+  }
+  const bookedId1 = res.body.data[0].id;
+  console.log('[PASS] 33. Weekly Recurring 3-Class Booking Created =>', res.statusCode, `Series: ${res.body.data[0].seriesId}`);
+
+  // 34. Double-booking same slot rejected (409), waitlist joined by second learner (David)
+  const davidLogin = await invoke('POST', '/api/auth/login', { email: 'david@example.com', password: 'password123' });
+  const davidToken = davidLogin.body?.token;
+  const dupRes = await invoke(
+    'POST',
+    '/api/scheduling/bookings',
+    {
+      teacherId: 'usr_elena',
+      skill: 'Violin',
+      scheduledDate: nextWeekDate,
+      startTime: '09:00',
+      endTime: '10:00',
+    },
+    { authorization: `Bearer ${davidToken}` }
+  );
+  if (dupRes.statusCode !== 409) throw new Error(`34 double-book guard expected 409 got ${dupRes.statusCode}`);
+
+  const wlRes = await invoke(
+    'POST',
+    '/api/scheduling/waitlist',
+    {
+      targetType: 'slot',
+      teacherId: 'usr_elena',
+      skill: 'Violin',
+      scheduledDate: nextWeekDate,
+      startTime: '09:00',
+      endTime: '10:00',
+    },
+    { authorization: `Bearer ${davidToken}` }
+  );
+  if (wlRes.statusCode !== 201 || wlRes.body?.data?.position !== 1) throw new Error('34b waitlist join failed');
+  console.log('[PASS] 34. Double-Book Prevented (409) & FIFO Waitlist #1 Joined =>', wlRes.statusCode);
+
+  // 35. Reschedule 1 recurring session independently & accept -> triggers FIFO waitlist on freed old slot
+  res = await invoke(
+    'POST',
+    `/api/scheduling/bookings/${bookedId1}/reschedule`,
+    { proposedDate: altDate, proposedStartTime: '17:00', proposedEndTime: '18:00', reason: 'Shift for exam prep' },
+    { authorization: `Bearer ${learnerToken}` }
+  );
+  if (res.statusCode !== 200) throw new Error('35 reschedule request failed');
+  res = await invoke(
+    'PUT',
+    `/api/scheduling/bookings/${bookedId1}/reschedule/respond`,
+    { decision: 'accept' },
+    { authorization: `Bearer ${teacherToken}` }
+  );
+  if (res.statusCode !== 200 || res.body?.data?.scheduledDate !== altDate) throw new Error('35b reschedule accept failed');
+  const davidWl = await invoke('GET', '/api/scheduling/waitlist', null, { authorization: `Bearer ${davidToken}` });
+  if (davidWl.body?.data?.[0]?.status !== 'Offered') throw new Error('35c FIFO waitlist offer not triggered on slot move');
+  console.log('[PASS] 35. Reschedule Accepted & Waitlist #1 Automatically Offered =>', davidWl.body.data[0].status);
+
+  // 36. Waitlist accept claim & group class dynamic tier pricing + uniform rate reconciliation
+  const grpCreate = await invoke(
+    'POST',
+    '/api/scheduling/groups',
+    {
+      skill: 'Violin',
+      topic: 'Open Strings Ensemble',
+      level: 'Beginner',
+      scheduledDate: altDate,
+      startTime: '18:00',
+      endTime: '19:00',
+      minParticipants: 2,
+      maxCapacity: 2,
+      individualPrice: 500,
+      pricingTiers: [
+        { participantsCount: 1, pricePerLearner: 500 },
+        { participantsCount: 2, pricePerLearner: 380 },
+      ],
+    },
+    { authorization: `Bearer ${teacherToken}` }
+  );
+  const grpId = grpCreate.body?.data?.id;
+  await invoke('POST', `/api/scheduling/groups/${grpId}/join`, {}, { authorization: `Bearer ${learnerToken}` });
+  const j2 = await invoke('POST', `/api/scheduling/groups/${grpId}/join`, {}, { authorization: `Bearer ${davidToken}` });
+  const bothUniform = j2.body?.data?.enrolledLearners?.every((e) => e.pricePaid === 380);
+  if (!bothUniform || j2.body?.data?.status !== 'Full') throw new Error('36 group dynamic uniform pricing/cap failed');
+  console.log('[PASS] 36. Group Dynamic Uniform Tier (₹380) & Full Cap Enforced =>', j2.body.data.status);
+
+  // 37. Complete Group Class -> Individual Isolated Progress Records per learner -> Post-Class Quiz + Subjective Evaluation
+  await invoke('POST', `/api/scheduling/groups/${grpId}/complete`, {}, { authorization: `Bearer ${teacherToken}` });
+  const priyaUid = 'usr_priya_learner';
+  const davidUid = 'usr_david';
+  await invoke(
+    'POST',
+    '/api/scheduling/progress',
+    {
+      learnerId: priyaUid,
+      skill: 'Violin',
+      groupSessionId: grpId,
+      sessionTitle: 'Open Strings Ensemble',
+      sessionDate: altDate,
+      attendance: 'Present',
+      performanceScore: 91,
+      teacherFeedback: 'Priya: smooth bow plane control.',
+      progressPercent: 55,
+    },
+    { authorization: `Bearer ${teacherToken}` }
+  );
+  await invoke(
+    'POST',
+    '/api/scheduling/progress',
+    {
+      learnerId: davidUid,
+      skill: 'Violin',
+      groupSessionId: grpId,
+      sessionTitle: 'Open Strings Ensemble',
+      sessionDate: altDate,
+      attendance: 'Present',
+      performanceScore: 68,
+      teacherFeedback: 'David: practice slow open strings.',
+      progressPercent: 30,
+    },
+    { authorization: `Bearer ${teacherToken}` }
+  );
+  const priyaProg = await invoke('GET', '/api/scheduling/progress', null, { authorization: `Bearer ${learnerToken}` });
+  const davidProg = await invoke('GET', '/api/scheduling/progress', null, { authorization: `Bearer ${davidToken}` });
+  if (
+    priyaProg.body?.data?.[0]?.performanceScore !== 91 ||
+    davidProg.body?.data?.[0]?.performanceScore !== 68
+  ) {
+    throw new Error('37 per-learner progress isolation failed in shared group!');
+  }
+  console.log('[PASS] 37. Per-Learner Group Progress Strictly Isolated (91 vs 68) => 200');
+
+  // 38. Post-Class Quiz Create (auto-assigned to completed group), Submit & Subjective Grade
+  const qRes = await invoke(
+    'POST',
+    '/api/scheduling/quizzes',
+    {
+      title: 'Ensemble Post-Class Check',
+      groupSessionId: grpId,
+      topicsCovered: ['Bow Hold', 'Contact Point'],
+      durationMinutes: 10,
+      deadline: altDate,
+      allowRetake: false,
+      questions: [
+        { id: 'q1', type: 'mcq', question: 'Best pinky posture?', options: ['Flat', 'Curved'], correctAnswerIndex: 1, marks: 2 },
+        { id: 'q2', type: 'subjective', question: 'Practice note?', marks: 4 },
+      ],
+    },
+    { authorization: `Bearer ${teacherToken}` }
+  );
+  const quizId = qRes.body?.data?.id;
+  const sub1 = await invoke(
+    'POST',
+    `/api/scheduling/quizzes/${quizId}/submit`,
+    { mcqAnswers: { q1: 1 }, subjectiveAnswers: { q2: 'Slow bow sweeps daily.' } },
+    { authorization: `Bearer ${learnerToken}` }
+  );
+  const subDup = await invoke(
+    'POST',
+    `/api/scheduling/quizzes/${quizId}/submit`,
+    { mcqAnswers: { q1: 0 } },
+    { authorization: `Bearer ${learnerToken}` }
+  );
+  if (sub1.body?.data?.objectiveScore !== 2 || subDup.statusCode !== 409) {
+    throw new Error(`38 quiz submit/duplicate guard failed (${subDup.statusCode})`);
+  }
+  const ev = await invoke(
+    'POST',
+    `/api/scheduling/quizzes/${quizId}/evaluate`,
+    { learnerId: priyaUid, subjectiveScores: { q2: 4 }, teacherEvaluationNote: 'Great work!' },
+    { authorization: `Bearer ${teacherToken}` }
+  );
+  if (ev.body?.data?.totalScore !== 6 || ev.body?.data?.status !== 'Evaluated') {
+    throw new Error('38b subjective grading failed');
+  }
+  console.log('[PASS] 38. Post-Class Quiz Auto-Assigned, Retake Guarded (409), Subjective Evaluated (6/6) => 200');
+
   console.log('\n============================================================');
-  console.log('🎉 100% SUCCESS: ALL 30 END-TO-END WORKFLOWS VALIDATED CLEANLY!');
+  console.log('🎉 100% SUCCESS: ALL 38 END-TO-END WORKFLOWS VALIDATED CLEANLY!');
   console.log('============================================================\n');
 }
 

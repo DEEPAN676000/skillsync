@@ -7,7 +7,6 @@ import {
   Film,
   Users,
   IndianRupee,
-  Radio,
   Plus,
   Trash2,
   RefreshCw,
@@ -22,17 +21,23 @@ import {
   Video,
   ArrowLeftRight,
   Compass,
-  BookOpen,
+  ShieldCheck,
+  Award,
+  FileText,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.js';
 import { useToast } from '../context/ToastContext.js';
 import storageService from '../services/storageService.js';
+import { TeacherModulesPanel } from '../components/scheduling/TeacherModulesPanel.js';
+import { ALL_SKILLS_LIST } from '../mockData/index.js';
 import {
   DemoSessionBooking,
   MonthlySubscription,
   ReelItem,
   TeacherCertificate,
   TeacherReviewRecord,
+  TeacherDirectoryItem,
+  SkillExchangeRequest,
 } from '../types/index.js';
 import {
   formatCurrencyINR,
@@ -51,7 +56,16 @@ import { FormField } from '../components/common/FormField.js';
 import { FileUpload, UploadedFileMeta } from '../components/common/FileUpload.js';
 import { ReelUploadModal } from '../components/video/ReelUploadModal.js';
 
-type TeacherSection = 'overview' | 'profile' | 'classes' | 'reels' | 'students' | 'earnings';
+type TeacherSection =
+  | 'overview'
+  | 'classes'
+  | 'groups'
+  | 'availability'
+  | 'students'
+  | 'quizzes'
+  | 'reels'
+  | 'earnings'
+  | 'profile';
 
 const DAYS_LIST = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const CERT_TYPES = [
@@ -71,13 +85,23 @@ export const TeacherDashboard: React.FC = () => {
   const navigate = useNavigate();
 
   const [section, setSection] = useState<TeacherSection>('overview');
+  const [scheduleSubTab, setScheduleSubTab] = useState<'schedule' | 'demos'>('schedule');
+  const [studentsSubTab, setStudentsSubTab] = useState<'plans' | 'progress'>('plans');
   const [classTab, setClassTab] = useState<'requests' | 'upcoming' | 'completed'>('requests');
+  const [showExtraOverview, setShowExtraOverview] = useState(false);
   const [studentSearch, setStudentSearch] = useState('');
 
   const [demos, setDemos] = useState<DemoSessionBooking[]>([]);
   const [subs, setSubs] = useState<MonthlySubscription[]>([]);
   const [reels, setReels] = useState<ReelItem[]>([]);
   const [reviews, setReviews] = useState<TeacherReviewRecord[]>([]);
+  const [pendingEvaluations, setPendingEvaluations] = useState<TeacherDirectoryItem[]>([]);
+  const [skillExchanges, setSkillExchanges] = useState<SkillExchangeRequest[]>([]);
+
+  // Category peer evaluation modal
+  const [evalApplicant, setEvalApplicant] = useState<TeacherDirectoryItem | null>(null);
+  const [evalNotes, setEvalNotes] = useState('Clear online demo structure, warm pacing, and verified subject readiness.');
+  const [evalScore, setEvalScore] = useState(90);
 
   // Modals
   const [showUploadReelModal, setShowUploadReelModal] = useState(false);
@@ -93,6 +117,7 @@ export const TeacherDashboard: React.FC = () => {
   const [progressSub, setProgressSub] = useState<MonthlySubscription | null>(null);
   const [progAttended, setProgAttended] = useState(0);
   const [progNote, setProgNote] = useState('');
+  const [progTopic, setProgTopic] = useState('');
 
   // Profile Edit State
   const [editName, setEditName] = useState('');
@@ -107,6 +132,8 @@ export const TeacherDashboard: React.FC = () => {
   const [editPricePerClass, setEditPricePerClass] = useState('600');
   const [editMonthlyFee, setEditMonthlyFee] = useState('1800');
   const [editHasDemo, setEditHasDemo] = useState(true);
+  const [editOpenExchange, setEditOpenExchange] = useState(true);
+  const [editExchangeDesired, setEditExchangeDesired] = useState<string[]>([]);
 
   // Certificate modal/form
   const [showCertModal, setShowCertModal] = useState(false);
@@ -132,6 +159,8 @@ export const TeacherDashboard: React.FC = () => {
     setSubs(storageService.getSubscriptionsForTeacher(user.id));
     setReels(storageService.getTeacherReels(user.id));
     setReviews(storageService.getReviewsForTeacher(user.id));
+    setPendingEvaluations(storageService.getPendingEvaluationsForReviewer(user.id));
+    setSkillExchanges(storageService.getSkillExchangesForUser(user.id));
   };
 
   useEffect(() => {
@@ -155,6 +184,8 @@ export const TeacherDashboard: React.FC = () => {
       setEditPricePerClass(String(tp.pricePerClass));
       setEditMonthlyFee(String(tp.monthlyFee));
       setEditHasDemo(tp.hasFreeDemo);
+      setEditOpenExchange(Boolean(tp.openToSkillExchange));
+      setEditExchangeDesired(tp.exchangeDesiredSkills || []);
       setBankHolder(tp.bankDetails?.accountHolderName || user.fullName);
       setBankName(tp.bankDetails?.bankName || 'HDFC Bank');
       setBankIfsc(tp.bankDetails?.ifsc || '');
@@ -226,6 +257,8 @@ export const TeacherDashboard: React.FC = () => {
         pricePerClass: Number(editPricePerClass) || 0,
         monthlyFee: Number(editMonthlyFee) || 0,
         hasFreeDemo: editHasDemo,
+        openToSkillExchange: editOpenExchange,
+        exchangeDesiredSkills: editOpenExchange ? editExchangeDesired : [],
       });
       refreshUser();
       showToast('Teaching profile saved!', 'success');
@@ -248,6 +281,8 @@ export const TeacherDashboard: React.FC = () => {
     const isRejectedTest = certName.toLowerCase().includes('test');
     const status: TeacherCertificate['status'] = isRejectedTest ? 'Rejected' : 'Pending Review';
 
+    const coverage = storageService.analyzeSkillCategoryCoverage(tp.skills || [], user.id);
+
     if (editingCertId) {
       storageService.replaceTeacherCertificate(user.id, editingCertId, {
         name: certName.trim(),
@@ -258,16 +293,12 @@ export const TeacherDashboard: React.FC = () => {
         status,
         rejectionReason: isRejectedTest ? 'Document is not clear.' : undefined,
       });
-      if (!isRejectedTest) {
+      if (!isRejectedTest && !coverage.isNewSkillCategory) {
         const targetId = editingCertId;
         setTimeout(() => {
           storageService.updateCertificateForTeacher(user.id, targetId, 'Under Review');
           refreshUser();
         }, 1200);
-        setTimeout(() => {
-          storageService.updateCertificateForTeacher(user.id, targetId, 'Verified');
-          refreshUser();
-        }, 3000);
       }
     } else {
       const id = `cert_${Date.now()}`;
@@ -282,15 +313,11 @@ export const TeacherDashboard: React.FC = () => {
         rejectionReason: isRejectedTest ? 'Document is not clear.' : undefined,
         uploadedAt: new Date().toISOString(),
       });
-      if (!isRejectedTest) {
+      if (!isRejectedTest && !coverage.isNewSkillCategory) {
         setTimeout(() => {
           storageService.updateCertificateForTeacher(user.id, id, 'Under Review');
           refreshUser();
         }, 1200);
-        setTimeout(() => {
-          storageService.updateCertificateForTeacher(user.id, id, 'Verified');
-          refreshUser();
-        }, 3000);
       }
     }
 
@@ -348,14 +375,15 @@ export const TeacherDashboard: React.FC = () => {
     route?: string;
     onClick?: () => void;
   }> = [
-    { id: 'overview', label: 'Home', icon: <LayoutDashboard className="w-4 h-4" /> },
-    { id: 'reels', label: 'Reels', icon: <Film className="w-4 h-4" /> },
-    { id: 'live', label: 'Live', icon: <Radio className="w-4 h-4" />, route: '/live' },
-    { id: 'courses', label: 'Courses', icon: <BookOpen className="w-4 h-4" />, route: '/explore' },
-    { id: 'students', label: 'My Students', icon: <Users className="w-4 h-4" /> },
+    { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="w-4 h-4" /> },
     { id: 'classes', label: 'My Classes', icon: <Calendar className="w-4 h-4" /> },
+    { id: 'groups', label: 'Group Cohorts', icon: <Users className="w-4 h-4" /> },
+    { id: 'availability', label: 'Availability & Tiers', icon: <Clock className="w-4 h-4" /> },
+    { id: 'students', label: 'My Students', icon: <Users className="w-4 h-4" /> },
+    { id: 'quizzes', label: 'Post-Class Quizzes', icon: <Award className="w-4 h-4" /> },
+    { id: 'reels', label: 'Reels & Portfolio', icon: <Film className="w-4 h-4" /> },
     { id: 'earnings', label: 'Earnings', icon: <IndianRupee className="w-4 h-4" /> },
-    { id: 'profile', label: 'Profile', icon: <UserIcon className="w-4 h-4" /> },
+    { id: 'profile', label: 'Profile & KYC', icon: <UserIcon className="w-4 h-4" /> },
     {
       id: 'become_learner',
       label: user.learnerProfile ? 'Switch to Learner' : 'Become a Learner',
@@ -589,16 +617,39 @@ export const TeacherDashboard: React.FC = () => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setSection('profile')}
+                      onClick={() => setSection('availability')}
                       className="w-full p-2.5 bg-[#F7F7F7] border border-[#111111] rounded-none flex items-center justify-between text-xs font-mono font-bold uppercase hover:bg-[#D7FF38]"
                     >
-                      <span>Set availability &amp; fees</span>
+                      <span>Set availability &amp; pricing tiers</span>
                       <span>→</span>
                     </button>
                   </div>
                 </Card>
               </div>
 
+              {/* Quick Collapse Bar for Peer Verification, Skill Swaps & Latest Reviews */}
+              <Card accent="default" padding="sm">
+                <button
+                  type="button"
+                  onClick={() => setShowExtraOverview((p) => !p)}
+                  className="w-full flex flex-wrap items-center justify-between gap-2 text-left py-1"
+                >
+                  <div>
+                    <span className="font-mono text-xs font-bold uppercase text-[#111111]">
+                      PEER EVALUATIONS ({pendingEvaluations.length}) • SKILL SWAPS ({skillExchanges.length}) • REVIEWS ({reviews.length})
+                    </span>
+                    <p className="font-sans text-xs text-[#666666]">
+                      Expand to review community evaluations, two-way skill exchange proposals, or student reviews.
+                    </p>
+                  </div>
+                  <span className="px-3 py-1 bg-[#111111] text-[#D7FF38] font-mono text-xs font-bold uppercase">
+                    {showExtraOverview ? 'HIDE DETAILS −' : 'VIEW DETAILS +'}
+                  </span>
+                </button>
+              </Card>
+
+              {showExtraOverview && (
+                <div className="space-y-6">
               {/* Reel Performance Card */}
               <Card accent="teacher" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
@@ -618,6 +669,127 @@ export const TeacherDashboard: React.FC = () => {
                   </Link>
                 </div>
               </Card>
+
+              {/* Category Peer Evaluation Queue (Shown ONLY to Verified Teachers with matching category applicants) */}
+              {tp.verificationStatus === 'Verified' && pendingEvaluations.length > 0 && (
+                <Card accent="mustard" className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] pb-3">
+                    <div>
+                      <h2 className="font-anton text-2xl uppercase text-[#111111] flex items-center gap-2">
+                        <ShieldCheck className="w-5 h-5 text-[#8655FF]" />
+                        CATEGORY PEER VERIFICATION QUEUE
+                      </h2>
+                      <p className="font-sans text-xs sm:text-sm text-[#555555]">
+                        As a verified teacher in {tp.skills.join(', ')}, evaluate new applicants in your skill category before they earn the Verified badge.
+                      </p>
+                    </div>
+                    <StatusPill status={`${pendingEvaluations.length} PENDING EVALUATION`} tone="pending" />
+                  </div>
+
+                  <div className="space-y-3">
+                    {pendingEvaluations.map((app) => (
+                      <div key={app.userId} className="p-4 bg-[#F7F7F7] border border-[#111111] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <strong className="font-sans text-sm text-[#111111]">{app.user.fullName}</strong>
+                            <StatusPill status={app.verificationStatus} />
+                          </div>
+                          <p className="font-mono text-xs text-[#555555]">
+                            Skills: {app.skills.join(', ')} • Skill Check:{' '}
+                            {app.verificationBreakdown?.skillAssessment?.score || 0}% • Resume:{' '}
+                            {app.resume?.fileName || 'Attached'}
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="teacher"
+                          size="sm"
+                          onClick={() => {
+                            setEvalApplicant(app);
+                            setEvalNotes(`Clear teaching demonstration and verified readiness in ${app.skills[0]}.`);
+                            setEvalScore(90);
+                          }}
+                        >
+                          Evaluate Applicant
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              )}
+
+              {/* Reciprocal Skill Exchange Requests */}
+              {skillExchanges.length > 0 && (
+                <Card accent="teacher" className="space-y-3">
+                  <h2 className="font-anton text-2xl uppercase text-[#111111] flex items-center gap-2">
+                    <ArrowLeftRight className="w-5 h-5 text-[#8655FF]" />
+                    SKILL EXCHANGE PROPOSALS ({skillExchanges.length})
+                  </h2>
+                  <div className="space-y-2.5">
+                    {skillExchanges.map((sx) => {
+                      const isIncoming = sx.toUserId === user.id;
+                      return (
+                        <div key={sx.id} className="p-3.5 bg-[#F7F7F7] border border-[#111111] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono text-xs font-bold uppercase text-[#111111]">
+                                {isIncoming ? sx.fromUserName : sx.toUserName}: {sx.offeredSkill} ↔ {sx.requestedSkill}
+                              </span>
+                              <StatusPill status={sx.status} />
+                            </div>
+                            <p className="font-mono text-[11px] text-[#666666]">{sx.proposedSchedule} • Online</p>
+                            {sx.message && <p className="font-sans text-xs text-[#333333]">{sx.message}</p>}
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {isIncoming && sx.status === 'Requested' && (
+                              <>
+                                <Button
+                                  type="button"
+                                  variant="teacher"
+                                  size="sm"
+                                  onClick={() => {
+                                    storageService.updateSkillExchangeStatus(sx.id, 'Accepted');
+                                    showToast('Skill exchange accepted!', 'success');
+                                    loadData();
+                                  }}
+                                >
+                                  Accept Swap
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="danger"
+                                  size="sm"
+                                  onClick={() => {
+                                    storageService.updateSkillExchangeStatus(sx.id, 'Declined');
+                                    showToast('Skill exchange declined', 'info');
+                                    loadData();
+                                  }}
+                                >
+                                  Decline
+                                </Button>
+                              </>
+                            )}
+                            {sx.status === 'Accepted' && (
+                              <Button
+                                type="button"
+                                variant="learner"
+                                size="sm"
+                                onClick={() => {
+                                  storageService.updateSkillExchangeStatus(sx.id, 'Completed');
+                                  showToast('Skill exchange completed!', 'success');
+                                  loadData();
+                                }}
+                              >
+                                Complete Swap
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </Card>
+              )}
 
               {/* Reviews Read-Only Card */}
               <Card className="space-y-4">
@@ -644,6 +816,8 @@ export const TeacherDashboard: React.FC = () => {
                   </div>
                 )}
               </Card>
+                </div>
+              )}
             </div>
           )}
 
@@ -797,10 +971,127 @@ export const TeacherDashboard: React.FC = () => {
                     </div>
                   </div>
 
+                  {/* Skill Exchange Settings */}
+                  <div className="p-4 bg-[#F7F7F7] border border-[#E5E5E5] space-y-2.5">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={editOpenExchange}
+                        onChange={(e) => setEditOpenExchange(e.target.checked)}
+                        className="w-4 h-4 accent-[#8655FF]"
+                      />
+                      <span className="font-mono text-xs font-bold uppercase text-[#111111]">
+                        Open to Reciprocal 1-on-1 Skill Exchange
+                      </span>
+                    </label>
+                    {editOpenExchange && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {ALL_SKILLS_LIST.filter((s) => !tp.skills.includes(s)).map((sk) => {
+                          const picked = editExchangeDesired.includes(sk);
+                          return (
+                            <button
+                              key={sk}
+                              type="button"
+                              onClick={() =>
+                                setEditExchangeDesired((p) => (p.includes(sk) ? p.filter((x) => x !== sk) : [...p, sk]))
+                              }
+                              className={`px-2.5 py-1 border font-mono text-[11px] font-bold uppercase ${
+                                picked ? 'bg-[#D7FF38] text-[#111111] border-[#111111]' : 'bg-[#FFFFFF] text-[#555555] border-[#E5E5E5]'
+                              }`}
+                            >
+                              {picked ? '✓ ' : '+ '}
+                              {sk}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
                   <Button type="submit" variant="teacher">
                     Save Teaching Profile
                   </Button>
                 </form>
+              </Card>
+
+              {/* 4-Pillar Verification Breakdown */}
+              <Card accent="mustard" className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] pb-3">
+                  <div>
+                    <h3 className="font-anton text-2xl uppercase text-[#111111]">VERIFICATION BREAKDOWN</h3>
+                    <p className="font-sans text-xs text-[#555555]">
+                      Identity KYC, resume &amp; certificates, skill assessment, and category demo evaluation determine your verified status.
+                    </p>
+                  </div>
+                  <StatusPill status={tp.verificationStatus} size="md" />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
+                  <div className="p-3 bg-[#F7F7F7] border border-[#E5E5E5] space-y-1">
+                    <span className="text-[#666666] block">1. IDENTITY KYC (DEMO)</span>
+                    <StatusPill status={user.kycStatus} />
+                  </div>
+                  <div className="p-3 bg-[#F7F7F7] border border-[#E5E5E5] space-y-1">
+                    <span className="text-[#666666] block">2. QUALIFICATIONS &amp; CV</span>
+                    <StatusPill status={tp.verificationBreakdown?.qualifications || 'Pending Review'} />
+                    {tp.resume && (
+                      <span className="block text-[11px] text-[#111111] truncate pt-0.5">
+                        <FileText className="w-3 h-3 inline mr-1 text-[#8655FF]" />
+                        {tp.resume.fileName}
+                      </span>
+                    )}
+                  </div>
+                  <div className="p-3 bg-[#F7F7F7] border border-[#E5E5E5] space-y-1">
+                    <span className="text-[#666666] block">3. SKILL ASSESSMENT</span>
+                    <StatusPill
+                      status={
+                        tp.verificationBreakdown?.skillAssessment?.status === 'Passed'
+                          ? `Passed (${tp.verificationBreakdown.skillAssessment.score}%)`
+                          : 'Not Taken'
+                      }
+                    />
+                  </div>
+                  <div className="p-3 bg-[#F7F7F7] border border-[#E5E5E5] space-y-1">
+                    <span className="text-[#666666] block">4. DEMO EVALUATION</span>
+                    <StatusPill status={tp.verificationBreakdown?.demoEvaluation?.status || 'Pending Evaluation'} />
+                  </div>
+                </div>
+
+                {tp.verificationBreakdown?.isNewSkillCategory && tp.verificationStatus !== 'Verified' && (
+                  <div className="p-3 bg-[#D7FF38]/40 border border-[#111111] font-mono text-xs text-[#111111]">
+                    <strong>New Skill Category Pending:</strong> First-time teachers in{' '}
+                    {tp.verificationBreakdown.newSkillNames?.join(', ')} remain Pending until specialist evaluation is completed. AI upload screening alone does not grant verification.
+                  </div>
+                )}
+
+                {/* Simulated Specialist Evaluation trigger strictly for Demo testing of Pending New-Category Teacher */}
+                {tp.verificationBreakdown?.isNewSkillCategory && tp.verificationStatus !== 'Verified' && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <span className="font-mono text-[11px] text-[#666666]">
+                      Demo Admin Tool — test specialist completion for new skill category:
+                    </span>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        storageService.submitVerificationEvaluation({
+                          applicantUserId: user.id,
+                          evaluatorName: 'SkillSync Specialist Panel (Demo)',
+                          evaluatorCategory: tp.skills[0] || 'General',
+                          decision: 'Passed',
+                          score: 90,
+                          notes: 'Demo specialist evaluation completed for new category.',
+                        });
+                        refreshUser();
+                        loadData();
+                        showToast('Specialist evaluation approved (Demo)', 'success');
+                      }}
+                    >
+                      Simulate Specialist Evaluation Pass
+                    </Button>
+                  </div>
+                )}
               </Card>
 
               {/* Certificate Manager */}
@@ -885,19 +1176,34 @@ export const TeacherDashboard: React.FC = () => {
             </div>
           )}
 
-          {/* ======================== MY CLASSES (DEMOS) ======================== */}
+          {/* ======================== MY CLASSES & DEMOS ======================== */}
           {section === 'classes' && (
             <div className="space-y-5">
-              <h2 className="font-anton text-3xl uppercase text-[#111111]">MY CLASSES &amp; DEMO REQUESTS</h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-anton text-3xl uppercase text-[#111111]">SCHEDULE &amp; DEMO REQUESTS</h2>
+                <Tabs
+                  roleTheme="teacher"
+                  activeTab={scheduleSubTab}
+                  onChange={(id) => setScheduleSubTab(id as any)}
+                  tabs={[
+                    { id: 'schedule', label: 'Class Bookings & Reschedules' },
+                    { id: 'demos', label: 'Free Demo Requests', count: demoRequests.length + upcomingDemos.length },
+                  ]}
+                />
+              </div>
 
+              {scheduleSubTab === 'schedule' ? (
+                <TeacherModulesPanel user={user} onRefresh={loadData} controlledView="schedule" />
+              ) : (
+                <>
               <Tabs
                 roleTheme="teacher"
                 activeTab={classTab}
                 onChange={(id) => setClassTab(id as any)}
                 tabs={[
                   { id: 'requests', label: 'Demo Requests', count: demoRequests.length },
-                  { id: 'upcoming', label: 'Upcoming Classes', count: upcomingDemos.length },
-                  { id: 'completed', label: 'Completed / History', count: completedDemos.length },
+                  { id: 'upcoming', label: 'Upcoming Demos', count: upcomingDemos.length },
+                  { id: 'completed', label: 'Completed Demos', count: completedDemos.length },
                 ]}
               />
 
@@ -1011,6 +1317,32 @@ export const TeacherDashboard: React.FC = () => {
                   </div>
                 );
               })()}
+                </>
+              )}
+            </div>
+          )}
+
+          {/* ======================== GROUP COHORTS ======================== */}
+          {section === 'groups' && (
+            <div className="space-y-5">
+              <h2 className="font-anton text-3xl uppercase text-[#111111]">GROUP COHORTS &amp; DYNAMIC TIERS</h2>
+              <TeacherModulesPanel user={user} onRefresh={loadData} controlledView="groups" />
+            </div>
+          )}
+
+          {/* ======================== AVAILABILITY & PRICING TIERS ======================== */}
+          {section === 'availability' && (
+            <div className="space-y-5">
+              <h2 className="font-anton text-3xl uppercase text-[#111111]">AVAILABILITY, BLOCKED DATES &amp; FEES</h2>
+              <TeacherModulesPanel user={user} onRefresh={loadData} controlledView="availability" />
+            </div>
+          )}
+
+          {/* ======================== POST-CLASS QUIZZES ======================== */}
+          {section === 'quizzes' && (
+            <div className="space-y-5">
+              <h2 className="font-anton text-3xl uppercase text-[#111111]">POST-CLASS QUIZZES &amp; GRADING</h2>
+              <TeacherModulesPanel user={user} onRefresh={loadData} controlledView="quizzes" />
             </div>
           )}
 
@@ -1071,21 +1403,35 @@ export const TeacherDashboard: React.FC = () => {
             </div>
           )}
 
-          {/* ======================== MY STUDENTS (PRIVACY SAFE) ======================== */}
+          {/* ======================== MY STUDENTS & PROGRESS ======================== */}
           {section === 'students' && (
             <div className="space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <h2 className="font-anton text-3xl uppercase text-[#111111]">MY STUDENTS</h2>
-                <div className="relative w-full sm:w-64">
-                  <Search className="w-4 h-4 text-[#8655FF] absolute left-3 top-3" />
-                  <input
-                    type="text"
-                    value={studentSearch}
-                    onChange={(e) => setStudentSearch(e.target.value)}
-                    placeholder="SEARCH STUDENT OR SKILL..."
-                    className="w-full pl-9 pr-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs uppercase outline-none"
-                  />
-                </div>
+                <h2 className="font-anton text-3xl uppercase text-[#111111]">MY STUDENTS &amp; PROGRESS</h2>
+                <Tabs
+                  roleTheme="teacher"
+                  activeTab={studentsSubTab}
+                  onChange={(id) => setStudentsSubTab(id as any)}
+                  tabs={[
+                    { id: 'plans', label: 'Monthly Students', count: subs.length },
+                    { id: 'progress', label: 'Per-Learner Performance Logs' },
+                  ]}
+                />
+              </div>
+
+              {studentsSubTab === 'progress' ? (
+                <TeacherModulesPanel user={user} onRefresh={loadData} controlledView="progress" />
+              ) : (
+                <>
+              <div className="relative w-full sm:w-64">
+                <Search className="w-4 h-4 text-[#8655FF] absolute left-3 top-3" />
+                <input
+                  type="text"
+                  value={studentSearch}
+                  onChange={(e) => setStudentSearch(e.target.value)}
+                  placeholder="SEARCH STUDENT OR SKILL..."
+                  className="w-full pl-9 pr-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs uppercase outline-none"
+                />
               </div>
 
               {filteredStudents.length === 0 ? (
@@ -1139,6 +1485,8 @@ export const TeacherDashboard: React.FC = () => {
                     );
                   })}
                 </div>
+              )}
+                </>
               )}
             </div>
           )}
@@ -1477,6 +1825,16 @@ export const TeacherDashboard: React.FC = () => {
                 className="w-full px-3 py-2 bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-sm outline-none"
               />
             </FormField>
+            <FormField label="Session Topic Covered (Logs to History)" htmlFor="sp-topic">
+              <input
+                id="sp-topic"
+                type="text"
+                value={progTopic}
+                onChange={(e) => setProgTopic(e.target.value)}
+                placeholder={`e.g. ${progressSub.skill} practice drill`}
+                className="w-full px-3 py-2 bg-[#F7F7F7] border border-[#111111] rounded-none text-sm outline-none"
+              />
+            </FormField>
             <FormField label="Progress Note" htmlFor="sp-note">
               <textarea
                 id="sp-note"
@@ -1495,13 +1853,100 @@ export const TeacherDashboard: React.FC = () => {
                 variant="teacher"
                 size="sm"
                 onClick={() => {
-                  storageService.updateStudentProgress(progressSub.id, progAttended, progNote);
+                  storageService.updateStudentProgress(progressSub.id, progAttended, progNote, progTopic, 'teacher');
                   setProgressSub(null);
+                  setProgTopic('');
                   showToast('Progress updated', 'success');
                   loadData();
                 }}
               >
                 Save Progress
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Category Peer Demo Evaluation Modal */}
+      <Modal
+        isOpen={Boolean(evalApplicant)}
+        onClose={() => setEvalApplicant(null)}
+        title={`Evaluate Applicant: ${evalApplicant?.user.fullName || ''}`}
+        maxWidth="md"
+      >
+        {evalApplicant && (
+          <div className="space-y-4">
+            <div className="p-3.5 bg-[#F7F7F7] border border-[#111111] font-mono text-xs space-y-1">
+              <p><strong>Applicant:</strong> {evalApplicant.user.fullName}</p>
+              <p><strong>Skills:</strong> {evalApplicant.skills.join(', ')}</p>
+              <p><strong>KYC:</strong> {evalApplicant.kycStatus} • <strong>Skill Score:</strong> {evalApplicant.verificationBreakdown?.skillAssessment?.score || 0}%</p>
+              <p><strong>Certificates:</strong> {evalApplicant.certificates.map((c) => `${c.name} (${c.status})`).join(', ') || 'None'}</p>
+            </div>
+
+            <FormField label="Demo Teaching Score (%)" htmlFor="ev-score">
+              <input
+                id="ev-score"
+                type="number"
+                min={0}
+                max={100}
+                value={evalScore}
+                onChange={(e) => setEvalScore(Number(e.target.value))}
+                className="w-full px-3 py-2 bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-sm outline-none"
+              />
+            </FormField>
+
+            <FormField label="Evaluation Feedback Notes" htmlFor="ev-notes">
+              <textarea
+                id="ev-notes"
+                rows={3}
+                value={evalNotes}
+                onChange={(e) => setEvalNotes(e.target.value)}
+                className="w-full p-3 bg-[#F7F7F7] border border-[#111111] rounded-none text-sm outline-none"
+              />
+            </FormField>
+
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                onClick={() => {
+                  storageService.submitVerificationEvaluation({
+                    applicantUserId: evalApplicant.userId,
+                    evaluatorId: user.id,
+                    evaluatorName: user.fullName,
+                    evaluatorCategory: tp.skills[0] || 'Category Reviewer',
+                    decision: 'Needs Improvement',
+                    score: Math.min(69, evalScore),
+                    notes: evalNotes,
+                  });
+                  setEvalApplicant(null);
+                  showToast('Evaluation feedback sent to applicant', 'info');
+                  loadData();
+                }}
+              >
+                Request Improvement
+              </Button>
+              <Button
+                type="button"
+                variant="teacher"
+                size="sm"
+                onClick={() => {
+                  storageService.submitVerificationEvaluation({
+                    applicantUserId: evalApplicant.userId,
+                    evaluatorId: user.id,
+                    evaluatorName: user.fullName,
+                    evaluatorCategory: tp.skills[0] || 'Category Reviewer',
+                    decision: 'Passed',
+                    score: Math.max(70, evalScore),
+                    notes: evalNotes,
+                  });
+                  setEvalApplicant(null);
+                  showToast('Applicant approved and marked Verified!', 'success');
+                  loadData();
+                }}
+              >
+                Approve Demo &amp; Verify
               </Button>
             </div>
           </div>

@@ -16,6 +16,9 @@ import {
   Edit2,
   Trash2,
   AlertCircle,
+  ArrowLeftRight,
+  FileText,
+  Info,
 } from 'lucide-react';
 import storageService from '../services/storageService.js';
 import { useAuth } from '../context/AuthContext.js';
@@ -27,6 +30,7 @@ import { Card } from '../components/common/Card.js';
 import { Button } from '../components/common/Button.js';
 import { Modal } from '../components/common/Modal.js';
 import { DemoBookingModal } from '../components/course/DemoBookingModal.js';
+import { FlexibleBookingModal } from '../components/scheduling/FlexibleBookingModal.js';
 
 export const TeacherProfilePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -40,6 +44,13 @@ export const TeacherProfilePage: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   const [showDemoModal, setShowDemoModal] = useState(false);
+  const [showFlexibleModal, setShowFlexibleModal] = useState(false);
+  const [flexibleDefaultTab, setFlexibleDefaultTab] = useState<'individual' | 'group'>('individual');
+  const [showExchangeModal, setShowExchangeModal] = useState(false);
+  const [exchangeOfferedSkill, setExchangeOfferedSkill] = useState('');
+  const [exchangeRequestedSkill, setExchangeRequestedSkill] = useState('');
+  const [exchangeSchedule, setExchangeSchedule] = useState('Saturday 05:00 PM IST');
+  const [exchangeMessage, setExchangeMessage] = useState('');
   const [lightboxItem, setLightboxItem] = useState<PortfolioItem | null>(null);
 
   // Review state
@@ -332,6 +343,39 @@ export const TeacherProfilePage: React.FC = () => {
                 <Button
                   type="button"
                   variant="secondary"
+                  className="w-full"
+                  onClick={() => {
+                    if (!user) {
+                      navigate('/login');
+                      return;
+                    }
+                    setFlexibleDefaultTab('individual');
+                    setShowFlexibleModal(true);
+                  }}
+                  icon={<Clock className="w-4 h-4" />}
+                >
+                  FLEXIBLE 1-ON-1 SCHEDULE
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="w-full"
+                  onClick={() => {
+                    if (!user) {
+                      navigate('/login');
+                      return;
+                    }
+                    setFlexibleDefaultTab('group');
+                    setShowFlexibleModal(true);
+                  }}
+                >
+                  GROUP COHORTS & TIERS
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="secondary"
                   size="sm"
                   className="w-full"
                   disabled={user?.id === teacher.userId}
@@ -340,6 +384,33 @@ export const TeacherProfilePage: React.FC = () => {
                 >
                   {isFollowing ? 'Following' : 'Follow'} ({teacher.followersCount})
                 </Button>
+
+                {teacher.openToSkillExchange && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="w-full"
+                    disabled={user?.id === teacher.userId}
+                    onClick={() => {
+                      if (!user) {
+                        navigate('/login');
+                        return;
+                      }
+                      if (!user.teacherProfile) {
+                        showToast('Activate your Teacher profile to propose a 1-on-1 Skill Exchange', 'info');
+                        navigate('/register/teacher');
+                        return;
+                      }
+                      setExchangeOfferedSkill(user.teacherProfile.skills[0] || '');
+                      setExchangeRequestedSkill(teacher.skills[0] || '');
+                      setShowExchangeModal(true);
+                    }}
+                    icon={<ArrowLeftRight className="w-4 h-4 text-[#8655FF]" />}
+                  >
+                    Propose Skill Exchange
+                  </Button>
+                )}
               </div>
             </div>
           </div>
@@ -377,12 +448,68 @@ export const TeacherProfilePage: React.FC = () => {
                       <p className="font-mono text-xs text-[#666666] mt-0.5">
                         {cert.issuingOrganization} • {cert.type}
                       </p>
+                      {cert.status === 'Rejected' && cert.rejectionReason && (
+                        <p className="font-mono text-[11px] font-bold text-[#111111] bg-[#D7FF38] border border-[#111111] px-2 py-0.5 mt-1 inline-block">
+                          Rejected: {cert.rejectionReason}
+                        </p>
+                      )}
                     </div>
                     <StatusPill status={cert.status} />
                   </div>
                 ))}
               </div>
             )}
+
+            {/* Trust & 4-Pillar Verification Breakdown */}
+            <div className="pt-4 border-t border-[#E5E5E5] space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-bold uppercase text-[#111111] flex items-center gap-1.5">
+                  <Info className="w-4 h-4 text-[#8655FF]" />
+                  VERIFICATION &amp; TRUST BREAKDOWN
+                </span>
+                <StatusPill status={teacher.verificationStatus} />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 text-xs font-mono">
+                <div className="p-2.5 bg-[#F7F7F7] border border-[#E5E5E5] flex items-center justify-between gap-2">
+                  <span className="text-[#555555]">KYC IDENTITY</span>
+                  <StatusPill status={teacher.kycStatus} />
+                </div>
+                <div className="p-2.5 bg-[#F7F7F7] border border-[#E5E5E5] flex items-center justify-between gap-2">
+                  <span className="text-[#555555]">SKILL CHECK</span>
+                  <StatusPill
+                    status={
+                      teacher.verificationBreakdown?.skillAssessment?.status === 'Passed'
+                        ? `Passed (${teacher.verificationBreakdown.skillAssessment.score}%)`
+                        : teacher.verificationBreakdown?.skillAssessment?.status || 'Pending'
+                    }
+                  />
+                </div>
+                <div className="p-2.5 bg-[#F7F7F7] border border-[#E5E5E5] flex items-center justify-between gap-2">
+                  <span className="text-[#555555]">DEMO EVAL</span>
+                  <StatusPill
+                    status={teacher.verificationBreakdown?.demoEvaluation?.status || 'Pending Evaluation'}
+                  />
+                </div>
+                <div className="p-2.5 bg-[#F7F7F7] border border-[#E5E5E5] flex items-center justify-between gap-2">
+                  <span className="text-[#555555]">RESUME / CV</span>
+                  <span className="inline-flex items-center gap-1 font-bold text-[#111111] truncate">
+                    <FileText className="w-3.5 h-3.5 text-[#8655FF] shrink-0" />
+                    <span className="truncate">{teacher.resume ? teacher.resume.fileName : 'Not uploaded'}</span>
+                  </span>
+                </div>
+              </div>
+
+              {teacher.verificationBreakdown?.demoEvaluation?.notes && (
+                <p className="font-sans text-xs text-[#555555] bg-[#F7F7F7] border border-[#E5E5E5] p-2.5">
+                  <strong>Evaluation note:</strong> {teacher.verificationBreakdown.demoEvaluation.notes}
+                </p>
+              )}
+
+              <p className="font-mono text-[11px] text-[#666666] leading-relaxed">
+                Verified badge requires simulated KYC, document review, skill assessment, and category demo evaluation. Preliminary AI screening never guarantees document authenticity; new skill categories stay Pending until specialist review.
+              </p>
+            </div>
           </Card>
 
           <Card className="space-y-4">
@@ -696,6 +823,120 @@ export const TeacherProfilePage: React.FC = () => {
         onClose={() => setShowDemoModal(false)}
         onSuccess={() => loadData()}
       />
+
+      {/* Flexible Class, Multi-Slot, Group Cohort & Waitlist Modal */}
+      <FlexibleBookingModal
+        teacher={teacher}
+        defaultTab={flexibleDefaultTab}
+        isOpen={showFlexibleModal}
+        onClose={() => setShowFlexibleModal(false)}
+        onSuccess={() => loadData()}
+      />
+
+      {/* Reciprocal Skill Exchange Proposal Modal */}
+      <Modal
+        isOpen={showExchangeModal}
+        onClose={() => setShowExchangeModal(false)}
+        title={`Propose 1-on-1 Skill Exchange with ${teacher.user.fullName}`}
+        maxWidth="md"
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!user) return;
+            try {
+              storageService.requestSkillExchange({
+                fromUserId: user.id,
+                toUserId: teacher.userId,
+                offeredSkill: exchangeOfferedSkill,
+                requestedSkill: exchangeRequestedSkill,
+                proposedSchedule: exchangeSchedule,
+                message: exchangeMessage,
+              });
+              setShowExchangeModal(false);
+              setExchangeMessage('');
+              showToast('Skill exchange proposal sent!', 'success');
+            } catch (err: any) {
+              showToast(err.message, 'error');
+            }
+          }}
+          className="space-y-4"
+        >
+          <p className="font-sans text-sm text-[#555555]">
+            Propose a two-way online skill swap where you teach one of your skills and learn one from{' '}
+            <strong>{teacher.user.fullName}</strong> without extra platform charges.
+          </p>
+
+          <div>
+            <label className="block font-mono text-xs font-bold uppercase text-[#111111] mb-1.5">
+              Skill You Offer to Teach
+            </label>
+            <select
+              value={exchangeOfferedSkill}
+              onChange={(e) => setExchangeOfferedSkill(e.target.value)}
+              className="w-full px-3 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs font-bold"
+            >
+              {(user?.teacherProfile?.skills || []).map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block font-mono text-xs font-bold uppercase text-[#111111] mb-1.5">
+              Skill You Want to Learn
+            </label>
+            <select
+              value={exchangeRequestedSkill}
+              onChange={(e) => setExchangeRequestedSkill(e.target.value)}
+              className="w-full px-3 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs font-bold"
+            >
+              {teacher.skills.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block font-mono text-xs font-bold uppercase text-[#111111] mb-1.5">
+              Proposed Online Schedule
+            </label>
+            <input
+              type="text"
+              required
+              value={exchangeSchedule}
+              onChange={(e) => setExchangeSchedule(e.target.value)}
+              className="w-full px-3 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs"
+            />
+          </div>
+
+          <div>
+            <label className="block font-mono text-xs font-bold uppercase text-[#111111] mb-1.5">
+              Note (Optional)
+            </label>
+            <textarea
+              rows={2}
+              value={exchangeMessage}
+              onChange={(e) => setExchangeMessage(e.target.value)}
+              placeholder="Share what you'd like to swap or practice together..."
+              className="w-full px-3 py-2 bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setShowExchangeModal(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="teacher" size="sm">
+              Send Skill Swap Proposal
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Portfolio Lightbox */}
       <Modal

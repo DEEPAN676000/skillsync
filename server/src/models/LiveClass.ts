@@ -22,6 +22,10 @@ export interface ILiveClass extends Document {
   meetingPassword?: string;
   status: 'scheduled' | 'live' | 'completed' | 'cancelled';
   cancellationReason?: string;
+  skillLevel?: 'Beginner' | 'Intermediate' | 'Advanced';
+  minParticipants?: number;
+  individualPrice?: number;
+  pricingTiers?: Array<{ participantsCount: number; pricePerLearner: number }>;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -108,6 +112,23 @@ const LiveClassSchema = new Schema<ILiveClass>(
     cancellationReason: {
       type: String,
       default: '',
+    },
+    skillLevel: {
+      type: String,
+      enum: ['Beginner', 'Intermediate', 'Advanced'],
+      default: 'Beginner',
+    },
+    minParticipants: {
+      type: Number,
+      default: 2,
+    },
+    individualPrice: {
+      type: Number,
+      default: 500,
+    },
+    pricingTiers: {
+      type: [Schema.Types.Mixed],
+      default: [],
     },
   },
   { timestamps: true }

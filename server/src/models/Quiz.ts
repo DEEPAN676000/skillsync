@@ -25,6 +25,13 @@ export interface IQuiz extends Document {
   passingScore: number;
   questions: IQuizQuestion[];
   attempts: IQuizAttempt[];
+  classBookingId?: string;
+  groupSessionId?: string;
+  assignedLearnerIds?: string[];
+  topicsCovered?: string[];
+  durationMinutes?: number;
+  deadline?: string;
+  allowRetake?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -71,6 +78,13 @@ const QuizSchema = new Schema<IQuiz>(
     },
     questions: [QuestionSchema],
     attempts: [AttemptSchema],
+    classBookingId: { type: String },
+    groupSessionId: { type: String },
+    assignedLearnerIds: [{ type: String }],
+    topicsCovered: [{ type: String }],
+    durationMinutes: { type: Number, default: 10 },
+    deadline: { type: String },
+    allowRetake: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

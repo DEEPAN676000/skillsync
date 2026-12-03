@@ -42,6 +42,7 @@ export const SubscribePage: React.FC = () => {
   const [checkoutStep, setCheckoutStep] = useState<number>(1);
   const [selectedSkill, setSelectedSkill] = useState<string>(searchParams.get('skill') || '');
   const [methodType, setMethodType] = useState<'UPI' | 'Debit Card' | 'Bank Account'>('UPI');
+  const [payAdvanceOnly, setPayAdvanceOnly] = useState(false);
   const [upiId, setUpiId] = useState('learner@okicici');
   const [demoCardInput, setDemoCardInput] = useState('4242 4242 4242 4242');
   const [selectedBank, setSelectedBank] = useState('HDFC Bank');
@@ -162,6 +163,7 @@ export const SubscribePage: React.FC = () => {
           methodType,
           maskedMethod,
           simulateFailure,
+          payAdvanceOnly,
         });
         setReceipt(res.payment);
         setCheckoutStep(4);
@@ -314,9 +316,38 @@ export const SubscribePage: React.FC = () => {
                     <span>HIDDEN CHARGES</span>
                     <strong>₹0</strong>
                   </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#888888]">CLASSES & DURATION</span>
+                    <strong>{teacher.packageClassesCount ?? 8} classes / {teacher.packageDurationDays ?? 30} days</strong>
+                  </div>
+                  <div className="p-2.5 bg-[#F7F7F7] border border-[#111111] space-y-1.5 my-2">
+                    <span className="block text-[10px] font-bold uppercase text-[#8655FF]">CONTINUITY PAYMENT OPTION (SIMULATED)</span>
+                    <label className="flex items-center gap-2 text-xs cursor-pointer">
+                      <input
+                        type="radio"
+                        checked={!payAdvanceOnly}
+                        onChange={() => setPayAdvanceOnly(false)}
+                      />
+                      Full Monthly Package: {formatCurrencyINR(teacher.monthlyFee)}
+                    </label>
+                    <label className="flex items-center gap-2 text-xs cursor-pointer">
+                      <input
+                        type="radio"
+                        checked={payAdvanceOnly}
+                        onChange={() => setPayAdvanceOnly(true)}
+                      />
+                      Reserve with Advance Fee: {formatCurrencyINR(teacher.advanceAmount ?? 300)} (Bal ₹{Math.max(0, teacher.monthlyFee - (teacher.advanceAmount ?? 300))})
+                    </label>
+                  </div>
                   <div className="flex justify-between pt-2 border-t border-[#E5E5E5] text-sm font-bold text-[#111111]">
                     <span>TOTAL DUE TODAY</span>
-                    <span>{formatCurrencyINR(teacher.monthlyFee)}</span>
+                    <span>
+                      {formatCurrencyINR(
+                        payAdvanceOnly
+                          ? Math.min(teacher.monthlyFee, teacher.advanceAmount ?? 300)
+                          : teacher.monthlyFee
+                      )}
+                    </span>
                   </div>
                   <div className="pt-2 border-t border-[#E5E5E5] text-[#888888] space-y-1">
                     <p>START DATE: {formatDateIST(startDate)}</p>

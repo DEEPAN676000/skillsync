@@ -35,8 +35,12 @@ export const TeachersDirectoryPage: React.FC = () => {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [locationFilter, setLocationFilter] = useState('');
   const [experienceFilter, setExperienceFilter] = useState('');
+  const [availabilityFilter, setAvailabilityFilter] = useState('');
   const [maxPrice, setMaxPrice] = useState<number>(3500);
   const [ratingFilter, setRatingFilter] = useState('');
+  const [onlyFreeDemo, setOnlyFreeDemo] = useState(false);
+  const [onlySkillExchange, setOnlySkillExchange] = useState(false);
+  const [onlyNewTeachers, setOnlyNewTeachers] = useState(false);
   const [sortBy, setSortBy] = useState('recommended');
 
   const [visibleCount, setVisibleCount] = useState(9);
@@ -99,35 +103,88 @@ export const TeachersDirectoryPage: React.FC = () => {
       list = list.filter((t) => t.rating >= minR);
     }
 
-    // Sort
+    if (availabilityFilter) {
+      list = list.filter((t) => {
+        if (availabilityFilter === 'WEEKDAYS') {
+          return t.availableDays.some((d) => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].includes(d));
+        }
+        if (availabilityFilter === 'WEEKENDS') {
+          return t.availableDays.some((d) => ['Saturday', 'Sunday'].includes(d));
+        }
+        return t.availableDays.includes(availabilityFilter);
+      });
+    }
+
+    if (onlyFreeDemo) {
+      list = list.filter((t) => t.hasFreeDemo);
+    }
+
+    if (onlySkillExchange) {
+      list = list.filter((t) => t.openToSkillExchange);
+    }
+
+    if (onlyNewTeachers) {
+      list = list.filter((t) => t.joinedRecently || t.numReviews === 0);
+    }
+
+    const learnerInterests = (user?.learnerProfile?.interests || []).map((i) => i.toLowerCase());
+
+    // Sort with personalization + fair discovery boost for new teachers
     list.sort((a, b) => {
       if (sortBy === 'rating') return b.rating - a.rating;
       if (sortBy === 'price_asc') return a.monthlyFee - b.monthlyFee;
       if (sortBy === 'price_desc') return b.monthlyFee - a.monthlyFee;
       if (sortBy === 'experience') return b.experienceYears - a.experienceYears;
-      // Recommended: verified first, then rating * reviews
-      const aScore = (a.verificationStatus === 'Verified' ? 100 : 0) + a.rating * 10;
-      const bScore = (b.verificationStatus === 'Verified' ? 100 : 0) + b.rating * 10;
+      if (sortBy === 'newest') {
+        return new Date(b.user.createdAt).getTime() - new Date(a.user.createdAt).getTime();
+      }
+      const aInterestBoost = a.skills.some((s) => learnerInterests.includes(s.toLowerCase())) ? 65 : 0;
+      const bInterestBoost = b.skills.some((s) => learnerInterests.includes(s.toLowerCase())) ? 65 : 0;
+      const aNewFairBoost = (a.joinedRecently || a.numReviews === 0) && a.verificationStatus !== 'Incomplete' ? 40 : 0;
+      const bNewFairBoost = (b.joinedRecently || b.numReviews === 0) && b.verificationStatus !== 'Incomplete' ? 40 : 0;
+      const aScore = (a.verificationStatus === 'Verified' ? 45 : 20) + a.rating * 10 + aInterestBoost + aNewFairBoost;
+      const bScore = (b.verificationStatus === 'Verified' ? 45 : 20) + b.rating * 10 + bInterestBoost + bNewFairBoost;
       return bScore - aScore;
     });
 
     return list;
-  }, [allTeachers, debouncedSearch, locationFilter, experienceFilter, maxPrice, ratingFilter, sortBy]);
+  }, [
+    allTeachers,
+    debouncedSearch,
+    locationFilter,
+    experienceFilter,
+    availabilityFilter,
+    maxPrice,
+    ratingFilter,
+    onlyFreeDemo,
+    onlySkillExchange,
+    onlyNewTeachers,
+    sortBy,
+    user,
+  ]);
 
   const appliedChips: Array<{ key: string; label: string; clear: () => void }> = [];
   if (debouncedSearch) appliedChips.push({ key: 'q', label: `Search: "${debouncedSearch}"`, clear: () => setSearchRaw('') });
   if (locationFilter) appliedChips.push({ key: 'loc', label: `Location: ${locationFilter}`, clear: () => setLocationFilter('') });
   if (experienceFilter) appliedChips.push({ key: 'exp', label: `Experience: ${experienceFilter} yrs`, clear: () => setExperienceFilter('') });
+  if (availabilityFilter) appliedChips.push({ key: 'avail', label: `Available: ${availabilityFilter}`, clear: () => setAvailabilityFilter('') });
   if (maxPrice < 3500) appliedChips.push({ key: 'price', label: `Up to ${formatCurrencyINR(maxPrice)}/mo`, clear: () => setMaxPrice(3500) });
   if (ratingFilter) appliedChips.push({ key: 'rating', label: `Rating: ${ratingFilter}+`, clear: () => setRatingFilter('') });
+  if (onlyFreeDemo) appliedChips.push({ key: 'demo', label: 'Free Demo Only', clear: () => setOnlyFreeDemo(false) });
+  if (onlySkillExchange) appliedChips.push({ key: 'swap', label: 'Skill Exchange Open', clear: () => setOnlySkillExchange(false) });
+  if (onlyNewTeachers) appliedChips.push({ key: 'new', label: 'New & Rising Teachers', clear: () => setOnlyNewTeachers(false) });
 
   const clearAllFilters = () => {
     setSearchRaw('');
     setDebouncedSearch('');
     setLocationFilter('');
     setExperienceFilter('');
+    setAvailabilityFilter('');
     setMaxPrice(3500);
     setRatingFilter('');
+    setOnlyFreeDemo(false);
+    setOnlySkillExchange(false);
+    setOnlyNewTeachers(false);
     setSortBy('recommended');
     setVisibleCount(9);
   };
@@ -151,89 +208,142 @@ export const TeachersDirectoryPage: React.FC = () => {
   const visibleTeachers = filteredTeachers.slice(0, visibleCount);
 
   const FilterControls = () => (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-      <div>
-        <label htmlFor="f-loc" className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#555555] mb-2">
-          LOCATION
-        </label>
-        <select
-          id="f-loc"
-          value={locationFilter}
-          onChange={(e) => setLocationFilter(e.target.value)}
-          className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#E5E5E5] focus:border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] outline-none"
-        >
-          <option value="">ALL LOCATIONS</option>
-          {INDIAN_LOCATIONS.map((loc) => (
-            <option key={loc} value={loc}>
-              {loc}
-            </option>
-          ))}
-        </select>
-      </div>
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div>
+          <label htmlFor="f-loc" className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#555555] mb-2">
+            LOCATION
+          </label>
+          <select
+            id="f-loc"
+            value={locationFilter}
+            onChange={(e) => setLocationFilter(e.target.value)}
+            className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#E5E5E5] focus:border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] outline-none"
+          >
+            <option value="">ALL LOCATIONS</option>
+            {INDIAN_LOCATIONS.map((loc) => (
+              <option key={loc} value={loc}>
+                {loc}
+              </option>
+            ))}
+          </select>
+        </div>
 
-      <div>
-        <label htmlFor="f-exp" className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#555555] mb-2">
-          EXPERIENCE
-        </label>
-        <select
-          id="f-exp"
-          value={experienceFilter}
-          onChange={(e) => setExperienceFilter(e.target.value)}
-          className="w-full px-3 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#E5E5E5] focus:border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] outline-none"
-        >
-          <option value="">ANY EXPERIENCE</option>
-          <option value="0-2">0–2 YEARS</option>
-          <option value="3-5">3–5 YEARS</option>
-          <option value="6-10">6–10 YEARS</option>
-          <option value="10+">10+ YEARS</option>
-        </select>
-      </div>
+        <div>
+          <label htmlFor="f-avail" className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#555555] mb-2">
+            AVAILABILITY
+          </label>
+          <select
+            id="f-avail"
+            value={availabilityFilter}
+            onChange={(e) => setAvailabilityFilter(e.target.value)}
+            className="w-full px-3 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#E5E5E5] focus:border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] outline-none"
+          >
+            <option value="">ANY DAY</option>
+            <option value="WEEKDAYS">WEEKDAYS (MON–FRI)</option>
+            <option value="WEEKENDS">WEEKENDS (SAT–SUN)</option>
+            <option value="Monday">MONDAY</option>
+            <option value="Tuesday">TUESDAY</option>
+            <option value="Wednesday">WEDNESDAY</option>
+            <option value="Thursday">THURSDAY</option>
+            <option value="Friday">FRIDAY</option>
+            <option value="Saturday">SATURDAY</option>
+            <option value="Sunday">SUNDAY</option>
+          </select>
+        </div>
 
-      <div>
-        <label htmlFor="f-rate" className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#555555] mb-2">
-          RATING
-        </label>
-        <select
-          id="f-rate"
-          value={ratingFilter}
-          onChange={(e) => setRatingFilter(e.target.value)}
-          className="w-full px-3 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#E5E5E5] focus:border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] outline-none"
-        >
-          <option value="">ANY RATING</option>
-          <option value="4">4+ STARS</option>
-          <option value="3">3+ STARS</option>
-        </select>
-      </div>
+        <div>
+          <label htmlFor="f-exp" className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#555555] mb-2">
+            EXPERIENCE
+          </label>
+          <select
+            id="f-exp"
+            value={experienceFilter}
+            onChange={(e) => setExperienceFilter(e.target.value)}
+            className="w-full px-3 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#E5E5E5] focus:border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] outline-none"
+          >
+            <option value="">ANY EXPERIENCE</option>
+            <option value="0-2">0–2 YEARS</option>
+            <option value="3-5">3–5 YEARS</option>
+            <option value="6-10">6–10 YEARS</option>
+            <option value="10+">10+ YEARS</option>
+          </select>
+        </div>
 
-      <div>
-        <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#555555] mb-2">
-          TEACHING MODE
-        </span>
-        <div className="w-full px-3 py-2.5 min-h-[44px] bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] flex items-center justify-between uppercase">
-          <span className="inline-flex items-center gap-1.5">
-            <Video className="w-4 h-4 text-[#111111]" />
-            <span>ONLINE</span>
+        <div>
+          <label htmlFor="f-rate" className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#555555] mb-2">
+            RATING
+          </label>
+          <select
+            id="f-rate"
+            value={ratingFilter}
+            onChange={(e) => setRatingFilter(e.target.value)}
+            className="w-full px-3 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#E5E5E5] focus:border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] outline-none"
+          >
+            <option value="">ANY RATING</option>
+            <option value="4">4+ STARS</option>
+            <option value="3">3+ STARS</option>
+          </select>
+        </div>
+
+        <div>
+          <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#555555] mb-2">
+            TEACHING MODE
           </span>
-          <CheckCircle2 className="w-4 h-4 text-[#111111]" />
+          <div className="w-full px-3 py-2.5 min-h-[44px] bg-[#D7FF38] border border-[#111111] rounded-none font-mono text-xs font-bold text-[#111111] flex items-center justify-between uppercase">
+            <span className="inline-flex items-center gap-1.5">
+              <Video className="w-4 h-4 text-[#111111]" />
+              <span>ONLINE</span>
+            </span>
+            <CheckCircle2 className="w-4 h-4 text-[#111111]" />
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="f-price" className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#555555] mb-2">
+            MAX FEE: {maxPrice >= 3500 ? 'ANY' : `${formatCurrencyINR(maxPrice)}/MO`}
+          </label>
+          <div className="pt-3 px-1">
+            <input
+              id="f-price"
+              type="range"
+              min={800}
+              max={3500}
+              step={200}
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(Number(e.target.value))}
+              className="w-full accent-[#8655FF]"
+            />
+          </div>
         </div>
       </div>
 
-      <div>
-        <label htmlFor="f-price" className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#555555] mb-2">
-          MAX FEE: {maxPrice >= 3500 ? 'ANY' : `${formatCurrencyINR(maxPrice)}/MO`}
-        </label>
-        <div className="pt-3 px-1">
-          <input
-            id="f-price"
-            type="range"
-            min={800}
-            max={3500}
-            step={200}
-            value={maxPrice}
-            onChange={(e) => setMaxPrice(Number(e.target.value))}
-            className="w-full accent-[#8655FF]"
-          />
-        </div>
+      {/* Quick Feature Pills: Free Demo, Skill Exchange, Fair New Teacher Spotlight */}
+      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E5E5E5]">
+        <button
+          type="button"
+          onClick={() => setOnlyFreeDemo((v) => !v)}
+          className={`px-3 py-1.5 border font-mono text-[11px] font-bold uppercase transition ${onlyFreeDemo ? 'bg-[#111111] text-[#D7FF38] border-[#111111]' : 'bg-[#F7F7F7] text-[#111111] border-[#E5E5E5] hover:border-[#111111]'
+            }`}
+        >
+          FREE DEMO ONLY
+        </button>
+        <button
+          type="button"
+          onClick={() => setOnlySkillExchange((v) => !v)}
+          className={`px-3 py-1.5 border font-mono text-[11px] font-bold uppercase transition ${onlySkillExchange ? 'bg-[#8655FF] text-[#FFFFFF] border-[#111111]' : 'bg-[#F7F7F7] text-[#111111] border-[#E5E5E5] hover:border-[#111111]'
+            }`}
+        >
+          SKILL EXCHANGE OPEN
+        </button>
+        <button
+          type="button"
+          onClick={() => setOnlyNewTeachers((v) => !v)}
+          className={`px-3 py-1.5 border font-mono text-[11px] font-bold uppercase transition ${onlyNewTeachers ? 'bg-[#D7FF38] text-[#111111] border-[#111111]' : 'bg-[#F7F7F7] text-[#111111] border-[#E5E5E5] hover:border-[#111111]'
+            }`}
+        >
+          NEW &amp; RISING TEACHERS
+        </button>
       </div>
     </div>
   );
@@ -309,6 +419,7 @@ export const TeachersDirectoryPage: React.FC = () => {
                 className="px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-xs font-bold uppercase text-[#111111] outline-none"
               >
                 <option value="recommended">SORT: RECOMMENDED</option>
+                <option value="newest">SORT: NEWEST TEACHERS</option>
                 <option value="rating">SORT: HIGHEST RATING</option>
                 <option value="price_asc">SORT: PRICE LOW TO HIGH</option>
                 <option value="price_desc">SORT: PRICE HIGH TO LOW</option>
@@ -437,12 +548,12 @@ export const TeachersDirectoryPage: React.FC = () => {
                         </div>
                       </div>
 
-                      {/* Badges: Demo Availability & Online */}
+                      {/* Badges: Demo Availability, Online, New Teacher, Skill Exchange */}
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
                           className={`px-2.5 py-0.5 rounded-none border font-mono text-[11px] font-bold uppercase tracking-wider ${teacher.hasFreeDemo
-                              ? 'bg-[#F7F7F7] text-[#111111] border-[#111111]'
-                              : 'bg-[#F7F7F7] text-[#666666] border-[#E5E5E5]'
+                            ? 'bg-[#F7F7F7] text-[#111111] border-[#111111]'
+                            : 'bg-[#F7F7F7] text-[#666666] border-[#E5E5E5]'
                             }`}
                         >
                           {teacher.hasFreeDemo ? 'FREE DEMO AVAILABLE' : 'DIRECT SUBSCRIPTION'}
@@ -451,6 +562,16 @@ export const TeachersDirectoryPage: React.FC = () => {
                           <Video className="w-3 h-3" />
                           ONLINE
                         </span>
+                        {(teacher.joinedRecently || teacher.numReviews === 0) && (
+                          <span className="px-2 py-0.5 rounded-none bg-[#D7FF38] border border-[#111111] font-mono text-[10px] font-bold uppercase text-[#111111]">
+                            NEW TEACHER
+                          </span>
+                        )}
+                        {teacher.openToSkillExchange && (
+                          <span className="px-2 py-0.5 rounded-none bg-[#8655FF] border border-[#111111] font-mono text-[10px] font-bold uppercase text-[#FFFFFF]">
+                            SKILL SWAP
+                          </span>
+                        )}
                         {teacher.verificationStatus !== 'Verified' && (
                           <StatusPill status={teacher.verificationStatus} />
                         )}

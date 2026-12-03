@@ -94,6 +94,16 @@ export interface ITeacherProfile extends Document {
   featured: boolean;
   totalEarnings: number;
   totalStudentsCount: number;
+  availabilityConfig?: {
+    weekdaySlots: Array<{ id: string; startTime: string; endTime: string }>;
+    weekendSlots: Array<{ id: string; startTime: string; endTime: string }>;
+    unavailableDates: string[];
+    rescheduleDeadlineHours: number;
+    cancellationDeadlineHours: number;
+  };
+  advanceAmount?: number;
+  packageClassesCount?: number;
+  defaultGroupPricingTiers?: Array<{ participantsCount: number; pricePerLearner: number }>;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -289,6 +299,22 @@ const TeacherProfileSchema = new Schema<ITeacherProfile>(
     totalStudentsCount: {
       type: Number,
       default: 0,
+    },
+    availabilityConfig: {
+      type: Schema.Types.Mixed,
+      default: null,
+    },
+    advanceAmount: {
+      type: Number,
+      default: 300,
+    },
+    packageClassesCount: {
+      type: Number,
+      default: 8,
+    },
+    defaultGroupPricingTiers: {
+      type: [Schema.Types.Mixed],
+      default: [],
     },
   },
   { timestamps: true }

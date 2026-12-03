@@ -21,6 +21,11 @@ class LocalStore {
   public notifications: any[] = [];
   public reports: any[] = [];
   public demoBookings: any[] = [];
+  public classBookings: any[] = [];
+  public groupClasses: any[] = [];
+  public waitlistEntries: any[] = [];
+  public studentProgress: any[] = [];
+  public postClassQuizzes: any[] = [];
 
   constructor() {
     this.seedDefaults();

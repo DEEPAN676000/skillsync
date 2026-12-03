@@ -11,6 +11,15 @@ import {
   SEED_LESSONS,
   SEED_LIVE_CLASSES,
   SEED_LIVE_SESSIONS,
+  SEED_SKILL_EXCHANGES,
+  SEED_CLASS_BOOKINGS,
+  SEED_GROUP_CLASSES,
+  SEED_WAITLIST_ENTRIES,
+  SEED_STUDENT_PROGRESS,
+  SEED_POST_CLASS_QUIZZES,
+  SEED_MODULE_NOTIFICATIONS,
+  SEED_MODULE_SUBSCRIPTION_EXTRAS,
+  applySeedModuleDefaultsToUsers,
 } from '../mockData/index.js';
 import {
   User,
@@ -33,7 +42,21 @@ import {
   Lesson,
   LiveClass,
   LiveSessionItem,
+  SkillExchangeRequest,
+  TeacherVerificationBreakdown,
+  TeacherAvailabilityConfig,
+  DynamicPricingTier,
+  ClassBooking,
+  GroupClassSession,
+  WaitlistEntry,
+  StudentProgressRecord,
+  PostClassQuiz,
+  PostClassQuizAttempt,
+  PostClassQuizQuestion,
+  SchedulingOption,
+  SkillLevel,
 } from '../types/index.js';
+import * as engine from './platformEngine.js';
 import {
   addOneMonth,
   formatCurrencyINR,
@@ -45,9 +68,9 @@ import {
 } from '../utils/formatters.js';
 import sessionMedia from './sessionMedia.js';
 
-const STORAGE_KEY = 'skillsync_app_v3';
+const STORAGE_KEY = 'skillsync_app_v5';
 const SESSION_KEY = 'skillsync_session_v2';
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 5;
 
 export interface SkillSyncDatabase {
   version: number;
@@ -63,6 +86,12 @@ export interface SkillSyncDatabase {
   lessons: Lesson[];
   liveClasses: LiveClass[];
   liveSessions: LiveSessionItem[];
+  skillExchanges: SkillExchangeRequest[];
+  classBookings: ClassBooking[];
+  groupClasses: GroupClassSession[];
+  waitlistEntries: WaitlistEntry[];
+  studentProgress: StudentProgressRecord[];
+  postClassQuizzes: PostClassQuiz[];
   payoutCounter: number;
 }
 
@@ -76,19 +105,25 @@ const cloneDefaultDb = (): SkillSyncDatabase =>
   JSON.parse(
     JSON.stringify({
       version: SCHEMA_VERSION,
-      users: SEED_USERS,
+      users: applySeedModuleDefaultsToUsers(SEED_USERS),
       categories: SEED_CATEGORIES,
       reels: SEED_REELS,
       reviews: SEED_REVIEWS,
       demoBookings: SEED_DEMO_BOOKINGS,
-      subscriptions: SEED_SUBSCRIPTIONS,
+      subscriptions: [...SEED_SUBSCRIPTIONS, ...SEED_MODULE_SUBSCRIPTION_EXTRAS],
       payments: SEED_SUBSCRIPTION_PAYMENTS,
-      notifications: SEED_NOTIFICATIONS,
+      notifications: [...SEED_MODULE_NOTIFICATIONS, ...SEED_NOTIFICATIONS],
       courses: SEED_COURSES,
       lessons: SEED_LESSONS,
       liveClasses: SEED_LIVE_CLASSES,
       liveSessions: SEED_LIVE_SESSIONS,
-      payoutCounter: 103,
+      skillExchanges: SEED_SKILL_EXCHANGES,
+      classBookings: SEED_CLASS_BOOKINGS,
+      groupClasses: SEED_GROUP_CLASSES,
+      waitlistEntries: SEED_WAITLIST_ENTRIES,
+      studentProgress: SEED_STUDENT_PROGRESS,
+      postClassQuizzes: SEED_POST_CLASS_QUIZZES,
+      payoutCounter: 108,
     })
   );
 
@@ -105,6 +140,7 @@ class StorageService {
   }
 
   private normalizeOnlineOnly(db: SkillSyncDatabase): SkillSyncDatabase {
+    db.users = applySeedModuleDefaultsToUsers(db.users || []);
     db.users.forEach((u) => {
       if (u.learnerProfile) {
         u.learnerProfile.mode = 'Online';
@@ -113,6 +149,11 @@ class StorageService {
         u.teacherProfile.mode = 'Online';
       }
     });
+    if (!Array.isArray(db.classBookings)) db.classBookings = [];
+    if (!Array.isArray(db.groupClasses)) db.groupClasses = [];
+    if (!Array.isArray(db.waitlistEntries)) db.waitlistEntries = [];
+    if (!Array.isArray(db.studentProgress)) db.studentProgress = [];
+    if (!Array.isArray(db.postClassQuizzes)) db.postClassQuizzes = [];
     if (Array.isArray(db.demoBookings)) {
       db.demoBookings.forEach((d) => {
         d.mode = 'Online';
@@ -420,9 +461,14 @@ class StorageService {
 
     const id = `usr_${Date.now()}`;
     const tpId = `tp_${id}`;
+    const coverage = this.analyzeSkillCategoryCoverage(payload.teacherProfileData.skills);
+    const breakdown = payload.teacherProfileData.verificationBreakdown;
+    const isNewCategoryPending = coverage.isNewSkillCategory && breakdown?.demoEvaluation?.status !== 'Passed';
     const hasVerifiedCert = payload.teacherProfileData.certificates.some((c) => c.status === 'Verified');
+    const assessmentOk = breakdown ? breakdown.skillAssessment?.status === 'Passed' : true;
+    const demoOk = breakdown ? breakdown.demoEvaluation?.status === 'Passed' : !isNewCategoryPending;
     const overallStatus =
-      payload.kycStatus === 'Verified' && hasVerifiedCert
+      !isNewCategoryPending && payload.kycStatus === 'Verified' && hasVerifiedCert && assessmentOk && demoOk
         ? 'Verified'
         : payload.teacherProfileData.certificates.length > 0 || payload.kycStatus !== 'Not Started'
         ? 'In Review'
@@ -486,9 +532,14 @@ class StorageService {
     if (bioUpdate) user.bio = bioUpdate;
 
     const tpId = `tp_${user.id}`;
+    const coverage = this.analyzeSkillCategoryCoverage(teacherProfileData.skills, user.id);
+    const breakdown = teacherProfileData.verificationBreakdown;
+    const isNewCategoryPending = coverage.isNewSkillCategory && breakdown?.demoEvaluation?.status !== 'Passed';
     const hasVerifiedCert = teacherProfileData.certificates.some((c) => c.status === 'Verified');
+    const assessmentOk = breakdown ? breakdown.skillAssessment?.status === 'Passed' : true;
+    const demoOk = breakdown ? breakdown.demoEvaluation?.status === 'Passed' : !isNewCategoryPending;
     const overallStatus =
-      user.kycStatus === 'Verified' && hasVerifiedCert
+      !isNewCategoryPending && user.kycStatus === 'Verified' && hasVerifiedCert && assessmentOk && demoOk
         ? 'Verified'
         : teacherProfileData.certificates.length > 0 || user.kycStatus !== 'Not Started'
         ? 'In Review'
@@ -611,12 +662,56 @@ class StorageService {
     if (!user.teacherProfile) return;
     const certs = user.teacherProfile.certificates || [];
     const hasVerifiedCert = certs.some((c) => c.status === 'Verified');
-    if (user.kycStatus === 'Verified' && hasVerifiedCert) {
+    const hasRejectedCert = certs.some((c) => c.status === 'Rejected');
+    const coverage = this.analyzeSkillCategoryCoverage(user.teacherProfile.skills || [], user.id);
+    const existingBd = user.teacherProfile.verificationBreakdown;
+
+    const qualsStatus: TeacherVerificationBreakdown['qualifications'] = hasVerifiedCert
+      ? 'Verified'
+      : certs.length === 0
+      ? 'Incomplete'
+      : hasRejectedCert && !certs.some((c) => c.status === 'Pending Review' || c.status === 'Under Review')
+      ? 'Rejected'
+      : 'Pending Review';
+
+    const assessment = existingBd?.skillAssessment || {
+      status: user.teacherProfile.verificationStatus === 'Verified' ? 'Passed' : 'Not Taken',
+      score: user.teacherProfile.verificationStatus === 'Verified' ? 90 : 0,
+      primarySkill: user.teacherProfile.skills?.[0],
+    };
+
+    const demoEval = existingBd?.demoEvaluation || {
+      status: user.teacherProfile.verificationStatus === 'Verified' ? 'Passed' : 'Pending Evaluation',
+    };
+
+    const isNewCat = existingBd?.isNewSkillCategory ?? coverage.isNewSkillCategory;
+    const newSkillNames = existingBd?.newSkillNames ?? coverage.uncoveredSkills;
+
+    user.teacherProfile.verificationBreakdown = {
+      identityKyc: user.kycStatus === 'Verified' ? 'Verified' : 'Pending',
+      qualifications: qualsStatus,
+      skillAssessment: assessment,
+      demoEvaluation: demoEval,
+      isNewSkillCategory: isNewCat,
+      newSkillNames,
+      categoryReviewersAvailable: coverage.reviewers.map((r) => r.name),
+    };
+
+    const gatesPassed =
+      user.kycStatus === 'Verified' &&
+      hasVerifiedCert &&
+      assessment.status === 'Passed' &&
+      demoEval.status === 'Passed' &&
+      !(isNewCat && demoEval.status !== 'Passed');
+
+    if (gatesPassed) {
       user.teacherProfile.verificationStatus = 'Verified';
     } else if (
       user.kycStatus === 'Under Review' ||
       user.kycStatus === 'Pending' ||
-      certs.some((c) => c.status === 'Under Review' || c.status === 'Pending Review')
+      certs.some((c) => c.status === 'Under Review' || c.status === 'Pending Review') ||
+      assessment.status === 'Passed' ||
+      isNewCat
     ) {
       user.teacherProfile.verificationStatus = 'In Review';
     } else if (certs.length === 0 || user.kycStatus === 'Not Started') {
@@ -624,6 +719,160 @@ class StorageService {
     } else {
       user.teacherProfile.verificationStatus = 'In Review';
     }
+  }
+
+  public analyzeSkillCategoryCoverage(
+    skills: string[],
+    excludeUserId?: string
+  ): {
+    hasVerifiedPeers: boolean;
+    isNewSkillCategory: boolean;
+    uncoveredSkills: string[];
+    reviewers: Array<{ id: string; name: string; skills: string[] }>;
+  } {
+    const cleanSkills = skills.map((s) => s.trim()).filter(Boolean);
+    const verifiedTeachers = this.db.users.filter(
+      (u) =>
+        u.id !== excludeUserId &&
+        Boolean(u.teacherProfile) &&
+        u.teacherProfile?.verificationStatus === 'Verified'
+    );
+
+    const matchingCats = (skill: string) =>
+      this.db.categories
+        .filter(
+          (c) =>
+            c.name.toLowerCase().includes(skill.toLowerCase()) ||
+            skill.toLowerCase().includes(c.name.toLowerCase())
+        )
+        .map((c) => c._id);
+
+    const uncoveredSkills: string[] = [];
+    const reviewerMap = new Map<string, { id: string; name: string; skills: string[] }>();
+
+    cleanSkills.forEach((sk) => {
+      const skCats = matchingCats(sk);
+      const peers = verifiedTeachers.filter((peer) => {
+        const pSkills = peer.teacherProfile?.skills || [];
+        const directMatch = pSkills.some((ps) => ps.toLowerCase() === sk.toLowerCase());
+        const catMatch =
+          skCats.length > 0 &&
+          pSkills.some((ps) => matchingCats(ps).some((cid) => skCats.includes(cid)));
+        return directMatch || catMatch;
+      });
+
+      if (peers.length === 0) {
+        uncoveredSkills.push(sk);
+      } else {
+        peers.forEach((p) => {
+          if (!reviewerMap.has(p.id)) {
+            reviewerMap.set(p.id, {
+              id: p.id,
+              name: p.fullName,
+              skills: p.teacherProfile?.skills || [],
+            });
+          }
+        });
+      }
+    });
+
+    const isNewSkillCategory = cleanSkills.length > 0 && uncoveredSkills.length === cleanSkills.length;
+    return {
+      hasVerifiedPeers: reviewerMap.size > 0,
+      isNewSkillCategory,
+      uncoveredSkills,
+      reviewers: Array.from(reviewerMap.values()),
+    };
+  }
+
+  public getPendingEvaluationsForReviewer(reviewerId: string): TeacherDirectoryItem[] {
+    const reviewer = this.getUserById(reviewerId);
+    if (!reviewer?.teacherProfile || reviewer.teacherProfile.verificationStatus !== 'Verified') {
+      return [];
+    }
+    const rSkills = reviewer.teacherProfile.skills || [];
+    return this.getAllTeachers().filter((applicant) => {
+      if (applicant.userId === reviewerId || applicant.verificationStatus === 'Verified') return false;
+      const appSkills = applicant.skills || [];
+      const cov = this.analyzeSkillCategoryCoverage(appSkills, applicant.userId);
+      return cov.reviewers.some((rev) => rev.id === reviewerId) || rSkills.some((rs) => appSkills.some((as) => as.toLowerCase() === rs.toLowerCase()));
+    });
+  }
+
+  public submitVerificationEvaluation(payload: {
+    applicantUserId: string;
+    evaluatorId?: string;
+    evaluatorName: string;
+    evaluatorCategory: string;
+    decision: 'Passed' | 'Needs Improvement';
+    score?: number;
+    notes: string;
+  }): User {
+    const applicant = this.getUserById(payload.applicantUserId);
+    if (!applicant?.teacherProfile) throw new Error('Applicant teacher not found');
+
+    const tp = applicant.teacherProfile;
+    const nowIso = new Date().toISOString();
+    if (!tp.verificationBreakdown) {
+      this.recomputeTeacherStatus(applicant);
+    }
+
+    if (payload.decision === 'Passed') {
+      tp.certificates = (tp.certificates || []).map((c) =>
+        c.status === 'Rejected' ? c : { ...c, status: 'Verified', rejectionReason: undefined }
+      );
+      tp.verificationBreakdown = {
+        ...tp.verificationBreakdown!,
+        identityKyc: applicant.kycStatus === 'Verified' ? 'Verified' : 'Pending',
+        qualifications: 'Verified',
+        skillAssessment:
+          tp.verificationBreakdown?.skillAssessment?.status === 'Passed'
+            ? tp.verificationBreakdown.skillAssessment
+            : {
+                status: 'Passed',
+                score: payload.score || 88,
+                completedAt: nowIso,
+                primarySkill: tp.skills[0],
+              },
+        demoEvaluation: {
+          status: 'Passed',
+          score: payload.score || 90,
+          evaluatorId: payload.evaluatorId,
+          evaluatorName: payload.evaluatorName,
+          evaluatorCategory: payload.evaluatorCategory,
+          notes: payload.notes,
+          evaluatedAt: nowIso,
+        },
+        isNewSkillCategory: false,
+      };
+    } else {
+      tp.verificationBreakdown = {
+        ...tp.verificationBreakdown!,
+        demoEvaluation: {
+          status: 'Needs Improvement',
+          score: payload.score || 62,
+          evaluatorId: payload.evaluatorId,
+          evaluatorName: payload.evaluatorName,
+          evaluatorCategory: payload.evaluatorCategory,
+          notes: payload.notes,
+          evaluatedAt: nowIso,
+        },
+      };
+    }
+
+    this.recomputeTeacherStatus(applicant);
+    this.addNotificationInternal(
+      applicant.id,
+      'teacher',
+      payload.decision === 'Passed' ? 'Teaching Evaluation Passed' : 'Evaluation Feedback Received',
+      payload.decision === 'Passed'
+        ? `${payload.evaluatorName} approved your ${payload.evaluatorCategory} demo evaluation.`
+        : `${payload.evaluatorName} left feedback: ${payload.notes}`,
+      'certificate',
+      '/dashboard/teacher'
+    );
+    this.saveDatabase();
+    return this.sanitizeUserForLegacy(applicant);
   }
 
   public updateCertificateForTeacher(
@@ -774,12 +1023,24 @@ class StorageService {
           pricePerClass: tp.pricePerClass,
           hourlyRate: tp.pricePerClass,
           monthlyFee: tp.monthlyFee,
+          advanceAmount: tp.advanceAmount ?? 300,
+          packageClassesCount: tp.packageClassesCount ?? 8,
+          packageDurationDays: tp.packageDurationDays ?? 30,
+          cancellationPolicy: tp.cancellationPolicy,
+          availabilityConfig: tp.availabilityConfig,
+          defaultMaxGroupCapacity: tp.defaultMaxGroupCapacity ?? 5,
+          defaultGroupPricingTiers: tp.defaultGroupPricingTiers,
           hasFreeDemo: tp.hasFreeDemo,
           demoDurationMinutes: tp.demoDurationMinutes,
           verificationStatus: tp.verificationStatus,
           kycStatus: u.kycStatus,
           certificates: tp.certificates,
           portfolio: tp.portfolio,
+          resume: tp.resume,
+          verificationBreakdown: tp.verificationBreakdown,
+          openToSkillExchange: Boolean(tp.openToSkillExchange),
+          exchangeDesiredSkills: tp.exchangeDesiredSkills || [],
+          joinedRecently: Date.now() - new Date(u.createdAt).getTime() <= 14 * 86400000,
           rating: stats.count > 0 ? stats.average : tp.rating,
           numReviews: stats.count > 0 ? stats.count : tp.numReviews,
           followersCount: tp.followersCount,
@@ -983,27 +1244,49 @@ class StorageService {
     const teacher = this.getTeacherById(teacherId);
     if (!teacher) return [];
 
-    const startHour = parseInt((teacher.startTime || '09:00').split(':')[0], 10);
-    const endHour = parseInt((teacher.endTime || '19:00').split(':')[0], 10);
+    const config = this.getTeacherAvailabilityConfig(teacher.userId);
+    if (config.unavailableDates?.includes(dateStr)) {
+      return [];
+    }
+
+    const dow = new Date(`${dateStr}T00:00:00`).getDay();
+    const isWeekend = dow === 0 || dow === 6;
+    const windows = (isWeekend ? config.weekendSlots : config.weekdaySlots) || [];
     const duration = teacher.demoDurationMinutes || 30;
-
     const slots: Array<{ label: string; isBooked: boolean }> = [];
-    for (let h = startHour; h < endHour; h++) {
-      const startDate = new Date(2026, 0, 1, h, 0, 0);
-      const endDate = new Date(startDate.getTime() + duration * 60000);
-      const fmt = (d: Date) =>
-        d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-      const label = `${fmt(startDate)} - ${fmt(endDate)} IST`;
 
-      const isBooked = this.db.demoBookings.some(
-        (b) =>
-          b.teacherId === teacher.userId &&
-          b.scheduledDate === dateStr &&
-          b.timeSlot === label &&
-          b.status !== 'Cancelled' &&
-          b.status !== 'Rejected'
-      );
-      slots.push({ label, isBooked });
+    for (const win of windows) {
+      const startM = engine.parseTimeMinutes(win.startTime);
+      const endM = engine.parseTimeMinutes(win.endTime);
+      for (let m = startM; m + duration <= endM; m += 60) {
+        const sHHMM = engine.minutesToHHMM(m);
+        const eHHMM = engine.minutesToHHMM(m + duration);
+        const label = engine.formatTimeSlotLabel(sHHMM, eHHMM);
+        const isBooked =
+          this.db.demoBookings.some(
+            (b) =>
+              b.teacherId === teacher.userId &&
+              b.scheduledDate === dateStr &&
+              b.timeSlot === label &&
+              b.status !== 'Cancelled' &&
+              b.status !== 'Rejected'
+          ) ||
+          (this.db.classBookings || []).some(
+            (cb) =>
+              cb.teacherId === teacher.userId &&
+              cb.scheduledDate === dateStr &&
+              (cb.status === 'Confirmed' || cb.status === 'Reschedule Requested') &&
+              engine.timesOverlap(sHHMM, eHHMM, cb.startTime, cb.endTime)
+          ) ||
+          (this.db.groupClasses || []).some(
+            (gc) =>
+              gc.teacherId === teacher.userId &&
+              gc.scheduledDate === dateStr &&
+              gc.status !== 'Cancelled' &&
+              engine.timesOverlap(sHHMM, eHHMM, gc.startTime, gc.endTime)
+          );
+        slots.push({ label, isBooked });
+      }
     }
     return slots;
   }
@@ -1245,6 +1528,7 @@ class StorageService {
     methodType: 'UPI' | 'Debit Card' | 'Bank Account';
     maskedMethod: string;
     simulateFailure?: boolean;
+    payAdvanceOnly?: boolean;
   }): { subscription?: MonthlySubscription; payment: SubscriptionPaymentRecord } {
     const learner = this.getUserById(payload.learnerId);
     const teacher = this.getTeacherById(payload.teacherId);
@@ -1299,6 +1583,10 @@ class StorageService {
     const startDate = now.toISOString().split('T')[0];
     const nextDate = addOneMonth(now).toISOString().split('T')[0];
 
+    const adv = Math.min(teacher.monthlyFee, teacher.advanceAmount ?? 300);
+    const chargedNow = payload.payAdvanceOnly ? adv : teacher.monthlyFee;
+    const remainingBal = payload.payAdvanceOnly ? Math.max(0, teacher.monthlyFee - adv) : 0;
+
     const newSub: MonthlySubscription = {
       id: `sub_${Date.now()}`,
       learnerId: learner.id,
@@ -1309,13 +1597,19 @@ class StorageService {
       skill: payload.skill,
       courseTitle: `Monthly ${payload.skill} Classes`,
       monthlyPrice: teacher.monthlyFee,
+      advanceAmount: adv,
+      remainingBalance: remainingBal,
+      packageDurationDays: teacher.packageDurationDays ?? 30,
+      cancellationPolicy:
+        teacher.cancellationPolicy ||
+        'Reschedule >=6h before class free of charge. Fair teacher-switch or prorated credit cancellation supported.',
       startDate,
       nextPaymentDate: nextDate,
       status: 'Active',
-      paymentMethodSummary: `${payload.methodType} (${payload.maskedMethod})`,
+      paymentMethodSummary: `${payload.methodType} (${payload.maskedMethod})${payload.payAdvanceOnly ? ` • Adv ₹${adv} (Simulated)` : ''}`,
       classesAttended: 0,
-      totalClassesGoal: 12,
-      progressNote: 'Welcome! First class plan will be shared soon.',
+      totalClassesGoal: teacher.packageClassesCount ?? 8,
+      progressNote: 'Welcome! Flexible classes unlocked inside your monthly package.',
       createdAt: now.toISOString(),
     };
 
@@ -1328,7 +1622,7 @@ class StorageService {
       teacherId: teacher.userId,
       teacherName: teacher.user.fullName,
       courseTitle: newSub.courseTitle,
-      amount: teacher.monthlyFee,
+      amount: chargedNow,
       methodType: payload.methodType,
       maskedMethod: payload.maskedMethod,
       status: 'Paid',
@@ -1425,18 +1719,43 @@ class StorageService {
     return payment;
   }
 
-  public updateStudentProgress(subId: string, attended: number, note: string) {
+  public updateStudentProgress(
+    subId: string,
+    attended: number,
+    note: string,
+    topic?: string,
+    loggedBy: 'teacher' | 'learner' = 'teacher'
+  ) {
     const sub = this.db.subscriptions.find((s) => s.id === subId);
     if (!sub) return;
+    const prevAttended = sub.classesAttended;
     sub.classesAttended = Math.max(0, Math.min(sub.totalClassesGoal, attended));
     sub.progressNote = note.trim();
+
+    if (topic || sub.classesAttended > prevAttended) {
+      const teacherUser = this.getUserById(sub.teacherId);
+      const durationMinutes = teacherUser?.teacherProfile?.classDurationMinutes || 60;
+      if (!sub.sessionLogs) sub.sessionLogs = [];
+      sub.sessionLogs.unshift({
+        id: `sl_${Date.now()}`,
+        date: new Date().toISOString().split('T')[0],
+        topic: topic?.trim() || `${sub.skill} Practice Session #${sub.classesAttended}`,
+        durationMinutes,
+        loggedBy,
+        note: note.trim() || undefined,
+      });
+    }
+
+    const recipientId = loggedBy === 'teacher' ? sub.learnerId : sub.teacherId;
+    const recipientRole: UserRole = loggedBy === 'teacher' ? 'learner' : 'teacher';
+    const actorName = loggedBy === 'teacher' ? sub.teacherName : sub.learnerName;
     this.addNotificationInternal(
-      sub.learnerId,
-      'learner',
-      'Progress Updated',
-      `${sub.teacherName} updated your ${sub.skill} class progress.`,
+      recipientId,
+      recipientRole,
+      'Class Progress Updated',
+      `${actorName} updated ${sub.skill} progress (${sub.classesAttended}/${sub.totalClassesGoal} classes).`,
       'system',
-      '/dashboard/learner'
+      recipientRole === 'learner' ? '/dashboard/learner' : '/dashboard/teacher'
     );
     this.saveDatabase();
   }
@@ -1934,6 +2253,478 @@ class StorageService {
     if (!sess) return;
     sess.participantsCount += 1;
     this.saveDatabase();
+  }
+
+  // ------------------------------------------------------------------
+  // RECIPROCAL SKILL EXCHANGE (TWO-WAY TEACHING & LEARNING)
+  // ------------------------------------------------------------------
+  public getSkillExchangeMatches(userId: string): Array<{
+    teacher: TeacherDirectoryItem;
+    isMutualMatch: boolean;
+    theyTeach: string[];
+    theyWant: string[];
+    youCanOffer: string[];
+  }> {
+    const me = this.getUserById(userId);
+    const myTeachSkills = (me?.teacherProfile?.skills || []).map((s) => s.toLowerCase());
+    const myInterests = [
+      ...(me?.learnerProfile?.interests || []),
+      ...(me?.teacherProfile?.exchangeDesiredSkills || []),
+    ].map((s) => s.toLowerCase());
+
+    return this.getAllTeachers()
+      .filter((t) => t.userId !== userId && t.openToSkillExchange)
+      .map((t) => {
+        const tTeach = t.skills;
+        const tWant = [
+          ...(t.exchangeDesiredSkills || []),
+          ...(t.user.learnerProfile?.interests || []),
+        ];
+        const theyWantMySkill = myTeachSkills.length > 0 && tWant.some((w) => myTeachSkills.includes(w.toLowerCase()));
+        const iWantTheirSkill = myInterests.length > 0 && tTeach.some((ts) => myInterests.includes(ts.toLowerCase()));
+        const isMutualMatch = theyWantMySkill && iWantTheirSkill;
+        const youCanOffer = (me?.teacherProfile?.skills || []).filter((ms) =>
+          tWant.some((tw) => tw.toLowerCase() === ms.toLowerCase())
+        );
+
+        return {
+          teacher: t,
+          isMutualMatch,
+          theyTeach: tTeach,
+          theyWant: tWant.filter((v, i, arr) => arr.indexOf(v) === i),
+          youCanOffer: youCanOffer.length > 0 ? youCanOffer : me?.teacherProfile?.skills || [],
+        };
+      })
+      .sort((a, b) => Number(b.isMutualMatch) - Number(a.isMutualMatch));
+  }
+
+  public getSkillExchangesForUser(userId: string): SkillExchangeRequest[] {
+    return (this.db.skillExchanges || [])
+      .filter((sx) => sx.fromUserId === userId || sx.toUserId === userId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  public requestSkillExchange(payload: {
+    fromUserId: string;
+    toUserId: string;
+    offeredSkill: string;
+    requestedSkill: string;
+    proposedSchedule: string;
+    message?: string;
+  }): SkillExchangeRequest {
+    const fromUser = this.getUserById(payload.fromUserId);
+    const toUser = this.getUserById(payload.toUserId);
+    if (!fromUser || !toUser) throw new Error('User not found');
+    if (fromUser.id === toUser.id) throw new Error('Cannot propose skill exchange with yourself');
+
+    if (!this.db.skillExchanges) this.db.skillExchanges = [];
+    const req: SkillExchangeRequest = {
+      id: `sx_${Date.now()}`,
+      fromUserId: fromUser.id,
+      fromUserName: fromUser.fullName,
+      fromUserAvatar: fromUser.avatar,
+      toUserId: toUser.id,
+      toUserName: toUser.fullName,
+      toUserAvatar: toUser.avatar,
+      offeredSkill: payload.offeredSkill,
+      requestedSkill: payload.requestedSkill,
+      proposedSchedule: payload.proposedSchedule,
+      message: payload.message?.trim(),
+      mode: 'Online',
+      status: 'Requested',
+      createdAt: new Date().toISOString(),
+    };
+    this.db.skillExchanges.unshift(req);
+
+    this.addNotificationInternal(
+      toUser.id,
+      'teacher',
+      'New Skill Exchange Proposal',
+      `${fromUser.fullName} offered ${payload.offeredSkill} in exchange for ${payload.requestedSkill}.`,
+      'exchange',
+      '/dashboard/teacher'
+    );
+    this.saveDatabase();
+    return req;
+  }
+
+  public updateSkillExchangeStatus(
+    exchangeId: string,
+    status: 'Accepted' | 'Completed' | 'Declined'
+  ): SkillExchangeRequest {
+    const sx = (this.db.skillExchanges || []).find((x) => x.id === exchangeId);
+    if (!sx) throw new Error('Skill exchange request not found');
+    sx.status = status;
+    sx.updatedAt = new Date().toISOString();
+
+    this.addNotificationInternal(
+      sx.fromUserId,
+      'learner',
+      `Skill Exchange ${status}`,
+      `${sx.toUserName} marked your ${sx.offeredSkill} ↔ ${sx.requestedSkill} swap as ${status}.`,
+      'exchange',
+      '/dashboard/learner'
+    );
+    this.saveDatabase();
+    return sx;
+  }
+
+  // ==================================================================
+  // MODULES 1-7: FLEXIBLE SCHEDULING, GROUPS, DYNAMIC PRICING, WAITLIST,
+  // CONTINUITY PACKAGES, PER-LEARNER PROGRESS & POST-CLASS QUIZZES
+  // ==================================================================
+
+  private notifyBound = (
+    userId: string,
+    role: UserRole,
+    title: string,
+    message: string,
+    type: RoleNotification['type'],
+    link?: string
+  ) => {
+    this.addNotificationInternal(userId, role, title, message, type, link);
+  };
+
+  public getTeacherAvailabilityConfig(teacherId: string): TeacherAvailabilityConfig {
+    const user = this.getUserById(teacherId) || this.getTeacherById(teacherId)?.user;
+    if (!user) {
+      return {
+        weekdaySlots: [{ id: 'wd_1', startTime: '10:00', endTime: '18:00' }],
+        weekendSlots: [{ id: 'we_1', startTime: '10:00', endTime: '14:00' }],
+        unavailableDates: [],
+        rescheduleDeadlineHours: 6,
+        cancellationDeadlineHours: 12,
+      };
+    }
+    return engine.getTeacherAvailabilityConfig(user);
+  }
+
+  public updateTeacherAvailabilityConfig(
+    teacherId: string,
+    config: Partial<TeacherAvailabilityConfig> & {
+      advanceAmount?: number;
+      packageClassesCount?: number;
+      packageDurationDays?: number;
+      cancellationPolicy?: string;
+      defaultMaxGroupCapacity?: number;
+      defaultGroupPricingTiers?: DynamicPricingTier[];
+    }
+  ): User {
+    const user = this.getUserById(teacherId);
+    if (!user || !user.teacherProfile) throw new Error('Teacher profile not found');
+    const prev = engine.getTeacherAvailabilityConfig(user);
+    const merged: TeacherAvailabilityConfig = {
+      ...prev,
+      ...config,
+      weekdaySlots: config.weekdaySlots ?? prev.weekdaySlots,
+      weekendSlots: config.weekendSlots ?? prev.weekendSlots,
+      unavailableDates: config.unavailableDates ?? prev.unavailableDates,
+    };
+    user.teacherProfile.availabilityConfig = merged;
+    if (config.advanceAmount !== undefined) user.teacherProfile.advanceAmount = config.advanceAmount;
+    if (config.packageClassesCount !== undefined) user.teacherProfile.packageClassesCount = config.packageClassesCount;
+    if (config.packageDurationDays !== undefined) user.teacherProfile.packageDurationDays = config.packageDurationDays;
+    if (config.cancellationPolicy !== undefined) user.teacherProfile.cancellationPolicy = config.cancellationPolicy;
+    if (config.defaultMaxGroupCapacity !== undefined) user.teacherProfile.defaultMaxGroupCapacity = config.defaultMaxGroupCapacity;
+    if (config.defaultGroupPricingTiers !== undefined) user.teacherProfile.defaultGroupPricingTiers = config.defaultGroupPricingTiers;
+    if (merged.weekdaySlots.length > 0) {
+      user.teacherProfile.startTime = merged.weekdaySlots[0].startTime;
+      user.teacherProfile.endTime = merged.weekdaySlots[merged.weekdaySlots.length - 1].endTime;
+    }
+    this.saveDatabase();
+    return this.sanitizeUserForLegacy(user);
+  }
+
+  public getAvailableClassSlots(teacherId: string, dateStr: string) {
+    return engine.getAvailableSlotsForTeacherDate(this.db, teacherId, dateStr);
+  }
+
+  public getNearbyAlternativeSlots(teacherId: string, dateStr: string, limit = 4) {
+    return engine.getNearbyAlternativeSlots(this.db, teacherId, dateStr, limit);
+  }
+
+  public bookClassSchedule(payload: Parameters<typeof engine.bookClassSchedule>[2]): ClassBooking[] {
+    const res = engine.bookClassSchedule(this.db, this.notifyBound, payload);
+    this.saveDatabase();
+    return res;
+  }
+
+  public getClassBookingsForLearner(learnerId: string): ClassBooking[] {
+    return (this.db.classBookings || [])
+      .filter((b) => b.learnerId === learnerId)
+      .sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
+  }
+
+  public getClassBookingsForTeacher(teacherId: string): ClassBooking[] {
+    return (this.db.classBookings || [])
+      .filter((b) => b.teacherId === teacherId)
+      .sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
+  }
+
+  public requestRescheduleBooking(
+    bookingId: string,
+    requestedBy: 'learner' | 'teacher',
+    payload: { proposedDate: string; proposedStartTime: string; proposedEndTime: string; reason: string }
+  ): ClassBooking {
+    const res = engine.requestRescheduleBooking(this.db, this.notifyBound, bookingId, requestedBy, payload);
+    this.saveDatabase();
+    return res;
+  }
+
+  public respondRescheduleRequest(bookingId: string, decision: 'accept' | 'decline'): ClassBooking {
+    const res = engine.respondRescheduleRequest(this.db, this.notifyBound, bookingId, decision);
+    this.saveDatabase();
+    return res;
+  }
+
+  public cancelClassBooking(bookingId: string, reason?: string) {
+    const res = engine.cancelClassBooking(this.db, this.notifyBound, bookingId, reason);
+    this.saveDatabase();
+    return res;
+  }
+
+  public markClassBookingCompleted(bookingId: string, attendanceStatus: 'Present' | 'Absent' = 'Present'): ClassBooking {
+    const res = engine.markClassBookingCompleted(this.db, this.notifyBound, bookingId, attendanceStatus);
+    this.saveDatabase();
+    return res;
+  }
+
+  public getGroupClasses(filter?: { teacherId?: string; skill?: string; level?: SkillLevel }): GroupClassSession[] {
+    return (this.db.groupClasses || []).filter((g) => {
+      if (filter?.teacherId && g.teacherId !== filter.teacherId) return false;
+      if (filter?.skill && !g.skill.toLowerCase().includes(filter.skill.toLowerCase())) return false;
+      if (filter?.level && g.level !== filter.level) return false;
+      return true;
+    });
+  }
+
+  public getRecommendedGroupsForLearner(learnerId: string) {
+    return engine.getRecommendedGroupsForLearner(this.db, learnerId);
+  }
+
+  public calculateDynamicGroupPrice(individualPrice: number, tiers: DynamicPricingTier[], participantCount: number) {
+    return engine.calculateDynamicGroupPrice(individualPrice, tiers, participantCount);
+  }
+
+  public createGroupClassSession(
+    teacherId: string,
+    payload: Omit<Parameters<typeof engine.createGroupClassSession>[2], 'teacherId'>
+  ): GroupClassSession {
+    const res = engine.createGroupClassSession(this.db, this.notifyBound, { ...payload, teacherId });
+    this.saveDatabase();
+    return res;
+  }
+
+  public reviewProposedGroup(groupId: string, decision: 'approve' | 'decline'): GroupClassSession {
+    const res = engine.reviewProposedGroup(this.db, this.notifyBound, groupId, decision);
+    this.saveDatabase();
+    return res;
+  }
+
+  public joinGroupClassSession(groupId: string, learnerId: string) {
+    const res = engine.joinGroupClassSession(this.db, this.notifyBound, groupId, learnerId);
+    this.saveDatabase();
+    return res;
+  }
+
+  public leaveGroupClassSession(groupId: string, learnerId: string, reason?: string) {
+    const res = engine.leaveGroupClassSession(this.db, this.notifyBound, groupId, learnerId, reason);
+    this.saveDatabase();
+    return res;
+  }
+
+  public completeGroupClassSession(groupId: string, attendanceMap?: Record<string, 'Present' | 'Absent'>) {
+    const res = engine.completeGroupClassSession(this.db, this.notifyBound, groupId, attendanceMap);
+    this.saveDatabase();
+    return res;
+  }
+
+  public getWaitlistEntriesForLearner(learnerId: string): WaitlistEntry[] {
+    engine.expireStaleWaitlistOffers(this.db, this.notifyBound);
+    return (this.db.waitlistEntries || []).filter((w) => w.learnerId === learnerId);
+  }
+
+  public getWaitlistEntriesForTeacher(teacherId: string): WaitlistEntry[] {
+    engine.expireStaleWaitlistOffers(this.db, this.notifyBound);
+    return (this.db.waitlistEntries || []).filter((w) => w.teacherId === teacherId);
+  }
+
+  public joinWaitlist(payload: Parameters<typeof engine.joinWaitlist>[2]): WaitlistEntry {
+    const res = engine.joinWaitlist(this.db, this.notifyBound, payload);
+    this.saveDatabase();
+    return res;
+  }
+
+  public respondToWaitlistOffer(entryId: string, learnerId: string, decision: 'accept' | 'decline') {
+    const res = engine.respondToWaitlistOffer(this.db, this.notifyBound, entryId, learnerId, decision);
+    this.saveDatabase();
+    return res;
+  }
+
+  public requestPackageChange(
+    subId: string,
+    learnerId: string,
+    payload: { type: 'change_teacher' | 'cancel_refund' | 'refund_request'; reason: string; requestedTeacherId?: string }
+  ): MonthlySubscription {
+    const sub = this.db.subscriptions.find((s) => s.id === subId && s.learnerId === learnerId);
+    if (!sub) throw new Error('Monthly package subscription not found.');
+    sub.packageChangeRequest = {
+      id: `pcr_${Date.now()}`,
+      type: payload.type,
+      reason: payload.reason.trim(),
+      requestedTeacherId: payload.requestedTeacherId,
+      status: 'Pending',
+      createdAt: new Date().toISOString(),
+    };
+    this.notifyBound(
+      sub.teacherId,
+      'teacher',
+      'Monthly Package Support Request',
+      `${sub.learnerName} submitted a ${payload.type.replace('_', ' ')} request on "${sub.courseTitle}": ${payload.reason}`,
+      'payment',
+      '/dashboard/teacher'
+    );
+    this.notifyBound(
+      sub.learnerId,
+      'learner',
+      'Continuity Support Request Submitted',
+      `Your ${payload.type.replace('_', ' ')} request for "${sub.courseTitle}" has been logged with transparent policy review.`,
+      'payment',
+      '/dashboard/learner'
+    );
+    this.saveDatabase();
+    return sub;
+  }
+
+  public resolvePackageChange(
+    subId: string,
+    decision: 'approve' | 'decline',
+    resolutionNote: string
+  ): MonthlySubscription {
+    const sub = this.db.subscriptions.find((s) => s.id === subId);
+    if (!sub || !sub.packageChangeRequest) throw new Error('Package change request not found.');
+    sub.packageChangeRequest.status = decision === 'approve' ? 'Approved' : 'Declined';
+    sub.packageChangeRequest.resolutionNote = resolutionNote.trim();
+    sub.packageChangeRequest.resolvedAt = new Date().toISOString();
+    if (decision === 'approve' && sub.packageChangeRequest.type === 'cancel_refund') {
+      sub.status = 'Cancelled';
+      sub.cancelReason = `Approved Refund/Switch: ${resolutionNote}`;
+    }
+    this.notifyBound(
+      sub.learnerId,
+      'learner',
+      `Continuity Request ${decision === 'approve' ? 'Approved' : 'Declined'}`,
+      `${sub.teacherName} ${decision === 'approve' ? 'approved' : 'declined'} your package request: ${resolutionNote}`,
+      'payment',
+      '/dashboard/learner'
+    );
+    this.saveDatabase();
+    return sub;
+  }
+
+  public getProgressRecordsForLearner(learnerId: string): StudentProgressRecord[] {
+    return (this.db.studentProgress || []).filter((p) => p.learnerId === learnerId);
+  }
+
+  public getProgressRecordsForTeacher(teacherId: string): StudentProgressRecord[] {
+    return (this.db.studentProgress || []).filter((p) => p.teacherId === teacherId);
+  }
+
+  public upsertStudentProgressRecord(
+    teacherId: string,
+    payload: Parameters<typeof engine.upsertStudentProgressRecord>[3]
+  ): StudentProgressRecord {
+    const res = engine.upsertStudentProgressRecord(this.db, this.notifyBound, teacherId, payload);
+    this.saveDatabase();
+    return res;
+  }
+
+  public getPostClassQuizzesForTeacher(teacherId: string): PostClassQuiz[] {
+    return (this.db.postClassQuizzes || []).filter((q) => q.teacherId === teacherId);
+  }
+
+  public getPostClassQuizzesForLearner(learnerId: string): Array<{
+    quiz: Omit<PostClassQuiz, 'attempts'>;
+    myAttempt: PostClassQuizAttempt;
+  }> {
+    return (this.db.postClassQuizzes || [])
+      .filter((q) => q.assignedLearnerIds.includes(learnerId))
+      .map((q) => {
+        const { attempts, ...rest } = q;
+        const mine =
+          attempts.find((a) => a.learnerId === learnerId) || {
+            id: `att_fallback_${q.id}_${learnerId}`,
+            quizId: q.id,
+            learnerId,
+            learnerName: this.getUserById(learnerId)?.fullName || 'Learner',
+            status: 'Not Started' as const,
+            mcqAnswers: {},
+            subjectiveAnswers: {},
+            objectiveScore: 0,
+            objectiveTotal: q.questions.filter((x) => x.type === 'mcq').reduce((s, x) => s + (x.marks || 2), 0),
+            subjectiveScore: 0,
+            subjectiveTotal: q.questions.filter((x) => x.type === 'subjective').reduce((s, x) => s + (x.marks || 4), 0),
+            totalScore: 0,
+            maxScore: q.questions.reduce((s, x) => s + (x.marks || 2), 0),
+            percentage: 0,
+            topicsUnderstood: [],
+            topicsNeedingRevision: [],
+          };
+        return { quiz: rest, myAttempt: mine };
+      });
+  }
+
+  public createPostClassQuiz(
+    teacherId: string,
+    payload: Parameters<typeof engine.createPostClassQuiz>[3]
+  ): PostClassQuiz {
+    const res = engine.createPostClassQuiz(this.db, this.notifyBound, teacherId, payload);
+    this.saveDatabase();
+    return res;
+  }
+
+  public savePostClassQuizDraft(
+    quizId: string,
+    learnerId: string,
+    mcqAnswers: Record<string, number>,
+    subjectiveAnswers: Record<string, string>
+  ): PostClassQuizAttempt {
+    const res = engine.savePostClassQuizDraft(this.db, quizId, learnerId, mcqAnswers, subjectiveAnswers);
+    this.saveDatabase();
+    return res;
+  }
+
+  public submitPostClassQuizAttempt(
+    quizId: string,
+    learnerId: string,
+    mcqAnswers: Record<string, number>,
+    subjectiveAnswers: Record<string, string>
+  ): PostClassQuizAttempt {
+    const res = engine.submitPostClassQuizAttempt(this.db, this.notifyBound, quizId, learnerId, mcqAnswers, subjectiveAnswers);
+    this.saveDatabase();
+    return res;
+  }
+
+  public evaluatePostClassQuizSubjective(
+    quizId: string,
+    learnerId: string,
+    teacherId: string,
+    subjectiveScores: Record<string, number>,
+    subjectiveFeedback: Record<string, string>,
+    teacherEvaluationNote: string
+  ): PostClassQuizAttempt {
+    const res = engine.evaluatePostClassQuizSubjective(
+      this.db,
+      this.notifyBound,
+      quizId,
+      learnerId,
+      teacherId,
+      subjectiveScores,
+      subjectiveFeedback,
+      teacherEvaluationNote
+    );
+    this.saveDatabase();
+    return res;
   }
 
   public getDatabase(): SkillSyncDatabase {

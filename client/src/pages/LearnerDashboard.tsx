@@ -6,8 +6,8 @@ import {
   Calendar,
   CreditCard,
   Compass,
-  Film,
-  Radio,
+  Users,
+  Award,
   Bell,
   User as UserIcon,
   CheckCircle2,
@@ -26,6 +26,7 @@ import { useAuth } from '../context/AuthContext.js';
 import { useNotifications } from '../context/NotificationContext.js';
 import { useToast } from '../context/ToastContext.js';
 import storageService from '../services/storageService.js';
+import { LearnerModulesPanel } from '../components/scheduling/LearnerModulesPanel.js';
 import {
   DemoSessionBooking,
   MonthlySubscription,
@@ -33,6 +34,7 @@ import {
   TeacherDirectoryItem,
   TeacherReviewRecord,
   ReelItem,
+  SkillExchangeRequest,
 } from '../types/index.js';
 import {
   daysUntil,
@@ -51,7 +53,16 @@ import { Modal } from '../components/common/Modal.js';
 import { FormField } from '../components/common/FormField.js';
 import { FileUpload, UploadedFileMeta } from '../components/common/FileUpload.js';
 
-type LearnerSection = 'home' | 'classes' | 'reviews' | 'profile';
+type LearnerSection =
+  | 'home'
+  | 'classes'
+  | 'groups'
+  | 'waitlist'
+  | 'progress'
+  | 'quizzes'
+  | 'billing'
+  | 'reviews'
+  | 'profile';
 
 export const LearnerDashboard: React.FC = () => {
   const { user, refreshUser, switchRole } = useAuth();
@@ -60,7 +71,8 @@ export const LearnerDashboard: React.FC = () => {
   const navigate = useNavigate();
 
   const [section, setSection] = useState<LearnerSection>('home');
-  const [classesSubTab, setClassesSubTab] = useState<'active' | 'bookings' | 'subscriptions'>('active');
+  const [classesSubTab, setClassesSubTab] = useState<'active' | 'bookings'>('active');
+  const [showHomeExplore, setShowHomeExplore] = useState(false);
   const [bookingTab, setBookingTab] = useState<'upcoming' | 'demo' | 'previous'>('upcoming');
   const [joinAnytimeShortcut, setJoinAnytimeShortcut] = useState(true);
 
@@ -70,6 +82,12 @@ export const LearnerDashboard: React.FC = () => {
   const [allTeachers, setAllTeachers] = useState<TeacherDirectoryItem[]>([]);
   const [recentReels, setRecentReels] = useState<ReelItem[]>([]);
   const [myReviews, setMyReviews] = useState<TeacherReviewRecord[]>([]);
+  const [skillExchanges, setSkillExchanges] = useState<SkillExchangeRequest[]>([]);
+
+  // Session Log modal
+  const [logTargetSub, setLogTargetSub] = useState<MonthlySubscription | null>(null);
+  const [logTopic, setLogTopic] = useState('');
+  const [logNote, setLogNote] = useState('');
 
   // Modals
   const [pendingDecisionDemo, setPendingDecisionDemo] = useState<DemoSessionBooking | null>(null);
@@ -117,6 +135,7 @@ export const LearnerDashboard: React.FC = () => {
     setAllTeachers(storageService.getAllTeachers());
     setRecentReels(storageService.getReels().slice(0, 3));
     setMyReviews(storageService.getReviewsByLearner(user.id));
+    setSkillExchanges(storageService.getSkillExchangesForUser(user.id));
 
     // Check unanswered completed demo modal at login/load
     const unanswered = d.find((item) => item.status === 'Completed' && item.learnerDecision === 'pending');
@@ -156,6 +175,16 @@ export const LearnerDashboard: React.FC = () => {
     [demos]
   );
   const activeSubs = useMemo(() => subs.filter((s) => s.status === 'Active'), [subs]);
+  const completedClassesCount = useMemo(
+    () =>
+      demos.filter((d) => d.status === 'Completed').length +
+      subs.reduce((acc, s) => acc + (s.classesAttended || 0), 0),
+    [demos, subs]
+  );
+  const exchangeMatches = useMemo(() => {
+    if (!user) return [];
+    return storageService.getSkillExchangeMatches(user.id).slice(0, 3);
+  }, [user, allTeachers]);
 
   const recommendedTeachers = useMemo(() => {
     if (!user?.learnerProfile) {
@@ -291,11 +320,13 @@ export const LearnerDashboard: React.FC = () => {
     route?: string;
     onClick?: () => void;
   }> = [
-    { id: 'home', label: 'Home', icon: <Home className="w-4 h-4" /> },
-    { id: 'find', label: 'Find Teachers', icon: <Compass className="w-4 h-4" />, route: '/teachers' },
-    { id: 'reels', label: 'Reels', icon: <Film className="w-4 h-4" />, route: '/showcase' },
-    { id: 'live', label: 'Live Classes', icon: <Radio className="w-4 h-4" />, route: '/live' },
-    { id: 'classes', label: 'My Classes', icon: <BookOpen className="w-4 h-4" /> },
+    { id: 'home', label: 'Overview', icon: <Home className="w-4 h-4" /> },
+    { id: 'classes', label: 'My Classes', icon: <Calendar className="w-4 h-4" /> },
+    { id: 'groups', label: 'Group Cohorts', icon: <Users className="w-4 h-4" /> },
+    { id: 'waitlist', label: 'Smart Waitlist', icon: <Clock className="w-4 h-4" /> },
+    { id: 'progress', label: 'My Progress & Feedback', icon: <BookOpen className="w-4 h-4" /> },
+    { id: 'quizzes', label: 'Post-Class Quizzes', icon: <Award className="w-4 h-4" /> },
+    { id: 'billing', label: 'Billing & Plans', icon: <CreditCard className="w-4 h-4" /> },
     { id: 'reviews', label: 'My Reviews', icon: <Star className="w-4 h-4" /> },
     { id: 'profile', label: 'Profile', icon: <UserIcon className="w-4 h-4" /> },
     {
@@ -334,11 +365,9 @@ export const LearnerDashboard: React.FC = () => {
               </h1>
             </div>
           </div>
-          <Link to="/teachers">
-            <Button variant="learner" size="sm" icon={<Compass className="w-4 h-4" />}>
-              Find Teachers
-            </Button>
-          </Link>
+          <Button variant="learner" size="sm" onClick={() => setSection('classes')} icon={<Calendar className="w-4 h-4" />}>
+            My Schedule
+          </Button>
         </div>
       </div>
 
@@ -421,7 +450,9 @@ export const LearnerDashboard: React.FC = () => {
                 <Card accent="learner" padding="sm" className="space-y-1.5">
                   <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#666666]">SUBSCRIPTIONS</span>
                   <p className="font-anton text-3xl sm:text-4xl text-[#111111]">{activeSubs.length}</p>
-                  <span className="font-sans text-xs sm:text-sm text-[#555555]">Active monthly plans</span>
+                  <span className="font-sans text-xs sm:text-sm text-[#555555]">
+                    {completedClassesCount} classes completed
+                  </span>
                 </Card>
 
                 <Card accent="default" padding="sm" className="space-y-1.5">
@@ -433,6 +464,29 @@ export const LearnerDashboard: React.FC = () => {
                 </Card>
               </div>
 
+              {/* Quick Expand Bar for Checklist, Recommended Teachers & Skill Swaps */}
+              <Card accent="default" padding="sm">
+                <button
+                  type="button"
+                  onClick={() => setShowHomeExplore((p) => !p)}
+                  className="w-full flex flex-wrap items-center justify-between gap-2 text-left py-1"
+                >
+                  <div>
+                    <span className="font-mono text-xs font-bold uppercase text-[#111111]">
+                      EXPLORE TEACHERS ({recommendedTeachers.length}) • SKILL EXCHANGE ({exchangeMatches.length}) • SETUP CHECKLIST
+                    </span>
+                    <p className="font-sans text-xs text-[#666666]">
+                      Expand to browse curated teachers, reciprocal skill swaps, or onboarding progress.
+                    </p>
+                  </div>
+                  <span className="px-3 py-1 bg-[#111111] text-[#D7FF38] font-mono text-xs font-bold uppercase">
+                    {showHomeExplore ? 'HIDE DETAILS −' : 'EXPLORE MORE +'}
+                  </span>
+                </button>
+              </Card>
+
+              {showHomeExplore && (
+                <div className="space-y-6">
               {/* Welcome Checklist Card */}
               <Card accent="learner" className="space-y-3">
                 <h2 className="font-anton uppercase text-xl text-[#111111]">WELCOME CHECKLIST</h2>
@@ -460,7 +514,7 @@ export const LearnerDashboard: React.FC = () => {
                     <Compass className="w-5 h-5 text-[#8655FF] shrink-0" />
                     <div>
                       <p className="font-mono text-xs font-bold uppercase text-[#111111]">2. Find a teacher</p>
-                      <span className="font-sans text-xs text-[#888888]">Browse 12 teachers</span>
+                      <span className="font-sans text-xs text-[#888888]">Browse {allTeachers.length} teachers</span>
                     </div>
                   </Link>
 
@@ -523,6 +577,95 @@ export const LearnerDashboard: React.FC = () => {
                 </div>
               </div>
 
+              {/* Reciprocal Skill Exchange Hub (Two-way Learning & Teaching) */}
+              <Card accent="teacher" className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] pb-3">
+                  <div>
+                    <h2 className="font-anton text-2xl uppercase text-[#111111] flex items-center gap-2">
+                      <ArrowLeftRight className="w-5 h-5 text-[#8655FF]" />
+                      RECIPROCAL SKILL EXCHANGE
+                    </h2>
+                    <p className="font-sans text-xs sm:text-sm text-[#555555]">
+                      Teach a skill you know and learn a new skill in a two-way exchange using one SkillSync account.
+                    </p>
+                  </div>
+                  {!user.teacherProfile && (
+                    <Link to="/register/teacher">
+                      <Button type="button" variant="teacher" size="sm">
+                        Add Skill to Offer
+                      </Button>
+                    </Link>
+                  )}
+                </div>
+
+                {skillExchanges.length > 0 && (
+                  <div className="space-y-2">
+                    <span className="font-mono text-[11px] font-bold uppercase text-[#666666] block">
+                      YOUR ACTIVE SKILL SWAPS ({skillExchanges.length})
+                    </span>
+                    {skillExchanges.map((sx) => {
+                      const isIncoming = sx.toUserId === user.id;
+                      const peerName = isIncoming ? sx.fromUserName : sx.toUserName;
+                      return (
+                        <div key={sx.id} className="p-3.5 bg-[#F7F7F7] border border-[#111111] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono text-xs font-bold uppercase text-[#111111]">
+                                {sx.offeredSkill} ↔ {sx.requestedSkill} WITH {peerName}
+                              </span>
+                              <StatusPill status={sx.status} />
+                            </div>
+                            <p className="font-mono text-[11px] text-[#666666]">{sx.proposedSchedule} • Online</p>
+                          </div>
+                          {sx.status === 'Accepted' && (
+                            <Button
+                              type="button"
+                              variant="learner"
+                              size="sm"
+                              onClick={() => {
+                                storageService.updateSkillExchangeStatus(sx.id, 'Completed');
+                                showToast('Skill swap session marked completed!', 'success');
+                                loadData();
+                              }}
+                            >
+                              Mark Swap Complete
+                            </Button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {exchangeMatches.length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {exchangeMatches.map((m) => (
+                      <div key={m.teacher.id} className="p-3.5 bg-[#F7F7F7] border border-[#E5E5E5] space-y-2 flex flex-col justify-between">
+                        <div className="space-y-1.5">
+                          <span className={`inline-block px-2 py-0.5 border border-[#111111] font-mono text-[10px] font-bold uppercase ${m.isMutualMatch ? 'bg-[#D7FF38] text-[#111111]' : 'bg-[#FFFFFF] text-[#111111]'}`}>
+                            {m.isMutualMatch ? 'MUTUAL SWAP MATCH' : 'SKILL EXCHANGE OPEN'}
+                          </span>
+                          <p className="font-sans text-sm font-bold text-[#111111]">{m.teacher.user.fullName}</p>
+                          <p className="font-mono text-[11px] text-[#555555]">
+                            Teaches: <strong>{m.theyTeach.slice(0, 2).join(', ')}</strong>
+                          </p>
+                          <p className="font-mono text-[11px] text-[#8655FF]">
+                            Wants: {m.theyWant.slice(0, 2).join(', ') || 'Open'}
+                          </p>
+                        </div>
+                        <Link to={`/teachers/${m.teacher.userId}`}>
+                          <Button type="button" variant="secondary" size="sm" className="w-full">
+                            {user.teacherProfile ? 'Propose Skill Swap' : 'View Profile'}
+                          </Button>
+                        </Link>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Card>
+                </div>
+              )}
+
               {/* Pending Post-Demo Decisions */}
               {pendingDecisions.length > 0 && (
                 <Card accent="mustard" className="space-y-4">
@@ -565,83 +708,24 @@ export const LearnerDashboard: React.FC = () => {
             </div>
           )}
 
-          {/* ======================== MY CLASSES ======================== */}
+          {/* ======================== MY CLASSES (SCHEDULE & DEMOS) ======================== */}
           {section === 'classes' && (
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-anton text-3xl uppercase text-[#111111]">MY CLASSES</h2>
+                <h2 className="font-anton text-3xl uppercase text-[#111111]">MY SCHEDULE &amp; DEMOS</h2>
                 <Tabs
                   roleTheme="learner"
                   activeTab={classesSubTab}
                   onChange={(t) => setClassesSubTab(t as any)}
                   tabs={[
-                    { id: 'active', label: 'Active Plans', count: subs.length },
+                    { id: 'active', label: 'Flexible Schedule' },
                     { id: 'bookings', label: 'Demo Bookings', count: demos.length },
-                    { id: 'subscriptions', label: 'Billing & Payments', count: payments.length },
                   ]}
                 />
               </div>
 
               {classesSubTab === 'active' && (
-                <div className="space-y-4">
-                  {subs.length === 0 ? (
-                    <EmptyState
-                      title="No active classes yet"
-                      description="Book a free demo first, then subscribe monthly to start your classes."
-                      actionLabel="Find a teacher"
-                      actionVariant="learner"
-                      onAction={() => navigate('/teachers')}
-                    />
-                  ) : (
-                    subs.map((sub) => {
-                      const pct = Math.min(100, Math.round((sub.classesAttended / sub.totalClassesGoal) * 100));
-                      const isCompleted = sub.classesAttended >= sub.totalClassesGoal;
-                      return (
-                        <Card key={sub.id} accent="learner" className="space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div className="flex items-center gap-3">
-                              <img
-                                src={sub.teacherAvatar}
-                                alt={sub.teacherName}
-                                className="w-12 h-12 rounded-none border border-[#111111] object-cover grayscale"
-                              />
-                              <div>
-                                <h3 className="font-sans font-bold text-base text-[#111111]">{sub.courseTitle}</h3>
-                                <p className="font-mono text-xs text-[#888888]">TEACHER: {sub.teacherName} • ONLINE</p>
-                              </div>
-                            </div>
-                            <StatusPill status={isCompleted ? 'Completed' : sub.status} />
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <div className="flex justify-between font-mono text-xs font-bold uppercase text-[#111111]">
-                              <span>Learning Progress</span>
-                              <span>
-                                {sub.classesAttended} OF {sub.totalClassesGoal} CLASSES ({pct}%)
-                              </span>
-                            </div>
-                            <div className="w-full h-3 bg-[#F7F7F7] border border-[#111111] rounded-none overflow-hidden">
-                              <div className="h-full bg-[#8655FF]" style={{ width: `${pct}%` }} />
-                            </div>
-                            {sub.progressNote && (
-                              <p className="font-sans text-xs text-[#111111] bg-[#F7F7F7] p-2.5 rounded-none border border-[#E5E5E5] mt-2">
-                                <strong>Teacher note:</strong> {sub.progressNote}
-                              </p>
-                            )}
-                          </div>
-
-                          <div className="flex justify-end gap-2">
-                            <Link to={`/teachers/${sub.teacherId}`}>
-                              <Button variant="secondary" size="sm">
-                                View Teacher & Review
-                              </Button>
-                            </Link>
-                          </div>
-                        </Card>
-                      );
-                    })
-                  )}
-                </div>
+                <LearnerModulesPanel user={user} onRefresh={loadData} controlledView="bookings" />
               )}
 
               {classesSubTab === 'bookings' && (
@@ -820,9 +904,119 @@ export const LearnerDashboard: React.FC = () => {
               })()}
                 </div>
               )}
+            </div>
+          )}
 
-              {classesSubTab === 'subscriptions' && (
-                <div className="space-y-6">
+          {/* ======================== GROUP COHORTS ======================== */}
+          {section === 'groups' && (
+            <div className="space-y-5">
+              <h2 className="font-anton text-3xl uppercase text-[#111111]">SAME-LEVEL GROUP COHORTS</h2>
+              <LearnerModulesPanel user={user} onRefresh={loadData} controlledView="groups" />
+            </div>
+          )}
+
+          {/* ======================== SMART WAITING LIST ======================== */}
+          {section === 'waitlist' && (
+            <div className="space-y-5">
+              <h2 className="font-anton text-3xl uppercase text-[#111111]">SMART WAITING LIST &amp; ALTERNATIVES</h2>
+              <LearnerModulesPanel user={user} onRefresh={loadData} controlledView="waitlist" />
+            </div>
+          )}
+
+          {/* ======================== MY PROGRESS & FEEDBACK ======================== */}
+          {section === 'progress' && (
+            <div className="space-y-6">
+              <h2 className="font-anton text-3xl uppercase text-[#111111]">INDIVIDUAL PROGRESS &amp; FEEDBACK</h2>
+              <LearnerModulesPanel user={user} onRefresh={loadData} controlledView="progress" />
+
+              {subs.length > 0 && (
+                <div className="space-y-4">
+                  <h3 className="font-anton text-xl uppercase text-[#111111]">MONTHLY PLAN SESSION MILESTONES</h3>
+                  {subs.map((sub) => {
+                    const pct = Math.min(100, Math.round((sub.classesAttended / sub.totalClassesGoal) * 100));
+                    const isCompleted = sub.classesAttended >= sub.totalClassesGoal;
+                    return (
+                      <Card key={sub.id} accent="learner" className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <img
+                              src={sub.teacherAvatar}
+                              alt={sub.teacherName}
+                              className="w-12 h-12 rounded-none border border-[#111111] object-cover grayscale"
+                            />
+                            <div>
+                              <h3 className="font-sans font-bold text-base text-[#111111]">{sub.courseTitle}</h3>
+                              <p className="font-mono text-xs text-[#888888]">TEACHER: {sub.teacherName} • ONLINE</p>
+                            </div>
+                          </div>
+                          <StatusPill status={isCompleted ? 'Completed' : sub.status} />
+                        </div>
+                        <div className="space-y-1.5">
+                          <div className="flex justify-between font-mono text-xs font-bold uppercase text-[#111111]">
+                            <span>Learning Progress</span>
+                            <span>
+                              {sub.classesAttended} OF {sub.totalClassesGoal} CLASSES ({pct}%)
+                            </span>
+                          </div>
+                          <div className="w-full h-3 bg-[#F7F7F7] border border-[#111111] rounded-none overflow-hidden">
+                            <div className="h-full bg-[#8655FF]" style={{ width: `${pct}%` }} />
+                          </div>
+                          {sub.progressNote && (
+                            <p className="font-sans text-xs text-[#111111] bg-[#F7F7F7] p-2.5 rounded-none border border-[#E5E5E5] mt-2">
+                              <strong>Teacher note:</strong> {sub.progressNote}
+                            </p>
+                          )}
+                          {sub.sessionLogs && sub.sessionLogs.length > 0 && (
+                            <div className="pt-2 space-y-1">
+                              {sub.sessionLogs.slice(0, 3).map((sl) => (
+                                <div key={sl.id} className="p-2 bg-[#F7F7F7] border border-[#E5E5E5] font-mono text-[11px] flex flex-wrap items-center justify-between gap-2">
+                                  <span className="font-bold text-[#111111]">{sl.topic}</span>
+                                  <span className="text-[#666666]">{formatDateIST(sl.date)} • {sl.durationMinutes}m</span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap justify-end gap-2">
+                          {sub.classesAttended < sub.totalClassesGoal && sub.status === 'Active' && (
+                            <Button
+                              type="button"
+                              variant="learner"
+                              size="sm"
+                              onClick={() => {
+                                setLogTargetSub(sub);
+                                setLogTopic('');
+                                setLogNote('');
+                              }}
+                            >
+                              Log Completed Class
+                            </Button>
+                          )}
+                          <Link to={`/teachers/${sub.teacherId}`}>
+                            <Button variant="secondary" size="sm">View Teacher &amp; Review</Button>
+                          </Link>
+                        </div>
+                      </Card>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ======================== POST-CLASS QUIZZES ======================== */}
+          {section === 'quizzes' && (
+            <div className="space-y-5">
+              <h2 className="font-anton text-3xl uppercase text-[#111111]">POST-CLASS QUIZZES &amp; RESULTS</h2>
+              <LearnerModulesPanel user={user} onRefresh={loadData} controlledView="quizzes" />
+            </div>
+          )}
+
+          {/* ======================== PLANS & BILLING ======================== */}
+          {section === 'billing' && (
+            <div className="space-y-6">
+              <h2 className="font-anton text-3xl uppercase text-[#111111]">MONTHLY PLANS &amp; BILLING</h2>
+              <div className="space-y-6">
                   {/* Mock Bank Account Connection */}
                   <Card accent="mustard" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1">
@@ -888,6 +1082,10 @@ export const LearnerDashboard: React.FC = () => {
                       <div className="font-mono text-xs space-y-1 text-[#111111] bg-[#F7F7F7] p-3 rounded-none border border-[#E5E5E5]">
                         <p>
                           <strong className="text-[#888888]">PRICE:</strong> {formatCurrencyINR(sub.monthlyPrice)} / month
+                          {sub.advanceAmount ? ` (Advance: ₹${sub.advanceAmount}${sub.remainingBalance ? ` • Bal ₹${sub.remainingBalance}` : ''})` : ''}
+                        </p>
+                        <p>
+                          <strong className="text-[#888888]">CLASSES INCLUDED:</strong> {sub.classesAttended}/{sub.totalClassesGoal} ({sub.packageDurationDays ?? 30} days)
                         </p>
                         <p>
                           <strong className="text-[#888888]">STARTED:</strong> {formatDateIST(sub.startDate)}
@@ -901,6 +1099,9 @@ export const LearnerDashboard: React.FC = () => {
                         <p>
                           <strong className="text-[#888888]">METHOD:</strong> {sub.paymentMethodSummary}
                         </p>
+                        {sub.cancellationPolicy && (
+                          <p className="text-[11px] text-[#555555] pt-1 border-t border-[#E5E5E5]">{sub.cancellationPolicy}</p>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap gap-2">
@@ -1043,7 +1244,6 @@ export const LearnerDashboard: React.FC = () => {
                 )}
                 </div>
               </div>
-              )}
             </div>
           )}
 
@@ -1564,15 +1764,75 @@ export const LearnerDashboard: React.FC = () => {
               className="w-full px-3 py-2 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-mono text-sm outline-none"
             />
           </FormField>
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" size="sm" onClick={() => setShowLearnerBankModal(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" variant="learner" size="sm" disabled={learnerBankAccount.length < 6}>
-              Connect Account
-            </Button>
-          </div>
-        </form>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" size="sm" onClick={() => setShowLearnerBankModal(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="learner" size="sm" disabled={learnerBankAccount.length < 6}>
+                Connect Account
+              </Button>
+            </div>
+          </form>
+        </Modal>
+
+      {/* Log Completed Class Modal (Learner Progress & History Tracking) */}
+      <Modal
+        isOpen={Boolean(logTargetSub)}
+        onClose={() => setLogTargetSub(null)}
+        title="Log Completed Online Class"
+        maxWidth="sm"
+      >
+        {logTargetSub && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              storageService.updateStudentProgress(
+                logTargetSub.id,
+                Math.min(logTargetSub.totalClassesGoal, logTargetSub.classesAttended + 1),
+                logNote || logTargetSub.progressNote || '',
+                logTopic || `${logTargetSub.skill} Class #${logTargetSub.classesAttended + 1}`,
+                'learner'
+              );
+              setLogTargetSub(null);
+              showToast('Completed class added to learning history!', 'success');
+              loadData();
+            }}
+            className="space-y-4"
+          >
+            <p className="font-mono text-xs text-[#555555]">
+              {logTargetSub.courseTitle} • Session {logTargetSub.classesAttended + 1} of {logTargetSub.totalClassesGoal}
+            </p>
+            <FormField label="Topic Covered" htmlFor="lc-topic" required>
+              <input
+                id="lc-topic"
+                type="text"
+                required
+                value={logTopic}
+                onChange={(e) => setLogTopic(e.target.value)}
+                placeholder={`e.g. ${logTargetSub.skill} drills & review`}
+                className="w-full px-3 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
+              />
+            </FormField>
+            <FormField label="Study Note (Optional)" htmlFor="lc-note">
+              <textarea
+                id="lc-note"
+                rows={2}
+                value={logNote}
+                onChange={(e) => setLogNote(e.target.value)}
+                placeholder="Key takeaways or practice goals..."
+                className="w-full p-3 bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
+              />
+            </FormField>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" size="sm" onClick={() => setLogTargetSub(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="learner" size="sm">
+                Save to History
+              </Button>
+            </div>
+          </form>
+        )}
       </Modal>
     </div>
   );

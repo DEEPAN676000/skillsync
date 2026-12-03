@@ -129,8 +129,17 @@ export const InstructorRegisterPage: React.FC = () => {
   const [startTime, setStartTime] = useState(draft?.startTime || '10:00');
   const [endTime, setEndTime] = useState(draft?.endTime || '19:00');
   const [classDurationMinutes, setClassDurationMinutes] = useState<number>(draft?.classDurationMinutes || 60);
+  const [openToSkillExchange, setOpenToSkillExchange] = useState<boolean>(draft?.openToSkillExchange ?? true);
+  const [exchangeDesiredSkills, setExchangeDesiredSkills] = useState<string[]>(
+    draft?.exchangeDesiredSkills || ['Cooking', 'Language Learning']
+  );
 
-  // Step 4: Certificates + Automatic AI-Assisted Preliminary Checking
+  // Step 4: Certificates + Resume + Skill Assessment + AI Check Preview
+  const [resumeFile, setResumeFile] = useState<UploadedFileMeta | null>(draft?.resumeFile || null);
+  const [resumeSummary, setResumeSummary] = useState<string>(draft?.resumeSummary || '');
+  const [assessmentAnswers, setAssessmentAnswers] = useState<Record<number, number>>({});
+  const [assessmentScore, setAssessmentScore] = useState<number>(draft?.assessmentScore || 0);
+  const [assessmentPassed, setAssessmentPassed] = useState<boolean>(Boolean(draft?.assessmentPassed));
   const [certificates, setCertificates] = useState<TeacherCertificate[]>(draft?.certificates || []);
   const [certName, setCertName] = useState('');
   const [certOrg, setCertOrg] = useState('');
@@ -284,17 +293,29 @@ export const InstructorRegisterPage: React.FC = () => {
         issueDate: '2016-05-12',
         type: 'Dance Certificates',
         fileName: 'nritya_praveen.pdf',
-        status: 'Verified',
+        status: 'Under Review',
         aiCheck: {
           status: 'Completed',
           indicator: 'Unable to determine',
           aiProbabilityEstimate: 14,
-          summary: 'Preliminary check found consistent layout and typography (Demo check).',
+          summary: 'Preliminary check complete. Kept under category review until demo evaluation passes.',
           checkedAt: new Date().toISOString(),
         },
         uploadedAt: new Date().toISOString(),
       },
     ]);
+    setResumeFile({
+      mediaId: 'sample_resume',
+      fileName: 'kavya_nair_cv.pdf',
+      fileType: 'application/pdf',
+      fileSize: 184000,
+    });
+    setResumeSummary('8 years coaching live online dance & watercolor classes.');
+    setAssessmentAnswers({ 0: 1, 1: 0, 2: 2 });
+    setAssessmentScore(100);
+    setAssessmentPassed(true);
+    setOpenToSkillExchange(true);
+    setExchangeDesiredSkills(['Guitar', 'Language Learning']);
 
     setPortfolio([
       {
@@ -319,6 +340,57 @@ export const InstructorRegisterPage: React.FC = () => {
 
   const age = calculateAge(dob);
   const strength = getPasswordStrength(password);
+  const categoryCoverage = storageService.analyzeSkillCategoryCoverage(skills, user?.id);
+
+  const assessmentQuestions = [
+    {
+      q: `When teaching a live 30-min online ${skills[0] || 'skill'} free demo, what builds the strongest learner trust?`,
+      options: [
+        'Skip practice and show slides only',
+        'Assess baseline comfort, teach one practical takeaway, and give actionable feedback',
+        'Ask for full monthly payment before demonstrating',
+      ],
+      correct: 1,
+    },
+    {
+      q: 'If a beginner struggles with a core technique over video call, how should you adjust?',
+      options: [
+        'Slow down, break it into a 2-step drill, and verify camera/audio framing',
+        'Move on immediately to advanced repertoire',
+        'Tell them to learn offline instead',
+      ],
+      correct: 0,
+    },
+    {
+      q: 'Which statement accurately describes SkillSync teacher verification?',
+      options: [
+        'AI upload scan alone guarantees certificate authenticity',
+        'Verification completes automatically on upload',
+        'Identity KYC, qualifications/resume, skill assessment, and category demo evaluation are all required',
+      ],
+      correct: 2,
+    },
+  ];
+
+  const handleGradeAssessment = () => {
+    if (Object.keys(assessmentAnswers).length < assessmentQuestions.length) {
+      setErrors((prev) => ({ ...prev, assessment: 'Answer all 3 skill assessment prompts first.' }));
+      return;
+    }
+    let correctCount = 0;
+    assessmentQuestions.forEach((item, idx) => {
+      if (assessmentAnswers[idx] === item.correct) correctCount += 1;
+    });
+    const scorePct = Math.round((correctCount / assessmentQuestions.length) * 100);
+    setAssessmentScore(scorePct);
+    const passed = scorePct >= 67;
+    setAssessmentPassed(passed);
+    setErrors((prev) => ({ ...prev, assessment: '' }));
+    showToast(
+      passed ? `Skill assessment passed (${scorePct}%)` : `Score ${scorePct}% — review answers & retry (67%+ required)`,
+      passed ? 'success' : 'error'
+    );
+  };
 
   const validateStep1 = (): boolean => {
     if (isAddingRoleToExisting) {
@@ -475,18 +547,13 @@ export const InstructorRegisterPage: React.FC = () => {
       setEditingCertId(null);
     } else {
       setCertificates((prev) => [...prev, item]);
-      // Simulate Pending Review -> Under Review -> Verified separately from AI check
-      if (!isRejectedTest) {
+      // Keep new skill category certificates Pending Review; existing categories move to Under Review (never auto-verified)
+      if (!isRejectedTest && !categoryCoverage.isNewSkillCategory) {
         setTimeout(() => {
           setCertificates((prev) =>
             prev.map((c) => (c.id === item.id ? { ...c, status: 'Under Review' } : c))
           );
-        }, 1200);
-        setTimeout(() => {
-          setCertificates((prev) =>
-            prev.map((c) => (c.id === item.id ? { ...c, status: 'Verified' } : c))
-          );
-        }, 3000);
+        }, 1000);
       }
     }
 
@@ -541,9 +608,12 @@ export const InstructorRegisterPage: React.FC = () => {
   };
 
   const overallVerificationStatus =
-    kycStatus === 'Verified' && certificates.some((c) => c.status === 'Verified')
+    !categoryCoverage.isNewSkillCategory &&
+    kycStatus === 'Verified' &&
+    assessmentPassed &&
+    certificates.some((c) => c.status === 'Verified')
       ? 'Verified'
-      : certificates.length > 0 || kycStatus !== 'Not Started'
+      : certificates.length > 0 || kycStatus !== 'Not Started' || assessmentPassed
       ? 'In Review'
       : 'Incomplete';
 
@@ -578,6 +648,39 @@ export const InstructorRegisterPage: React.FC = () => {
         verificationStatus: overallVerificationStatus as any,
         certificates,
         portfolio,
+        resume: resumeFile
+          ? {
+              fileName: resumeFile.fileName,
+              fileSize: resumeFile.fileSize,
+              uploadedAt: new Date().toISOString(),
+              summary: resumeSummary.trim() || undefined,
+            }
+          : undefined,
+        openToSkillExchange,
+        exchangeDesiredSkills: openToSkillExchange ? exchangeDesiredSkills : [],
+        verificationBreakdown: {
+          identityKyc: kycStatus === 'Verified' ? ('Verified' as const) : ('Pending' as const),
+          qualifications: certificates.some((c) => c.status === 'Verified')
+            ? ('Verified' as const)
+            : certificates.length > 0
+            ? ('Pending Review' as const)
+            : ('Incomplete' as const),
+          skillAssessment: {
+            status: assessmentPassed ? ('Passed' as const) : ('Not Taken' as const),
+            score: assessmentScore,
+            completedAt: assessmentPassed ? new Date().toISOString() : undefined,
+            primarySkill: skills[0],
+          },
+          demoEvaluation: {
+            status: 'Pending Evaluation' as const,
+            notes: categoryCoverage.isNewSkillCategory
+              ? `First-time teacher in a new skill category (${categoryCoverage.uncoveredSkills.join(', ')}). Kept Pending until specialist evaluation completes.`
+              : `Queued for category evaluation (${categoryCoverage.reviewers.map((r) => r.name).join(', ') || 'Platform reviewers'}).`,
+          },
+          isNewSkillCategory: categoryCoverage.isNewSkillCategory,
+          newSkillNames: categoryCoverage.uncoveredSkills,
+          categoryReviewersAvailable: categoryCoverage.reviewers.map((r) => r.name),
+        },
       };
 
       if (isAddingRoleToExisting && user) {
@@ -1144,6 +1247,71 @@ export const InstructorRegisterPage: React.FC = () => {
                 </Button>
               </div>
               {errors.skills && <p className="font-mono text-xs font-bold text-[#111111] bg-[#D7FF38] px-2 py-1 border border-[#111111]">{errors.skills}</p>}
+
+              {/* Category Reviewer Coverage / New Skill Category Safeguard */}
+              <div
+                className={`p-3.5 rounded-none border border-[#111111] space-y-1 ${
+                  categoryCoverage.isNewSkillCategory ? 'bg-[#D7FF38]/40' : 'bg-[#F7F7F7]'
+                }`}
+              >
+                <p className="font-mono text-xs font-bold uppercase text-[#111111]">
+                  {categoryCoverage.isNewSkillCategory
+                    ? 'NEW SKILL CATEGORY SAFEGUARD — KEPT PENDING UNTIL EVALUATION'
+                    : 'CATEGORY PEER EVALUATION AVAILABLE'}
+                </p>
+                <p className="font-sans text-xs text-[#333333]">
+                  {categoryCoverage.isNewSkillCategory
+                    ? `No verified teachers currently cover ${categoryCoverage.uncoveredSkills.join(', ')}. First-time teachers in a new skill category stay Pending (In Review) and are never auto-verified.`
+                    : `Verified reviewers in your category (${categoryCoverage.reviewers.map((r) => r.name).slice(0, 3).join(', ')}) can evaluate your teaching demo after submission.`}
+                </p>
+              </div>
+            </div>
+
+            {/* Reciprocal Skill Exchange Option */}
+            <div className="p-4 bg-[#F7F7F7] border border-[#111111] rounded-none space-y-3">
+              <label className="flex items-center gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={openToSkillExchange}
+                  onChange={(e) => setOpenToSkillExchange(e.target.checked)}
+                  className="w-4 h-4 accent-[#8655FF]"
+                />
+                <span className="font-mono text-xs font-bold uppercase text-[#111111]">
+                  Open to 1-on-1 Reciprocal Skill Exchange (Teach a skill &amp; swap to learn another)
+                </span>
+              </label>
+
+              {openToSkillExchange && (
+                <div className="space-y-2 pt-1">
+                  <span className="block font-mono text-[11px] font-bold uppercase text-[#666666]">
+                    Skills you want to learn in exchange:
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {ALL_SKILLS_LIST.filter((sk) => !skills.includes(sk)).map((sk) => {
+                      const picked = exchangeDesiredSkills.includes(sk);
+                      return (
+                        <button
+                          key={sk}
+                          type="button"
+                          onClick={() =>
+                            setExchangeDesiredSkills((prev) =>
+                              prev.includes(sk) ? prev.filter((x) => x !== sk) : [...prev, sk]
+                            )
+                          }
+                          className={`px-2.5 py-1 border font-mono text-[11px] font-bold uppercase ${
+                            picked
+                              ? 'bg-[#D7FF38] text-[#111111] border-[#111111]'
+                              : 'bg-[#FFFFFF] text-[#555555] border-[#E5E5E5] hover:border-[#111111]'
+                          }`}
+                        >
+                          {picked ? '✓ ' : '+ '}
+                          {sk}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -1515,6 +1683,77 @@ export const InstructorRegisterPage: React.FC = () => {
                     Cancel Edit
                   </Button>
                 )}
+              </div>
+            </div>
+
+            <div className="p-4 sm:p-5 bg-[#FFFFFF] border border-[#111111] rounded-none space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] pb-3">
+                <h3 className="font-anton text-xl uppercase text-[#111111]">
+                  RESUME / CV &amp; SKILL ASSESSMENT (DEMO)
+                </h3>
+                <StatusPill status={assessmentPassed ? `Assessment Passed (${assessmentScore}%)` : 'Assessment Pending'} tone={assessmentPassed ? 'success' : 'pending'} />
+              </div>
+
+              <FileUpload
+                label="Upload Teaching Resume / CV (Simulated Demo Only)"
+                accept=".pdf,.doc,.docx"
+                allowedMimePrefixes={['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']}
+                allowedExtensionsLabel="PDF, DOC or DOCX"
+                maxSizeMB={5}
+                value={resumeFile}
+                onChange={setResumeFile}
+                compact
+              />
+
+              <FormField label="Resume Highlights (Optional)" htmlFor="t-res-sum">
+                <input
+                  id="t-res-sum"
+                  type="text"
+                  value={resumeSummary}
+                  onChange={(e) => setResumeSummary(e.target.value)}
+                  placeholder="e.g. 6 years live mentoring, studio curriculum lead"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] bg-[#F7F7F7] border border-[#111111] rounded-none font-sans text-sm outline-none"
+                />
+              </FormField>
+
+              <div className="space-y-3 pt-2 border-t border-[#E5E5E5]">
+                <p className="font-mono text-xs font-bold uppercase text-[#111111]">
+                  Quick Teaching &amp; Subject Readiness Check (3 Questions)
+                </p>
+                {assessmentQuestions.map((item, qIdx) => (
+                  <div key={qIdx} className="p-3 bg-[#F7F7F7] border border-[#E5E5E5] space-y-2">
+                    <p className="font-sans text-xs sm:text-sm font-bold text-[#111111]">
+                      {qIdx + 1}. {item.q}
+                    </p>
+                    <div className="space-y-1.5">
+                      {item.options.map((opt, oIdx) => {
+                        const checked = assessmentAnswers[qIdx] === oIdx;
+                        return (
+                          <button
+                            key={oIdx}
+                            type="button"
+                            onClick={() => setAssessmentAnswers((prev) => ({ ...prev, [qIdx]: oIdx }))}
+                            className={`w-full text-left px-3 py-2 font-mono text-xs border transition ${
+                              checked
+                                ? 'bg-[#111111] text-[#D7FF38] border-[#111111] font-bold'
+                                : 'bg-[#FFFFFF] text-[#111111] border-[#E5E5E5] hover:border-[#111111]'
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+                {errors.assessment && (
+                  <p className="font-mono text-xs font-bold text-[#111111] bg-[#D7FF38] border border-[#111111] px-2.5 py-1.5">
+                    {errors.assessment}
+                  </p>
+                )}
+                <Button type="button" variant="teacher" size="sm" onClick={handleGradeAssessment}>
+                  {assessmentPassed ? `Re-check Assessment (${assessmentScore}%)` : 'Submit Skill Assessment'}
+                </Button>
               </div>
             </div>
 
